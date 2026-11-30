@@ -232,6 +232,14 @@ export default function Workbench() {
   const caseState = useCaseState(loaded, params);
   const { artifact, variant, trace, accepted, errors, computing, samples, lane, sample, rejected } = caseState;
   const [cursor, setCursor] = useState<string | null>(null);
+  const [compactWorkbench, setCompactWorkbench] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 901px) and (max-width: 1400px) and (max-height: 850px)');
+    const update = () => setCompactWorkbench(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   // the state travels in the URL (replace, so the back button leaves the page instead of undoing a slider)
   useEffect(() => {
@@ -274,6 +282,9 @@ export default function Workbench() {
   } else if (source === 'hour') {
     // RS-07: an hour of the iron plant is shown, never simulated
     body = view === 'case' ? (lane ? <HourView lane={lane} hourKey={hourKey} lang={lang} onCursor={setCursor} /> : body) : <SourceStatement kind="hour" lang={lang} />;
+  } else if (source === 'case' && view === 'separation' && artifact.definition.plant.gravity && compactWorkbench) {
+    body = trace && accepted ? <SeparationView trace={trace} primary={primary} lang={lang} onCursor={setCursor} />
+      : <p className="of-hint" role="status">{t(UI.computing, lang)}</p>;
   } else if (source === 'case' && view === 'separation' && artifact.definition.plant.gravity) {
     // Keep the measurement instrument mounted while an edited response invalidates and recomputes the trace.
     // Otherwise the chart-deck tab would unmount during the solve and reset the selected calibration panel.
@@ -313,6 +324,8 @@ export default function Workbench() {
         <div className="of-viewrow">
           <ViewTabs views={VIEWS} active={view} onChange={setView} label={t(UI.viewsLabel, lang)} names={names}
             disabled={source === 'hour' ? VIEWS.filter(v => v !== 'case') : []} />
+          {compactWorkbench && source === 'case' && artifact.definition.plant.gravity && view === 'separation' && !rejection && trace && variant &&
+            <GravityResponseEditor compact curve={gravityResponse} baselineTrace={variant.trace} activeTrace={trace} onChange={setGravityResponse} lang={lang} />}
           {source !== 'hour' && !rejection && <Link className="of-story-entry" to={`/story/circuit?${storyQuery.toString()}`}>{lang === 'es' ? 'Recorrido guiado' : 'Guided story'}</Link>}
           {source !== 'hour' && !rejection && <FlagsLine trace={trace} lang={lang} />}
         </div>
