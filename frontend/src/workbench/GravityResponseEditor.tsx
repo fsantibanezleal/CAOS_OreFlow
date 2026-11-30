@@ -15,6 +15,8 @@ const COPY = {
   reset: { en: 'Use case response', es: 'Usar respuesta del caso' },
   active: { en: 'The engine is using the imported measurement curve. Results recompute automatically.', es: 'El motor usa la curva de mediciones importada. Los resultados se recalculan automáticamente.' },
   authored: { en: 'The case response is authored and not device-calibrated.', es: 'La respuesta del caso es formulada y no está calibrada con un equipo.' },
+  activeShort: { en: 'Imported measurements active', es: 'Mediciones importadas activas' },
+  authoredShort: { en: 'Authored; not device-calibrated', es: 'Formulada; no calibrada con equipo' },
   chart: { en: 'Conditional capture of liberated material by particle size', es: 'Captura condicional de material liberado según tamaño de partícula' },
   measuredSeries: { en: 'Measured device response', es: 'Respuesta medida del equipo' },
   authoredSeries: { en: 'Authored case curve', es: 'Curva formulada del caso' },
@@ -45,9 +47,9 @@ export function parseGravityCsv(text: string): Curve | null {
   return rows.length >= 2 && rows.length <= 64 ? rows : null;
 }
 
-export function GravityResponseEditor({ curve, baselineTrace, activeTrace, onChange, lang }: {
+export function GravityResponseEditor({ curve, baselineTrace, activeTrace, onChange, lang, compact = false }: {
   curve: Curve | null; baselineTrace: Trace; activeTrace: Trace | null;
-  onChange: (value: Curve | null) => void; lang: Lang;
+  onChange: (value: Curve | null) => void; lang: Lang; compact?: boolean;
 }) {
   const [draft, setDraft] = useState(curve?.map(([size, capture]) => `${size},${capture}`).join('\n') ?? '');
   const [error, setError] = useState('');
@@ -63,6 +65,10 @@ export function GravityResponseEditor({ curve, baselineTrace, activeTrace, onCha
   const active = activeTrace ? readResponse(activeTrace) : null;
   const chartData = authored && (!curve || (active && active.sizes.length === authored.sizes.length))
     ? [authored.sizes, ...(curve ? [active!.capture, authored.capture] : [authored.capture])] as [number[], ...number[][]] : null;
+  const chart = chartData && <Chart title={COPY.chart[lang]} summary={COPY.chart[lang]} data={chartData} logX xLabel={COPY.size[lang]} yLabel={COPY.capture[lang]} yRange={[0, 1]}
+    series={curve ? [{ label: COPY.measuredSeries[lang], colour: 'accent', points: true, width: 2 }, { label: COPY.authoredSeries[lang], colour: 'subtle', dash: [5, 4], width: 1.5 }]
+      : [{ label: COPY.authoredSeries[lang], colour: 'accent', width: 2 }]}
+    format={(value, axis) => value === null ? '' : axis === 'x' ? `${formatFixed(value, lang, 0)} µm` : `${formatFixed(value * 100, lang, 1)}%`} />;
   useEffect(() => setDraft(curve?.map(([size, capture]) => `${size},${capture}`).join('\n') ?? ''), [curve]);
   const apply = (text = draft) => {
     const parsed = parseGravityCsv(text);
@@ -72,13 +78,11 @@ export function GravityResponseEditor({ curve, baselineTrace, activeTrace, onCha
     onChange(parsed);
   };
   const reset = () => { setDraft(''); setError(''); onChange(null); setFileKey(value => value + 1); };
-  return <section className="of-gravity-response" aria-labelledby="of-gravity-response-title">
+  const state = <span title={curve ? COPY.active[lang] : COPY.authored[lang]} className={`of-gravity-response-state${curve ? ' measured' : ''}`}>{compact ? curve ? COPY.activeShort[lang] : COPY.authoredShort[lang] : curve ? COPY.active[lang] : COPY.authored[lang]}</span>;
+  const editor = <>
     <div className="of-gravity-response-heading"><div><h3 id="of-gravity-response-title">{COPY.title[lang]}</h3><p>{COPY.intro[lang]}</p></div>
-      <span className={`of-gravity-response-state${curve ? ' measured' : ''}`}>{curve ? COPY.active[lang] : COPY.authored[lang]}</span></div>
-    {chartData && <Chart title={COPY.chart[lang]} summary={COPY.chart[lang]} data={chartData} logX xLabel={COPY.size[lang]} yLabel={COPY.capture[lang]} yRange={[0, 1]}
-      series={curve ? [{ label: COPY.measuredSeries[lang], colour: 'accent', points: true, width: 2 }, { label: COPY.authoredSeries[lang], colour: 'subtle', dash: [5, 4], width: 1.5 }]
-        : [{ label: COPY.authoredSeries[lang], colour: 'accent', width: 2 }]}
-      format={(value, axis) => value === null ? '' : axis === 'x' ? `${formatFixed(value, lang, 0)} µm` : `${formatFixed(value * 100, lang, 1)}%`} />}
+      {state}</div>
+    {chart}
     <details><summary>{curve ? COPY.label[lang] : COPY.instruction[lang]}</summary>
       <p>{COPY.instruction[lang]}</p>
       <p>{COPY.share[lang]}</p>
@@ -90,5 +94,8 @@ export function GravityResponseEditor({ curve, baselineTrace, activeTrace, onCha
       }} /></label><button type="button" onClick={() => apply()}>{COPY.apply[lang]}</button>{curve && <button type="button" className="of-gravity-reset" onClick={reset}>{COPY.reset[lang]}</button>}</div>
       {error && <p role="alert" className="of-gravity-error">{error}</p>}
     </details>
-  </section>;
+  </>;
+  return compact
+    ? <details className="of-gravity-response-compact"><summary><strong>{COPY.title[lang]}</strong>{state}</summary><section className="of-gravity-response" aria-labelledby="of-gravity-response-title">{editor}</section></details>
+    : <section className="of-gravity-response" aria-labelledby="of-gravity-response-title">{editor}</section>;
 }

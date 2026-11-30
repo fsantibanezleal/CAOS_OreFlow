@@ -10,7 +10,7 @@ input, select, textarea { font: inherit; }
 
 /* ---- the App route: the shell owns the rail | instrument grid ---- */
 .of-bench > .of-hint, .of-bench > .of-failure { grid-column: 1 / -1; }
-.of-bench { --rail-w: clamp(212px, 16vw, 320px); }
+.of-bench { --rail-w: clamp(172px, 13.5vw, 320px); }
 
 .of-rail {
   display: flex;
@@ -101,7 +101,7 @@ input, select, textarea { font: inherit; }
 .of-segmented button:hover { color: var(--color-fg); }
 .of-segmented button.of-segment-option.active { color: var(--color-accent); background: var(--color-accent-soft); border-color: color-mix(in oklab, var(--color-accent) 40%, transparent); }
 .of-source-switch .of-segmented { gap: 3px; }
-.of-source-switch .of-segmented button { padding: 4px 3px; font-size: 0.68rem; white-space: nowrap; overflow-wrap: normal; }
+.of-source-switch .of-segmented button { min-width: 0; padding: 3px 2px; font-size: 0.66rem; line-height: 1.05; white-space: normal; overflow-wrap: anywhere; }
 .of-knob.follows label, .of-knob.follows output { color: var(--color-fg-faint); }
 .of-knob.follows input[type='range'], .of-knob.follows .of-knob-base { display: none; }
 .of-knob.fixed label, .of-knob.fixed output { color: var(--color-fg-faint); }
@@ -226,13 +226,39 @@ input, select, textarea { font: inherit; }
   /* Keep the readout and both tab rails visible while returning their excess vertical padding to the plots. */
   .of-bench .of-main { gap: 0; }
   .of-bench .of-readout { padding-block: 0; line-height: 1; }
-  .of-bench .of-view-tab { padding-block: 0; }
+  .of-bench .of-viewrow { min-height: 24px; }
+  .of-bench .of-view-tab { padding-block: 1px; }
+  .of-bench .of-workbench-subtab { padding-block: 0; }
   .of-bench .of-chart-deck-tabs [role="tab"] { padding-block: 0; }
   .of-bench .of-readout { font-size: 0.74rem; }
+  .of-bench .of-readout { line-height: 0.95; }
+  .of-bench .of-workbench-subtab { font-size: 0.72rem; line-height: 1; }
+  .of-response-controls { gap: 6px; }
+  .of-response-controls .of-field { display: grid; grid-template-columns: max-content minmax(100px, 1fr); align-items: center; column-gap: 5px; row-gap: 1px; font-size: 0.68rem; line-height: 1.05; }
+  .of-response-controls .of-field select { padding-block: 1px; line-height: 1.05; }
+  .of-response-controls button { min-height: 26px; padding-block: 2px; }
   .of-response-content > .of-stage { margin: 0; padding: 0; }
   /* Case's context plot is the primary instrument on its tab. Give the drawn axes and marks enough
    * vertical room to meet the shell's instrument-area floor at the 1600x900 viewport. */
   .of-context-chart > .of-plot { height: 820px; }
+}
+.of-gravity-response-compact { min-width: 0; padding: 5px 9px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-2); }
+.of-gravity-response-compact > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; cursor: pointer; }
+.of-gravity-response-compact > summary strong { font-size: 0.76rem; }
+.of-gravity-response-compact > .of-gravity-response { margin-top: 6px; }
+@media (min-width: 901px) and (max-width: 1400px) and (max-height: 850px) {
+  .of-bench { --rail-w: 160px; }
+  .of-bench .of-stage { padding: 2px; }
+  .of-bench .of-context-chart { margin-top: -14px; }
+  .of-bench .of-flags-line { font-size: 0.68rem; line-height: 1.1; }
+  .of-bench .of-viewrow { position: relative; }
+  .of-bench .of-viewrow > .of-gravity-response-compact { flex: 0 1 auto; min-width: 0; padding: 0; border: 0; background: transparent; }
+  .of-bench .of-viewrow .of-gravity-response-compact > summary { justify-content: flex-start; gap: 6px; min-height: 22px; }
+  .of-bench .of-viewrow .of-gravity-response-compact > summary strong { font-size: 0.7rem; white-space: nowrap; }
+  .of-bench .of-viewrow .of-gravity-response-state { display: inline; padding: 1px 3px; font-size: 0.64rem; line-height: 1; white-space: nowrap; }
+  .of-bench .of-viewrow .of-gravity-response-compact[open] { position: absolute; z-index: 8; top: 100%; right: 0; width: min(760px, calc(100vw - 190px)); max-height: min(66vh, 540px); overflow: auto; padding: 6px 8px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-2); box-shadow: 0 8px 24px color-mix(in oklab, var(--color-shadow, #000) 22%, transparent); }
+  .of-bench .of-rail .of-field select { font-size: 0.7rem; padding-inline: 2px; }
+  .of-bench .of-source-switch .of-segmented button { font-size: 0.62rem; padding-inline: 1px; }
 }
 .oreflow-story .of-view-compare > .of-compare-charts { flex: 1 1 0; min-height: 0; }
 .oreflow-story .of-workbench-subtabpanel > .of-split { flex: 1 1 0; min-height: 0; }
