@@ -3,6 +3,26 @@
 This file is the release gate for OreFlow. It separates reproducibility evidence from serving evidence so a green local build is not mistaken for a live deployment. The newest release is first; each section records what was checked, where and when.
 
 
+## 0.11.001, maintenance verification, 2026-11-30
+
+### Maintained behavior
+
+- The published scientific release remains 0.11.001. Its tag `v0.11.001` points to release commit `1587e9fbdd72968cc9c74417f23d78a5ed2ef924`; the technical report remains Zenodo record 24676727 (version DOI `10.5281/zenodo.24676727`, concept DOI `10.5281/zenodo.23783845`) and the software archive remains record 24677707 (version DOI `10.5281/zenodo.24677707`, software concept DOI `10.5281/zenodo.23862388`). These workbench layout changes do not alter the engine, data, report, or archive; no new scientific version or Zenodo record was created.
+- The repository remains adopted on CAOS Product Template 0.15.016 (`.template-version`) and pins CAOS App Shell 0.26.3 exactly in `frontend/package.json` and the lockfile.
+- The 0.11.001 follow-up corrected four 2560×1440 uncertainty-panel fill failures (PRs #128/#129), compact workbench chart fill (PRs #131/#132), and compact-rail readability for the case picker, sample source, Sobol table and gravity response (PRs #134/#136). The latter also keeps fixed sample explanations available to assistive technology while visually limiting them to two lines at the compact viewport. All changes preserve the scientific record and the release version.
+
+### Local verification
+
+- Production build and TypeScript typecheck pass; `python scripts/check_web_baseline.py` passes with 114 source files, 55 tokens and 617 classes; `npm run contracts:check` reports both schemas fresh.
+- The OreFlow browser gate passes 81 checks for the gold case at 1280×800 dark English, 79 for gold at 1280×800 dark Spanish, 79 for gold at 1280×800 light Spanish, and 81 for fine magnetite at 1280×800 dark English. These runs cover the named cases, viewport, theme and language combinations.
+- The full local frontend run reported 649 passing tests and two test files unable to initialize because this workstation had no `CAOS_TEMP_ROOT`. With `CAOS_TEMP_ROOT` set to the external validation directory, the focused five-file rerun passed 33/33 tests, including both affected initialization paths. Develop CI `46423905277` and exact-main CI `46424721848` each passed all four jobs.
+
+### Remote verification
+
+- PR #134 merged the compact-rail correction to `develop`; PR #136 fixed the shell-boundary baseline findings and merged to `develop` at `27cf7d2ef54eaf18cb5ab28278149200113958e3`. Develop CI `46423905277` passed all four jobs. Promotion PR #135 merged to `main` at `f66c9126b25d92d90edc184ebbacf99e329fcdeb`; exact-main CI `46424721848` passed all four jobs, and that exact commit is deployed to the VPS.
+- On 2026-11-30, the production VPS checkout was clean at `f66c9126b25d92d90edc184ebbacf99e329fcdeb`; `oreflow.service` was active and `nginx -t` passed. `/healthz` returned `ok`, service `oreflow`, version `0.11.001`; `/api/cases` returned 12 cases / 96 variants and contract digest `0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7`. The public routes `/`, `/introduction`, `/methodology`, `/implementation`, `/experiments`, `/benchmark`, `/workbench` and `/focus` all returned HTTP 200. A nominal `POST /api/simulate` returned `oreflow.live/v2` on `live-api`; an out-of-range throughput was rejected with HTTP 422.
+- The installed shared-shell public gate passed 160 measured states at its default settle interval for the 1280×800 dark English combination. A separate broad 250-state run using a 3-second settle interval recorded two transient G3 WASM streaming-fetch errors on `/story/compare`; direct page recheck loaded its CDN assets successfully and the default-settle run passed. The 3-second settle run remains recorded as failed; broad public-shell coverage is not claimed as fully passing.
+
 ## 0.10.010, 2026-11-03
 
 ### Local verification
