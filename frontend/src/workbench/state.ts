@@ -30,6 +30,8 @@ export type WorkbenchState = {
   /** The GeoMet sample shown when the source is a sample, and the plant hour (window-index) when it is an hour. */
   sampleId: string | null;
   hourKey: string | null;
+  /** User supplied per-size gravity-device capture curve; null keeps the authored case response. */
+  gravityResponse: Array<[number, number]> | null;
   setSource: (source: Source) => void;
   setSample: (sampleId: string, base: OperatingPoint) => void;
   setHour: (hourKey: string) => void;
@@ -42,6 +44,7 @@ export type WorkbenchState = {
   setSection: (section: Section) => void;
   selectUnit: (unit: string | null) => void;
   setAdvanced: (advanced: boolean) => void;
+  setGravityResponse: (curve: Array<[number, number]> | null) => void;
 };
 
 export const useWorkbench = create<WorkbenchState>(set => ({
@@ -56,12 +59,13 @@ export const useWorkbench = create<WorkbenchState>(set => ({
   source: 'case',
   sampleId: null,
   hourKey: null,
+  gravityResponse: null,
   setSource: source => set({ source, selectedUnit: null }),
   setSample: (sampleId, base) => set({ sampleId, base, point: { ...base } }),
   setHour: hourKey => set({ hourKey }),
   // Selecting the already active case is a no-op. Clearing its point would leave Workbench waiting
   // for the case-loading effect, which only runs when caseId changes (and therefore never fires).
-  setCase: caseId => set(state => state.caseId === caseId ? state : { caseId, variantId: 'nominal', base: null, point: null, selectedUnit: null }),
+  setCase: caseId => set(state => state.caseId === caseId ? state : { caseId, variantId: 'nominal', base: null, point: null, selectedUnit: null, gravityResponse: null }),
   setVariant: (variantId, base) => set({ variantId, base, point: { ...base } }),
   setValue: (name, value) => set(state => (state.point ? { point: { ...state.point, [name]: value } } : {})),
   setPoint: point => set({ point }),
@@ -70,6 +74,7 @@ export const useWorkbench = create<WorkbenchState>(set => ({
   setSection: section => set({ section }),
   selectUnit: selectedUnit => set({ selectedUnit }),
   setAdvanced: advanced => set({ advanced }),
+  setGravityResponse: gravityResponse => set({ gravityResponse }),
 }));
 
 /** The inputs whose value differs from the variant's own point. */
@@ -81,7 +86,8 @@ export function changedInputs(base: OperatingPoint | null, point: OperatingPoint
 }
 
 /** URL query for a state: case, variant, view and only the changed inputs. */
-export function stateQuery(caseId: string, variantId: string, base: OperatingPoint | null, point: OperatingPoint | null, view?: View): string {
+export function stateQuery(caseId: string, variantId: string, base: OperatingPoint | null, point: OperatingPoint | null, view?: View,
+  gravityResponse: Array<[number, number]> | null = null): string {
   const params = new URLSearchParams();
   params.set('case', caseId);
   params.set('variant', variantId);
@@ -89,7 +95,22 @@ export function stateQuery(caseId: string, variantId: string, base: OperatingPoi
   const changed = changedInputs(base, point);
   const pairs = Object.entries(changed).map(([k, v]) => `${k}:${v}`);
   if (pairs.length) params.set('set', pairs.join(','));
+  if (gravityResponse?.length) params.set('gravity', gravityResponse.map(([size, capture]) => `${size}:${capture}`).join(','));
   return params.toString();
+}
+
+/** Parse a shared size/capture curve. Invalid records fail closed and do not alter the active model. */
+export function parseGravityResponse(value: string | null): Array<[number, number]> | null {
+  if (!value) return null;
+  const rows: Array<[number, number]> = [];
+  for (const pair of value.split(',')) {
+    const [sizeText, captureText] = pair.split(':');
+    const size = Number(sizeText), capture = Number(captureText);
+    if (!Number.isFinite(size) || size <= 0 || !Number.isFinite(capture) || capture < 0 || capture > 1) return null;
+    if (rows.length && size <= rows[rows.length - 1][0]) return null;
+    rows.push([size, capture]);
+  }
+  return rows.length >= 2 && rows.length <= 64 ? rows : null;
 }
 
 /** The source's part of the URL (RS-07): nothing for a synthetic case, else the source and the sample or hour. */

@@ -265,6 +265,9 @@ def main() -> int:
             return 2
 
     py = venv_python()
+    if py is None:
+        print("run_notebooks: initialize the declared notebook runtime with scripts/setup.ps1 -Notebooks (or scripts/setup.sh --notebooks)")
+        return 2
     if not a.inner and py is not None and Path(sys.prefix).resolve() != VENV.resolve():
         return subprocess.run([str(py), __file__, "--inner", *sys.argv[1:]], cwd=ROOT).returncode
     try:

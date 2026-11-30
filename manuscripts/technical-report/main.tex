@@ -14,9 +14,9 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{5em}
 \newcommand{\doctype}{Technical report}
-\newcommand{\docversion}{v0.10.010}
-\newcommand{\docdate}{3 November 2026}
-\newcommand{\versiondoi}{10.5281/zenodo.23905019}
+\newcommand{\docversion}{v0.11.001}
+\newcommand{\docdate}{29 November 2026}
+\newcommand{\versiondoi}{10.5281/zenodo.24676727}
 \newcommand{\conceptdoi}{10.5281/zenodo.23783845}
 \newcommand{\docrepo}{https://github.com/fsantibanezleal/CAOS\_OreFlow}
 \newcommand{\headerblock}{%
@@ -80,6 +80,11 @@ three:
   whose missed feature shifts remain visible by input and distance.
 \end{enumerate}
 
+\begin{sloppypar}
+Interpolation, whole-case holdout and ore-group holdout estimate different
+transfer regimes; the magnetite fold remains rejected, and conditional means
+use only the eleven admissible folds rather than combining unlike decisions.
+
 Published comminution and simulator studies provide context for the
 controlled engine comparison; their plant-specific results are not
 transferred as OreFlow calibration data \cite{whiten1972,koh2021}.
@@ -90,14 +95,14 @@ grinding can improve liberation while increasing energy and changing the
 flotation feed. A control selected from one unit response may therefore
 violate a downstream constraint.
 
-OreFlow exposes these couplings through stream and unit records. It
-creates a controlled teacher for method comparison and a transparent
-setting for testing how validation units alter conclusions; it does not
-replace plant sampling or metallurgical accounting.
+OreFlow records these couplings by stream and unit. It offers a controlled
+basis for method comparisons and tests how validation units affect
+conclusions; it does not replace plant sampling or metallurgical accounting.
 
 The report distinguishes numerical closure within implemented equations,
 reproduction of external reference cases and predictive agreement on
 held-out records. Passing one category does not imply passing another.
+\end{sloppypar}
 
 \section{Problem formulation}\label{problem-formulation}
 
@@ -160,14 +165,14 @@ equipment unit \(j\) and sampled state \(n\). The same letter can denote
 different domain objects only where its unit and subscript make that
 role explicit: \(F_m\) is a mineral mass rate, while \(F\) in the Bond
 equation is a characteristic feed size. The probability operator is
-written \(\Pr\); installed power is \(P_{inst}\).
+written \(\Pr\); installed power is \(P_{inst}\). Table \ref{tab:notation} fixes the symbols and units used in the equations below.
 
-{\def\LTcaptype{none} % do not increment counter
-\renewcommand{\arraystretch}{1.2}
+{\renewcommand{\arraystretch}{1.2}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\caption{Notation symbols, indices and units used throughout the report's circuit, transfer, optimization and uncertainty equations.}\label{tab:notation}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Symbol
@@ -252,7 +257,7 @@ The twelve case definitions are project-authored scenarios under the
 repository's MIT licence, not a measured plant dataset. Each definition
 identifies process family, category, scientific question, provenance,
 sources, KPI ranges, nominal controls and eight variants. The committed
-0.10.010 bake contains 96 variant records generated with contract digest
+0.11.001 bake contains 96 variant records generated with contract digest
 \texttt{0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7}.
 The learning design contains 3,072 simulator states, 256 per authored
 case. Labels are exact relative to the implemented engine. They are not
@@ -533,7 +538,7 @@ template alignment, static artifact verification, notebook execution and
 the release-specific simulation bake. A candidate is not promoted
 because a page renders: its engine and artifacts must first agree, and
 the public bundle must then be checked against the candidate identity.
-This report records the 0.10.010 release candidate and its completed
+This report records the 0.11.001 release candidate and its completed
 source-derived bake. Its version record is reserved under the DOI shown
 on the title page. The software release remains subject to the product
 repository gates, publication record synchronization and deployment
@@ -1183,6 +1188,30 @@ weights recovered payable metal and specific energy relative to the base
 state; the baked primary result uses the declared metal-only weight and
 companion weight-path records are separate.
 
+The baseline uses normalized coordinates so that a mesh step has a comparable meaning across controls with different units and ranges. A candidate is mapped through the declared lower and upper bounds before the process engine evaluates it; constraint slacks are computed from the returned circuit state, not from a surrogate. The progressive barrier keeps feasibility violation distinct from objective value: an infeasible trial may reduce the barrier measure without becoming the best feasible incumbent. This ordering matters when the search approaches a recovery or energy boundary, where a small objective gain cannot compensate for a newly violated operating constraint.
+
+The implementation also separates three reasons a search may stop. Reaching the minimum mesh is a resolution-limited termination, reaching the distinct-evaluation budget is a resource-limited termination, and exhaustion of feasible improving polls is an observed local outcome. None is labelled a global optimum. Duplicate candidates share cached exact states, so the counter records distinct evaluations rather than repeated requests. Final selection is re-simulated from a fresh engine state, and its returned streams and constraints are persisted with the result. The paired experiment retains all starts and terminal statuses, which lets readers distinguish changes in objective from changes in feasibility or call count. These implementation details define the baseline against which the learned ordering is tested; changing them would change the optimization protocol rather than only the screening method.
+
+\subsection{Surrogate-screened generalized pattern search}\label{method-screened-search}
+
+The screened proposal operates on the bounded candidates generated by the exact pattern-search mesh. For each candidate \(\mathbf{x}\), the frozen neural model supplies a predicted objective and the auxiliary guards test whether the candidate remains within their configured domains. Let \(e_{AE}(\mathbf{x})\) be reconstruction error, \(q_{.99}^{val}\) its validation-set 99th percentile, and \(w_{GP}(\mathbf{x})\) the Gaussian-process recovery half-width. The eligible set at iteration \(n\) is
+
+\begin{equation}
+\mathcal{A}_n=\{\mathbf{x}\in\mathcal{C}_n:e_{AE}(\mathbf{x})\le q_{.99}^{val},\ w_{GP}(\mathbf{x})\le w_{max}\}.
+\end{equation}
+
+Here \(\mathcal{C}_n\) contains the incumbent and its generated one- or two-step mesh proposals; \(w_{max}\) is the fixed threshold recorded with the screen configuration. The guards are independent of the objective ranking: the autoencoder screens feature support, while the Gaussian process screens interval width. Neither guard is trained or recalibrated during a search. The screen ranks eligible proposals with the neural objective, but it never substitutes a prediction for the process engine. The selected point is accepted as a new incumbent only after exact simulation confirms finiteness, feasibility and improvement:
+
+\begin{equation}
+\mathbf{x}_{n+1}=\begin{cases}\arg\max_{\mathbf{x}\in\mathcal{A}_n}\widehat{J}_{NN}(\mathbf{x}),&\mathcal{A}_n\ne\varnothing,\\\operatorname{poll}(\mathbf{x}_n,\Delta_n),&\mathcal{A}_n=\varnothing.\end{cases}
+\end{equation}
+
+The fallback preserves the unscreened poll when every proposal fails a guard. A screened point that exact simulation rejects does not change the incumbent; its predicted value is retained only as a diagnostic. Thus the hybrid changes proposal ordering and rejection, not the definition of the exact objective or the feasibility barrier. The saved trace records the candidate, predictions, guard decisions, exact result when run, and stopping state, allowing an auditor to distinguish a skipped simulator call from a completed but poor evaluation.
+
+The screen's assumptions are narrower than those of the base search. It assumes that the frozen neural ordering is useful within the authored feature domain and that reconstruction error and GP interval width identify candidates worth withholding. The 99th-percentile reconstruction threshold bounds in-distribution false alarms only on its validation sample; it is not a probability of physical validity. The GP interval is an uncertainty diagnostic under its fitted model and is not calibrated plant uncertainty. A candidate can pass both guards and still have a large exact prediction error, as the recorded maximum error demonstrates. Conversely, a valid improving point may be rejected. The normal poll limits the risk of a dead iteration, but does not guarantee that screening improves convergence speed.
+
+For a new application, the screen must be frozen before comparing paired searches: model hashes, validation cohort, interval threshold, feature units, starting points, bounds, objective weights, stopping rules and candidate budget are part of the protocol. Every screened and unscreened run must use identical initial states and the same exact evaluator. Report candidate counts, guard rejection counts, exact calls, cache hits, objective outcomes and wall time separately. Counts alone do not establish speed because model inference, cache lookup and exact-simulation cost differ. The 72-variant experiment therefore interprets recorded exact evaluations as its declared workload measure and explicitly reports the observed increase rather than claiming universal savings.
+
 The screen proposes candidates one or two mesh steps from incumbents. A
 frozen neural model predicts their outputs, an autoencoder guard rejects
 features outside its learned reconstruction threshold, and a Gaussian
@@ -1446,6 +1475,19 @@ composites by their magnetite content; desliming cyclones discard slimes
 ahead of flotation, with the water split following the solids sent down
 at a declared underflow density.
 
+The gravity unit also accepts an optional measured size-by-size capture
+curve for liberated GRG. The browser workbench can import or edit these
+device-test pairs, overlays them against the authored response, and
+recomputes the coupled circuit with the measured curve. Captures are
+conditional per-pass unit recoveries, distinct from the GRG feed size
+distribution and whole-plant gold recovery. The measured curve is not
+embedded in the authored gold case: its response remains explicitly
+uncalibrated until a user supplies a device test or reconciled operating dataset.
+Between measured sizes the engine interpolates linearly in log size; it
+holds endpoint values outside the measured interval. These are declared
+interpolation and boundary assumptions, not measured extrapolations.
+Shared app links preserve the entered curve in their query string.
+
 \subsection{Balance closure and the
 contract}\label{balance-closure-and-the-contract}
 
@@ -1494,13 +1536,13 @@ languages, with a test that fails on the earlier code, and every number
 below is from the fixed engine.
 
 \textbf{Published examples.} Each is labelled as a published example,
-not as plant data:
+not as plant data. Table \ref{tab:published-examples} reports the four reference comparisons and their explicit tolerances:
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\caption{Published mineral-processing examples compare reported reference values with uncalibrated OreFlow engine outputs and preregistered tolerances.}\label{tab:published-examples}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Example
@@ -1708,14 +1750,9 @@ per-case and per-seed evidence is retained in the release record.
 \subsection{Interpolation and case
 holdout}\label{interpolation-and-case-holdout}
 
-\textbf{Table 1.} Recovery interpolation and conditional
-leave-one-case-out scores. RMSE is in percentage points. Case counts are
-scored folds out of twelve attempts; the remaining fold is retained as
-rejected. Case means, maxima and medians use only each model's scored
-folds, so their denominators differ.
+The interpolation and conditional leave-one-case-out metrics in Table \ref{tab:interpolation} use recovery RMSE in percentage points. Case counts are scored folds out of twelve attempts; the remaining fold is retained as rejected. Case means, maxima and medians use only each model's scored folds, so their denominators differ.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2441}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1221}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
@@ -1723,6 +1760,7 @@ folds, so their denominators differ.
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}@{}}
+\caption{Interpolation and case-holdout recovery metrics summarize model performance over the 0.11.001 simulator design and admissible folds.}\label{tab:interpolation}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
@@ -1731,7 +1769,25 @@ Interp. RMSE
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Interp. R²
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Cases scored/12
+Case folds
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Case mean RMSE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Case maximum RMSE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Case median R²
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Interp. RMSE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Interp. R²
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Case folds
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Case mean RMSE
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
@@ -1771,16 +1827,16 @@ identical cohort.
 
 \subsection{Case transfer errors}\label{case-transfer-errors}
 
-\textbf{Table 2.} Recovery RMSE (points) on each held-out case.
+The case holdout removes every row from one authored circuit family before fitting. Its twelve attempted folds test transfer between the defined ore and flowsheet scenarios, not to an independently sampled operating plant. The rejected magnetite forecast remains part of the denominator and is reported with its diagnostic ranges rather than an artificial score. A small conditional mean therefore cannot conceal either that rejection or a poor finite fold.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.4000}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}@{}}
+\caption{Held-out-case recovery RMSE in percentage points reports every authored ore case, including the explicitly rejected magnetite transfer.}\label{tab:case-transfer}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Held-out case
@@ -1796,24 +1852,24 @@ Gaussian process
 Perceptron
 \end{minipage} \\
 \midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Held-out case & Ridge & Random forest & Gradient boosting & Gaussian process & Perceptron \\
+\midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
 Soft copper porphyry & 12.54 & 11.59 & 9.47 & 11.09 & 5.98 \\
 Hard copper porphyry & 9.62 & 6.72 & 4.82 & 5.08 & 1.72 \\
 Free-milling gold with gravity & 8.55 & 12.48 & 10.53 & 15.83 & 12.76 \\
-Fine magnetite concentration & 21.01 & 48.86 & 56.61 & 27.91 &
-Rejected \\
-Nickel sulphide with serpentine slimes & 13.47 & 8.49 & 6.80 & 6.66 &
-6.61 \\
+Fine magnetite concentration & 21.01 & 48.86 & 56.61 & 27.91 & Rejected \\
+Nickel sulphide with serpentine slimes & 13.47 & 8.49 & 6.80 & 6.66 & 6.61 \\
 Phosphate with clay slimes & 15.85 & 10.04 & 10.05 & 10.83 & 8.93 \\
 Copper-molybdenum bulk flotation & 9.38 & 6.12 & 4.03 & 6.33 & 1.91 \\
-Oxide copper: assumed sulphidized response & 23.05 & 14.12 & 15.19 &
-12.94 & 11.60 \\
+Oxide copper: assumed sulphidized response & 23.05 & 14.12 & 15.19 & 12.94 & 11.60 \\
 Zinc sulphide & 10.87 & 11.88 & 10.18 & 8.49 & 7.26 \\
 Copper ore with clay & 10.69 & 5.99 & 6.06 & 9.47 & 6.57 \\
-Low-grade copper at high throughput & 9.68 & 6.25 & 4.48 & 6.41 &
-2.23 \\
+Low-grade copper at high throughput & 9.68 & 6.25 & 4.48 & 6.41 & 2.23 \\
 Refractory gold in sulphides & 19.44 & 15.41 & 13.77 & 10.33 & 9.86 \\
 \end{longtable}
 }
@@ -1825,24 +1881,19 @@ high-clay copper is 6.6 points. For all 256 magnetite rows, the
 base-seed recovery forecast ranges from -195.41 to -127.94\%, wholly
 below the diagnostic interval of -92.94 to 196.38\%; the observed
 simulator recovery is 68.93 to 93.32\%. No clipped prediction or
-replacement error enters Table 2. The tree models also have large finite
+replacement error enters Table \ref{tab:case-transfer}. The tree models also have large finite
 errors on magnetite. These model errors are measured against the
 authored simulator, not a plant assay.
 
-\textbf{Table 3.} Matched admissible recovery cohorts. Each case column
-uses eleven of twelve planned folds; each group column uses six of
-seven. Magnetite is excluded from both intersections because the neural
-forecast was rejected. RMSE means are unweighted fold means, in
-percentage points. These are conditional descriptions, not rankings over
-the complete planned design.
+Table \ref{tab:matched-cohort} reports matched admissible recovery cohorts. Each case column uses eleven of twelve planned folds; each group column uses six of seven. Magnetite is excluded from both intersections because the neural forecast was rejected. RMSE means are unweighted fold means, in percentage points. These are conditional descriptions, not rankings over the complete planned design.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}@{}}
+\caption{Matched case and ore-group recovery metrics compare models over identical admissible folds while preserving exclusions.}\label{tab:matched-cohort}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
@@ -1880,13 +1931,13 @@ percentage points; counts are scored groups out of seven attempts. The
 perceptron's one rejected group remains in the record. Table 3 supplies
 the common six-group comparison.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3636}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1591}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1591}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1591}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1591}}@{}}
+\caption{Ore-group recovery scores report attempted folds, errors and negative transfer across the seven authored ore groups.}\label{tab:group-transfer}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
@@ -1911,7 +1962,7 @@ Perceptron & 6 & 14.60 & 46.45 & 0.455 \\
 \end{longtable}
 }
 
-The MLP scores 0.795 on the five chalcopyrite cases held out together
+Table \ref{tab:group-transfer} reports the conditional scores over the seven ore groups. the perceptron scores 0.795 on the five chalcopyrite cases held out together
 and -10.2 on the two gold-in-pyrite cases, with recovery RMSE of 6.72
 and 46.45 points respectively. Over the common six groups, gradient
 boosting has mean RMSE 10.87 points and the perceptron 14.60 points. The
@@ -2066,8 +2117,8 @@ constructed probabilities and the source authors' predictions, but no
 observed labels). A sparse logistic model per case and a shared network
 (4, 32, 32, 4) are scored against the constructed probabilities:
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}llll@{}}
+{\begin{longtable}[]{@{}llll@{}}
+\caption{Particle-case RMSE compares logistic and neural predictions with constructed test probabilities from the four HZDR cases.}\label{tab:particle-reference-results}\\
 \toprule\noalign{}
 Case & Published reference & L1 logistic & Network \\
 \midrule\noalign{}
@@ -2081,8 +2132,7 @@ Case & Published reference & L1 logistic & Network \\
 \end{longtable}
 }
 
-The linear model beats the network in cases 1 and 2 and fails only in
-case 4, where the network does not.
+Table \ref{tab:particle-reference-results} reports each case-level RMSE. The linear model beats the network in cases 1 and 2 and fails only in case 4, where the network does not.
 
 \textbf{Locked-cycle tests.} 52 GeoMet locked-cycle copper recoveries
 from 29 drill holes of one deposit (Hoffimann et al.~2022; archived
@@ -2154,7 +2204,7 @@ so they must be read together with the scored and rejected denominators.
 Figure \ref{fig:case-transfer} and Table \ref{tab:transfer-folds} expose
 the neural model's result for each held-out case. The red, labelled bar
 denotes a diagnostic rejection and is not a zero-error case. Figure
-\ref{fig:group-transfer} and Table \ref{tab:group-transfer} retain
+\ref{fig:group-transfer} and Table \ref{tab:group-transfer-evidence} retain
 negative group-held-out coefficients of determination, which indicate
 that the model can be worse than a cohort-mean predictor. Figure
 \ref{fig:kinetic-models} and Table \ref{tab:kinetics} compare batch-fit
@@ -2328,9 +2378,9 @@ and the documentation are versioned together; the source, records and
 computational environment are versioned with the software release.
 \texttt{./scripts/setup.ps1} builds the environments and
 \texttt{./scripts/precompute.ps1} regenerates every record. The
-0.10.010 validation record reports 4,606 s for the twelve cases on four
-workers, 3,350 s for the learning stage, 360 s for studies and 149 s for
-real-sample processing. The learning design, all fifteen evaluation jobs
+0.11.001 validation record reports 6,506 s for the twelve cases on
+twelve workers, 697 s for the learning stage, 550 s for studies and 292 s
+for real-sample processing. The learning design, all fifteen evaluation jobs
 and all 65 neural-seed jobs were executed fresh, with no resumed
 checkpoints. The learned stage records CUDA execution on an RTX 4070
 Laptop GPU. Its fit and evaluation concern authored simulator cases;

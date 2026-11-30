@@ -151,7 +151,8 @@ def test_the_bake_times_are_the_validation_records():
     arch = " ".join((ROOT / "docs" / "architecture" / "02_bake-pipeline.md").read_text(encoding="utf-8").split())
     assert f"- {s['cases']:.0f} s and {s['learning']:.0f} s for the committed {version} bake" in arch
     paper = " ".join((ROOT / "manuscripts" / "technical-report" / "main.tex").read_text(encoding="utf-8").split())
-    assert f"validation record reports {s['cases']:,.0f} s for the twelve cases on four" in paper
+    assert f"validation record reports {s['cases']:,.0f} s for the twelve cases on" in paper
+    assert re.search(r"for the twelve cases on (?:12|twelve) workers", paper)
     assert f"workers, {s['learning']:,.0f} s for the learning stage" in paper
     legacy = (ROOT / "manuscript" / "oreflow-digital-twin.md").read_text(encoding="utf-8")
     assert "Archived draft" in legacy and "Superseded by the" in legacy

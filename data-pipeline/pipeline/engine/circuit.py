@@ -294,6 +294,7 @@ def _curves(r: ResolvedOre, op: OperatingPoint, streams: dict[str, Stream], grin
         "partition": grinding.partition,
         "liberation": {m: [float(v) for v in r.liberation[m]] for m in r.valuable},
         "composite_scale": [float(v) for v in grinding.composite_scale],
+        "gravity_response": {"capture": grinding.gravity_response} if grinding.gravity_response is not None else None,
     }
     primary = r.primary
     if flotation is not None:

@@ -6,6 +6,7 @@ Every field name carries its unit where it is not dimensionless.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass, field, fields, replace
 from typing import Any
 
@@ -143,6 +144,36 @@ class GravityPlant:
     composite_recovery: float      # per-pass recovery of gold locked in composites (fraction)
     gangue_yield: float            # mass yield of gangue to the gravity concentrate (fraction)
     position: str = "underflow"    # the stream a share of which the unit treats: "underflow" or "mill_discharge"
+    size_recovery: tuple[tuple[float, float], ...] = ()  # measured (particle size um, capture fraction) pairs
+
+    def __post_init__(self) -> None:
+        """Validate the optional measured size-by-size capture response.
+
+        Fractions are conditional capture of liberated GRG entering the unit. They are not the
+        GRG size distribution, overall plant recovery, or a fitted surrogate for any of those.
+        The curve is interpolated in log particle size and held at its measured endpoint values.
+        """
+        for name in ("max_recovery", "composite_recovery", "gangue_yield"):
+            value = getattr(self, name)
+            if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+                raise ValueError(f"gravity {name} must be a finite fraction in [0, 1]")
+        if not math.isfinite(self.size_scale_um) or self.size_scale_um <= 0.0:
+            raise ValueError("gravity size_scale_um must be finite and positive")
+        if self.position not in ("underflow", "mill_discharge"):
+            raise ValueError(f"unknown gravity position {self.position!r}")
+        curve = tuple((float(size), float(capture)) for size, capture in self.size_recovery)
+        if curve:
+            if len(curve) < 2:
+                raise ValueError("gravity size_recovery requires at least two measured size/capture pairs")
+            sizes = [row[0] for row in curve]
+            captures = [row[1] for row in curve]
+            if any(not math.isfinite(x) or x <= 0.0 for x in sizes):
+                raise ValueError("gravity size_recovery sizes must be finite and positive")
+            if any(a >= b for a, b in zip(sizes, sizes[1:])):
+                raise ValueError("gravity size_recovery sizes must be strictly increasing")
+            if any(not math.isfinite(x) or not 0.0 <= x <= 1.0 for x in captures):
+                raise ValueError("gravity size_recovery captures must be finite fractions in [0, 1]")
+            object.__setattr__(self, "size_recovery", curve)
 
 
 @dataclass(frozen=True)

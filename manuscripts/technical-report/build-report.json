@@ -1,0 +1,17 @@
+{
+  "command": "xelatex -interaction=nonstopmode -halt-on-error main.tex",
+  "engine": "xelatex",
+  "engine_version": "MiKTeX-XeTeX 4.11 (MiKTeX 24.4)",
+  "pdflatex_version": null,
+  "xelatex_version": "MiKTeX-XeTeX 4.11 (MiKTeX 24.4)",
+  "passes": 3,
+  "warnings": 0,
+  "overfull": 0,
+  "underfull": 0,
+  "pages": 40,
+  "pdf_sha256": "d2c409f2a1871ce166b57219112c8e3a9e5e0cd05aa41b177634e7bb8239b94e",
+  "tex_sha256": "9faf83e97eda3cd9e19c3f53740d5f77e8fc708d3fde70ac5ba7b4f2f021a89f",
+  "metadata_sha256": "11811a7d581a07e890457682b6b1e34d0230021e60bbba00b71c7945571bbdf1",
+  "built_at": "2026-11-30T08:22:40Z",
+  "metadata_refreshed_at": "2026-11-30T08:27:07Z"
+}

@@ -56,6 +56,7 @@ class GrindingResult:
     feed_f80_um: float
     streams: dict[str, Stream]
     partition: dict[str, list[float | None]]   # applied underflow share of each class; None where the class is empty
+    gravity_response: list[float] | None       # authored/imported size response on the engine grid
     sizing: PlittSizing | None
     water: dict[str, float]
     gold_circulating_load: float | None
@@ -127,6 +128,13 @@ class GrindingCircuit:
 
     def _gravity_curve(self) -> np.ndarray:
         gp = self.plant.gravity
+        if gp.size_recovery:
+            measured_size = np.asarray([row[0] for row in gp.size_recovery], dtype=float)
+            measured_capture = np.asarray([row[1] for row in gp.size_recovery], dtype=float)
+            # Unit response is supplied as measured capture conditional on liberated GRG entering
+            # the device. Log-size interpolation reflects the engine's size grid; endpoint values
+            # are held constant outside the measured interval (no extrapolation is inferred).
+            return np.interp(np.log(self.g.size), np.log(measured_size), measured_capture)
         return gp.max_recovery * (1.0 - np.exp(-np.power(self.g.size / gp.size_scale_um, 2.0)))
 
     def _pass(self, energy_per_pass: float, cut: float, scale: np.ndarray) -> tuple[PassResult, np.ndarray]:
@@ -457,6 +465,7 @@ class GrindingCircuit:
             # in the cut mode nothing targets the P80: the achieved one is reported in its place
             circulating_load=r.circulating_load, target_p80_um=p80 if cut_mode else op.target_p80_um, p80_um=p80,
             feed_f80_um=f80, streams=streams, partition=partition, sizing=sizing,
+            gravity_response=self._gravity_curve().tolist() if self.plant.gravity is not None else None,
             water={"overflow_tph": self.water_over, "underflow_tph": self.water_under, "mill_discharge_tph": water_mill_discharge,
                    "mill_addition_tph": mill_addition, "sump_addition_tph": sump_addition},
             gold_circulating_load=gold_cl, defs=defs, overflow_species=overflow_species, species_consistency=consistency,
