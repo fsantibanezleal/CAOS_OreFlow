@@ -67,7 +67,7 @@ export function Sensitivity({ record, atNominal, lang, onCursor }: {
   return (
     <div className="of-split">
       {chart}
-      <div className="of-aside of-sensitivity-aside">
+      <div className="of-aside">
         {!atNominal && <p className="of-note">{TEXT.nominalOnly[lang]}</p>}
         <div className="of-fields">
           <label className="of-field"><span>{TEXT.output[lang]}</span>
