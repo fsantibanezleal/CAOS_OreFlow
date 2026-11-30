@@ -130,6 +130,7 @@ const ELLIPSIS_PROBE = () => {
   const cut = [];
   for (const el of document.body.querySelectorAll('*')) {
     if (el.closest('.sr-only, .of-sr-only, .katex-mathml')) continue;
+    if (el instanceof HTMLInputElement && el.type === 'file') continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0 || getComputedStyle(el).textOverflow !== 'ellipsis' || el.scrollWidth <= el.clientWidth + 1) continue;
     if (!(el.getAttribute('title') ?? '').trim()) cut.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}: ${(el.textContent ?? '').slice(0, 48)}`);
@@ -217,6 +218,11 @@ const REVIEW_PROBE = desktop => {
   const ctx = document.createElement('canvas').getContext('2d');
   for (const sel of scope.querySelectorAll('select')) {
     if (!vis(sel) || !ctx) continue;
+    // The shell case picker paints its selected name in `.cs-select-display`; the native select is a
+    // transparent, full-size keyboard/pointer surface over that wrapped display, not visible text.
+    // Check the rendered display through the word-wrap probe above, and do not measure the hidden
+    // native option label as though it were painted in one line.
+    if (sel.matches('.cs-select-native') && sel.parentElement?.querySelector(':scope > .cs-select-display')) continue;
     const s = getComputedStyle(sel);
     ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
     const text = sel.selectedOptions[0]?.text ?? '';

@@ -74,7 +74,7 @@ export function Sensitivity({ record, atNominal, lang, onCursor }: {
             <select value={output} onChange={e => setOutput(e.target.value)}>{outputs.map(o => <option key={o} value={o}>{metricLabel(o, lang)}</option>)}</select></label>
         </div>
         {!('constant' in indices) && (
-          <table className="of-table">
+          <table className="of-table of-sensitivity-table">
             <thead><tr><th scope="col">{TEXT.factor[lang]}</th><th scope="col">S1</th><th scope="col">ST</th><th scope="col">{TEXT.interaction[lang]}</th></tr></thead>
             <tbody>{factors.map((f, i) => (
               <tr key={f}><th scope="row">{names[i]} <span className="of-muted">{`±${formatFraction(record.inputs[f].half_width, lang, 0)}`}</span></th>

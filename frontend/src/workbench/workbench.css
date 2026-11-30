@@ -26,7 +26,9 @@ input, select, textarea { font: inherit; }
   background: var(--color-surface);
 }
 .of-rail .cs-select { max-width: none; }
-.of-rail-case-selector > div > div > div:first-child { padding-right: 1.4rem; }
+.of-rail-case-selector > div > div:first-child { padding-right: 0.9rem; font-size: 0.75rem; }
+.of-rail-case-selector > div > div:first-child::after { right: 0.35rem; }
+.of-rail-case-selector > div > div:first-child > span:first-child { overflow-wrap: normal; word-break: normal; }
 .of-rail select { font-size: 0.76rem; }
 .of-rail .of-field select { font-size: 0.72rem; }
 .of-rail .of-field select.of-sample-picker-select { padding-inline: 6px; }
@@ -252,13 +254,20 @@ input, select, textarea { font: inherit; }
   .of-bench .of-context-chart { margin-top: -14px; }
   .of-bench .of-flags-line { font-size: 0.68rem; line-height: 1.1; }
   .of-bench .of-viewrow { position: relative; }
+  .of-bench .of-rail-sections button { padding-inline: 1px; font-size: 0.58rem; }
+  .of-bench .of-rail-controls .of-segmented button { flex: 1 1 auto; padding-inline: 2px; font-size: 0.62rem; white-space: normal; overflow-wrap: normal; }
+  .of-bench .of-rail .of-field select.of-sample-picker-select { font-size: 0.64rem; }
+  .of-bench .of-rail-question { font-size: 0.7rem; line-height: 1.2; }
+  .of-bench .of-rail .of-focus-open { margin-top: 2px; padding: 4px 7px; font-size: 0.72rem; line-height: 1.1; }
+  .of-bench .of-rail .of-knob.fixed .of-knob-base { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 0.62rem; line-height: 1.15; }
+  .of-bench .of-rail-controls > .of-knob label { gap: 4px; font-size: 0.7rem; line-height: 1.1; }
   .of-bench .of-viewrow > .of-gravity-response-compact { flex: 0 1 auto; min-width: 0; padding: 0; border: 0; background: transparent; }
   .of-bench .of-viewrow .of-gravity-response-compact > summary { justify-content: flex-start; gap: 6px; min-height: 22px; }
   .of-bench .of-viewrow .of-gravity-response-compact > summary strong { font-size: 0.7rem; white-space: nowrap; }
   .of-bench .of-viewrow .of-gravity-response-state { display: inline; padding: 1px 3px; font-size: 0.64rem; line-height: 1; white-space: nowrap; }
   .of-bench .of-viewrow .of-gravity-response-compact[open] { position: absolute; z-index: 8; top: 100%; right: 0; width: min(760px, calc(100vw - 190px)); max-height: min(66vh, 540px); overflow: auto; padding: 6px 8px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-2); box-shadow: 0 8px 24px color-mix(in oklab, var(--color-shadow, #000) 22%, transparent); }
   .of-bench .of-rail .of-field select { font-size: 0.7rem; padding-inline: 2px; }
-  .of-bench .of-source-switch .of-segmented button { font-size: 0.62rem; padding-inline: 1px; }
+  .of-bench .of-source-switch .of-segmented button { flex: 1 1 auto; font-size: 0.58rem; padding-inline: 0; white-space: normal; overflow-wrap: normal; }
 }
 .oreflow-story .of-view-compare > .of-compare-charts { flex: 1 1 0; min-height: 0; }
 .oreflow-story .of-workbench-subtabpanel > .of-split { flex: 1 1 0; min-height: 0; }
@@ -506,6 +515,10 @@ input, select, textarea { font: inherit; }
 .of-table td.of-wrap { white-space: normal; }
 /* the start-by-start screen table's Spanish headers took it 7 px past the aside at 1280 px (0.08 gate) */
 .of-table.of-table-wraphead thead th { white-space: normal; vertical-align: bottom; }
+.of-sensitivity-table { table-layout: fixed; font-size: 0.68rem; }
+.of-sensitivity-table th, .of-sensitivity-table td { padding-inline: 3px; }
+.of-sensitivity-table thead th { white-space: normal; }
+.of-sensitivity-table td:nth-child(n + 2) { min-width: 0; white-space: normal; overflow-wrap: normal; }
 .of-table tr.of-table-group > * { border-top: 1px solid var(--color-fg-faint); }
 .of-table tr.is-selected > * { background: var(--color-accent-soft); }
 .of-table.of-table-wide { flex: none; }

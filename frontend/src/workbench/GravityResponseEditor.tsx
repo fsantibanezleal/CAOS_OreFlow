@@ -7,7 +7,9 @@ type Curve = Array<[number, number]>;
 const COPY = {
   title: { en: 'Measured gravity-unit response', es: 'Respuesta medida de la unidad gravimétrica' },
   intro: { en: 'Load size-by-size capture from a device test or reconciled plant campaign. The engine applies it to liberated gravity-recoverable material; it does not infer a plant calibration from the ore size distribution.', es: 'Cargue la captura por tamaño de una prueba del equipo o una campaña reconciliada. El motor la aplica al material liberado recuperable por gravedad; no infiere una calibración de planta a partir de la distribución granulométrica del mineral.' },
-  instruction: { en: 'CSV columns: size_um,capture_fraction (capture may be 0–1 or 0–100). Enter at least two ascending size rows.', es: 'Columnas CSV: size_um,capture_fraction (captura entre 0–1 o 0–100). Ingrese al menos dos filas con tamaños ascendentes.' },
+  instruction: { en: 'Enter at least two rows in ascending particle-size order.', es: 'Ingrese al menos dos filas en orden ascendente de tamaño de partícula.' },
+  csvLead: { en: 'CSV columns: ', es: 'Columnas CSV: ' },
+  csvTail: { en: ' (capture may be 0–1 or 0–100).', es: ' (la captura puede expresarse entre 0–1 o 0–100).' },
   share: { en: 'The curve is encoded in the app URL so this exact analysis can be reopened. Do not import confidential measurements into a link you plan to share.', es: 'La curva queda codificada en la URL para reabrir este análisis exacto. No importe mediciones confidenciales en un enlace que vaya a compartir.' },
   label: { en: 'Size and measured capture', es: 'Tamaño y captura medida' },
   import: { en: 'Import CSV', es: 'Importar CSV' },
@@ -85,6 +87,7 @@ export function GravityResponseEditor({ curve, baselineTrace, activeTrace, onCha
     {chart}
     <details><summary>{curve ? COPY.label[lang] : COPY.instruction[lang]}</summary>
       <p>{COPY.instruction[lang]}</p>
+      <p>{COPY.csvLead[lang]}<code>size_um,capture_fraction</code>{COPY.csvTail[lang]}</p>
       <p>{COPY.share[lang]}</p>
       <label className="of-gravity-response-input"><span>{COPY.label[lang]}</span><textarea value={draft} rows={Math.min(8, Math.max(3, (draft.match(/\n/g)?.length ?? 0) + 2))}
         onChange={event => { setDraft(event.target.value); setError(''); }} spellCheck={false} /></label>
