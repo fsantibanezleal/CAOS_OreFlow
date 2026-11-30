@@ -1,6 +1,6 @@
 {
   "name": "oreflow-workbench",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,12 +16,13 @@
     "pre-gate": "node scripts/story-gate.mjs",
     "gate": "node scripts/check_story_mode.mjs && node scripts/gate.mjs",
     "gate:oreflow": "node gate.mjs",
+    "gate:gravity-calibration": "node gravity-calibration-gate.mjs",
     "gate:walkthrough": "node walkthrough-gate.mjs",
     "contracts:generate": "node ../scripts/generate_contract_types.mjs",
     "contracts:check": "node ../scripts/generate_contract_types.mjs --check"
   },
   "dependencies": {
-    "@fasl-work/caos-app-shell": "0.25.0",
+    "@fasl-work/caos-app-shell": "0.26.3",
     "ajv": "8.20.0",
     "katex": "0.19.1",
     "lucide-react": "1.43.0",

@@ -1,6 +1,6 @@
 # OreFlow software design document
 
-Version: 0.11.000, 2026-11-05. This release implements the guided process story, linked circuit inspection, and uncertainty-qualified comparison against the current CAOS shell and product-template rules.
+Version: 0.11.001, 2026-11-29. This release adds the engine-backed measured gravity response workflow to the guided process workbench and preserves its limits as an authored, uncalibrated process model.
 
 ## Problem and non-goals
 
@@ -105,7 +105,7 @@ the current release artifacts; any unavailable statistic is named as unavailable
 results, not plant measurements. `/story/<step>` preserves case, variant and operating state when entered from or
 returned to `/app`.
 
-The 0.11.000 workbench implements this catalog through the current circuit, grinding, response, methods and comparison
+The 0.11.001 workbench implements this catalog through the current circuit, grinding, response, methods and comparison
 views and the four-step guided story. Story controls link the selected circuit unit to its evidence panel, synchronize
 the operation cursor, expose source-backed values and units, preserve the case and operating state on exit, and honor
 reduced motion. The product gate verifies routes, artifact-backed callouts, linked selection and cursor, uncertainty
@@ -114,11 +114,11 @@ and performance on the release build.
 
 ## Technology and versions
 
-Pinned versions are read from the committed requirement files and npm lock. Shell 0.25.0 is the published package release.
+Pinned versions are read from the committed requirement files and npm lock. Shell 0.26.3 is the published package release.
 
 | component | package | version | use | alternative considered |
 |---|---|---|---|---|
-| web | @fasl-work/caos-app-shell | 0.25.0 | ADR-0082 story frame, measured callout geometry, linked views, reduced-motion transitions, shared 3D scene frame, long-list selection and story route containment; exact pin is checked against the lock. | The exact pin is retained for reproducibility and checked against its manifest. |
+| web | @fasl-work/caos-app-shell | 0.26.3 | ADR-0082 story frame, measured callout geometry, linked views, reduced-motion transitions, shared 3D scene frame, long-list selection, story route containment and the disclosure-based Focus rail; exact pin is checked against the lock. | The exact pin is retained for reproducibility and checked against its manifest. |
 | web | @types/node | 24.13.4 | Directly pinned in `frontend/package-lock.json`; see the corresponding build or research lane. | The exact pin is retained for reproducibility and checked against its manifest. |
 | web | @types/react | 19.3.0 | Directly pinned in `frontend/package-lock.json`; see the corresponding build or research lane. | The exact pin is retained for reproducibility and checked against its manifest. |
 | web | @types/react-dom | 19.3.0 | Directly pinned in `frontend/package-lock.json`; see the corresponding build or research lane. | The exact pin is retained for reproducibility and checked against its manifest. |

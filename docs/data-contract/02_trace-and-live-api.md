@@ -65,6 +65,7 @@ classes) and `upper_um` (class upper bounds).
 | `recovery_by_size` | rougher recovery by size of the primary payable, of free host gangue, and the entrained share of that gangue; the payable's value is `null` in a class holding less than `numerics.curve_class_share_floor` (1e-8) of the rougher-feed payable, where the class composition is round-off of the cyclone split |
 | `bank_profile` | cumulative grade and recovery cell by cell down the rougher bank |
 | `capture` | LIMS capture by size and particle class (magnetite) |
+| `gravity_response` | conditional gravity capture by representative size on the same engine grid; `null` when the plant has no gravity unit |
 | `deslime_partition` | desliming cyclone partition by particle class (phosphate) |
 
 **Flags.**

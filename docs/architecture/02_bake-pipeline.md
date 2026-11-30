@@ -74,7 +74,13 @@ workload and machine contention. The current bake's stage times (cases, then lea
 - 517 s and 3180 s for the committed 0.06.000 bake of 2026-09-28, which shared the machine with another job;
 - 605 s and 4622 s for its predecessor that day, also loaded.
 
-The current validation record carries the timings of the 0.10.009 bake:
+The current validation record is for 0.11.001:
+- 6506 s and 697 s for the committed 0.11.001 bake, with studies in 568 s and real samples in 355 s on 12 workers.
+
+The previous validation record is for 0.11.000:
+- 6005 s and 4002 s for the committed 0.11.000 bake (cases, then learning), with studies in 550 s and real samples in 292 s on 12 workers.
+
+The previous validation record carries the timings of the 0.10.009 bake:
 - 4606 s and 3350 s for the committed 0.10.010 bake (cases, then learning), with studies in 360 s and real samples in 149 s on 4 case workers and 4 learning workers. All 15 evaluation jobs and 65 neural-seed jobs ran fresh; no learning checkpoints were resumed.
 
 The preceding validation record for 0.10.007 reported:

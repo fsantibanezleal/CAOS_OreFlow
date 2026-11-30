@@ -29,16 +29,16 @@ stages and stops with an error if the last one, the artifact checks, finds anyth
 
 | Stage | Writes | Time in the committed bake |
 |---|---|---|
-| contract | `contract/operating_contract.json`, `contract/contract_probes.json` | 1.2 s |
-| learning | `learning.json`, `models/process_surrogate.onnx`, `process_guard.onnx`, `process_surrogate.json`, the screen's `process_screen.json` and `process_gp_cholesky.bin` | 3349.6 s in the committed 0.10.010 bake |
-| cases | `cases/<case>.json`: every variant's trace, optimization (screened and unscreened, with the weight path) and uncertainty records, the nominal Sobol record | 4605.9 s on 4 workers in the committed 0.10.010 bake |
-| benchmark | `benchmark.json` | 3.6 s |
-| studies | `studies.json`: the ablations and the uncertainty seed study | 359.5 s |
-| real_samples | `real_samples.json`: the GeoMet samples in the soft porphyry's circuit | 149.3 s |
-| manifests | `manifests/<case>.json`, `manifests/index.json` | 0.6 s |
-| validation | `validation.json` (the checks of `scripts/check_artifacts.py`, run in process) | 1.0 s |
+| contract | `contract/operating_contract.json`, `contract/contract_probes.json` | 3.5 s |
+| learning | `learning.json`, `models/process_surrogate.onnx`, `process_guard.onnx`, `process_surrogate.json`, the screen's `process_screen.json` and `process_gp_cholesky.bin` | 697.4 s in the committed 0.11.001 bake |
+| cases | `cases/<case>.json`: every variant's trace, optimization (screened and unscreened, with the weight path) and uncertainty records, the nominal Sobol record | 6506.4 s on 12 workers in the committed 0.11.001 bake |
+| benchmark | `benchmark.json` | 2.0 s |
+| studies | `studies.json`: the ablations and the uncertainty seed study | 567.8 s |
+| real_samples | `real_samples.json`: the GeoMet samples in the soft porphyry's circuit | 355.5 s |
+| manifests | `manifests/<case>.json`, `manifests/index.json` | 0.3 s |
+| validation | `validation.json` (the checks of `scripts/check_artifacts.py`, run in process) | 1.9 s |
 
-The times are recorded in the 0.10.010 `validation.json` (development machine with an RTX 4070 Laptop GPU). The final MLP fit used CUDA; 15 evaluation jobs and 65 seed jobs ran fresh with four learning workers and no resumed checkpoints. Case simulation used four CPU workers. Stage timings are run-specific; they are not hardware-independent performance targets.
+The times are recorded in the 0.11.001 `validation.json` (development machine with an RTX 4070 Laptop GPU). The final MLP fit used CUDA. The learning record shows 15 evaluation jobs resumed from matching verified checkpoints and 10 of 65 neural-seed jobs executed fresh, using four learning workers. Case simulation used 12 CPU workers. Stage timings are run-specific; they are not hardware-independent performance targets.
 
 ## The GPU lane
 

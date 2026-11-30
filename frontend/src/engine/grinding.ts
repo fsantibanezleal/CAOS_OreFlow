@@ -44,6 +44,8 @@ export type GrindingResult = {
   streams: Record<string, Stream>;
   /** Applied underflow share of each class; null where the class is empty (P-02). */
   partition: Record<string, Array<number | null>>;
+  /** Authored or imported per-size capture response evaluated on the engine size grid. */
+  gravity_response: number[] | null;
   sizing: PlittSizing | null;
   water: Record<string, number>;
   gold_circulating_load: number | null;
@@ -146,6 +148,31 @@ export class GrindingCircuit {
   private gravityCurve(): Vec {
     const gp = this.plant.gravity as NonNullable<Plant['gravity']>;
     const out = new Float64Array(this.g.n);
+    if (![gp.max_recovery, gp.composite_recovery, gp.gangue_yield].every(Number.isFinite) ||
+      gp.max_recovery < 0 || gp.max_recovery > 1 || gp.composite_recovery < 0 || gp.composite_recovery > 1 ||
+      gp.gangue_yield < 0 || gp.gangue_yield > 1 || !Number.isFinite(gp.size_scale_um) || gp.size_scale_um <= 0) {
+      throw new Error('gravity recovery parameters must be finite fractions in [0, 1] and size_scale_um must be positive');
+    }
+    if (gp.size_recovery && gp.size_recovery.length > 0) {
+      const curve = gp.size_recovery;
+      if (curve.length < 2 || curve.some(([size, capture], i) => !Number.isFinite(size) || size <= 0 ||
+        !Number.isFinite(capture) || capture < 0 || capture > 1 || (i > 0 && size <= curve[i - 1][0]))) {
+        throw new Error('gravity size_recovery requires ascending positive sizes and capture fractions in [0, 1]');
+      }
+      const xs = curve.map(([size]) => Math.log(size));
+      for (let i = 0; i < this.g.n; i += 1) {
+        const x = Math.log(this.g.size[i]);
+        if (x <= xs[0]) out[i] = curve[0][1];
+        else if (x >= xs[xs.length - 1]) out[i] = curve[curve.length - 1][1];
+        else {
+          let j = 0;
+          while (xs[j + 1] < x) j += 1;
+          const t = (x - xs[j]) / (xs[j + 1] - xs[j]);
+          out[i] = curve[j][1] + t * (curve[j + 1][1] - curve[j][1]);
+        }
+      }
+      return out;
+    }
     for (let i = 0; i < this.g.n; i += 1) out[i] = gp.max_recovery * (1.0 - Math.exp(-Math.pow(this.g.size[i] / gp.size_scale_um, 2.0)));
     return out;
   }
@@ -555,6 +582,7 @@ export class GrindingCircuit {
       // in the cut mode nothing targets the P80: the achieved one is reported in its place
       circulating_load: r.circulatingLoad, target_p80_um: cutMode ? p80 : op.target_p80_um, p80_um: p80, feed_f80_um: f80,
       streams, partition, sizing,
+      gravity_response: this.plant.gravity ? Array.from(this.gravityCurve()) : null,
       water: { overflow_tph: this.waterOver, underflow_tph: this.waterUnder, mill_discharge_tph: waterMillDischarge,
         mill_addition_tph: millAddition, sump_addition_tph: sumpAddition },
       gold_circulating_load: goldCl, defs, overflow_species: overflowSpecies, species_consistency: consistency,

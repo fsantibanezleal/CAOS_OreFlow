@@ -14,9 +14,9 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{5em}
 \newcommand{\doctype}{Technical report}
-\newcommand{\docversion}{v0.11.000}
-\newcommand{\docdate}{6 November 2026}
-\newcommand{\versiondoi}{10.5281/zenodo.23994678}
+\newcommand{\docversion}{v0.11.001}
+\newcommand{\docdate}{29 November 2026}
+\newcommand{\versiondoi}{10.5281/zenodo.24676727}
 \newcommand{\conceptdoi}{10.5281/zenodo.23783845}
 \newcommand{\docrepo}{https://github.com/fsantibanezleal/CAOS\_OreFlow}
 \newcommand{\headerblock}{%
@@ -165,15 +165,14 @@ equipment unit \(j\) and sampled state \(n\). The same letter can denote
 different domain objects only where its unit and subscript make that
 role explicit: \(F_m\) is a mineral mass rate, while \(F\) in the Bond
 equation is a characteristic feed size. The probability operator is
-written \(\Pr\); installed power is \(P_{inst}\).
+written \(\Pr\); installed power is \(P_{inst}\). Table \ref{tab:notation} fixes the symbols and units used in the equations below.
 
-{\def\LTcaptype{none} % do not increment counter
-\renewcommand{\arraystretch}{1.2}
+{\renewcommand{\arraystretch}{1.2}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
-\caption{Notation for OreFlow's authored circuits, mineral-resolved streams, operating variables, optimization coordinates, and statistical evaluation quantities with declared units.}\label{tab:notation}\\
+\caption{Notation symbols, indices and units used throughout the report's circuit, transfer, optimization and uncertainty equations.}\label{tab:notation}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Symbol
@@ -210,7 +209,7 @@ dimensionless \\
 \end{longtable}
 }
 
-Table \ref{tab:notation} defines the symbols used throughout the physical and statistical methods. The notation separates a requested setting from a solved state. The
+The notation separates a requested setting from a solved state. The
 input vector \(u\) is what the user or a study requests; the result
 \(z\) is what the engine converges to. In a power-limited grind,
 requested \(P_{80}\) and achieved \(P_{80}\) differ, and only the latter
@@ -258,7 +257,7 @@ The twelve case definitions are project-authored scenarios under the
 repository's MIT licence, not a measured plant dataset. Each definition
 identifies process family, category, scientific question, provenance,
 sources, KPI ranges, nominal controls and eight variants. The committed
-0.11.000 bake contains 96 variant records generated with contract digest
+0.11.001 bake contains 96 variant records generated with contract digest
 \texttt{0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7}.
 The learning design contains 3,072 simulator states, 256 per authored
 case. Labels are exact relative to the implemented engine. They are not
@@ -539,7 +538,7 @@ template alignment, static artifact verification, notebook execution and
 the release-specific simulation bake. A candidate is not promoted
 because a page renders: its engine and artifacts must first agree, and
 the public bundle must then be checked against the candidate identity.
-This report records the 0.11.000 release candidate and its completed
+This report records the 0.11.001 release candidate and its completed
 source-derived bake. Its version record is reserved under the DOI shown
 on the title page. The software release remains subject to the product
 repository gates, publication record synchronization and deployment
@@ -1094,8 +1093,8 @@ valuable-mineral recovery and identify whether a record is batch,
 continuous-cell or modeled. These checks allow the method comparison to
 be extended without mixing different physical estimands.
 
-\subsection{Generalized pattern search with progressive feasibility barrier}
-\label{constrained-pattern-search-and-guarded-proposals}
+\subsection{Constrained pattern search and guarded
+proposals}\label{constrained-pattern-search-and-guarded-proposals}
 
 \label{method-optimization}
 
@@ -1110,6 +1109,26 @@ g_j(\mathbf{x})\leq0,\quad h_k(\mathbf{x})=0.
 \qquad
 \text{an exact engine result is required before an incumbent update}.
 \end{equation}
+
+\begin{algorithm}
+\caption{Guard a surrogate proposal with exact evaluation}
+\label{alg:guarded-search}
+\begin{algorithmic}[1]
+\Require Feasible incumbent, mesh, learned guard, exact circuit engine
+\State Generate bounded poll and mesh-neighbour candidates
+\State Rank eligible candidates using the learned objective estimate
+\For{each selected proposal}
+\State Apply reconstruction and uncertainty-width guards
+\If{both guards pass}
+\State Evaluate the proposal with the exact process engine
+\If{the result is finite, feasible under the barrier, and improves the incumbent}
+\State Update incumbent and record the exact result
+\EndIf
+\EndIf
+\EndFor
+\State Retain ordinary exact polling and record calls, refusals, and termination
+\end{algorithmic}
+\end{algorithm}
 
 The search's reported finite result depends on initialization, mesh,
 coordinate order, constraint tolerance and evaluation budget. Each
@@ -1131,14 +1150,14 @@ require assumptions on continuity, polling directions and refinement
 that the learned proposal insertion does not automatically establish;
 this report claims observed finite-suite behavior only.
 
-A valid comparison disables one filter at a time while holding proposals,
-objective, starts, bounds and budget fixed. It records calls, rejection
-reasons, endpoint feasibility and same-start differences; changing the
-filter and the poll simultaneously would confound component effects.
-OreFlow's component study contains only four selected cases, so it is
-exploratory and cannot establish that either filter is generally useful.
-The 72-variant comparison isolates the integrated screen against the
-unscreened baseline and documents a negative compute result.
+A useful method ablation disables the reconstruction guard and the
+GP-width threshold separately, while keeping proposals, objective,
+starts and budget fixed. It should report exact calls, rejected
+candidates, endpoint feasibility and same-start differences, with
+repetitions across declared cases. The existing 72-pair evidence tests
+the integrated screen against the unscreened baseline and gives a
+negative compute result; it does not identify which filter component
+caused the extra calls.
 
 The optimization method is a generalized pattern search with a
 progressive feasibility barrier. Its decision vector is normalized to
@@ -1169,38 +1188,29 @@ weights recovered payable metal and specific energy relative to the base
 state; the baked primary result uses the declared metal-only weight and
 companion weight-path records are separate.
 
-The evaluation complexity is bounded by the number of distinct normalized
-states requested from the circuit engine, rather than by iteration count
-alone: each poll can propose up to twice the decision dimension, while
-duplicate coordinates are served from the per-run cache. With at most six
-distinct starts and a finite call budget, the implementation terminates
-even when the mesh does not reach its stopping threshold. The report
-therefore records both iterations and distinct evaluations, and interprets
-the stop reason before comparing endpoints. The cached counter is
-reproducible for fixed code and inputs, but it is not a runtime-complexity
-bound for arbitrary cases because simulation cost can vary with circuit
-family and convergence behavior.
+The baseline uses normalized coordinates so that a mesh step has a comparable meaning across controls with different units and ranges. A candidate is mapped through the declared lower and upper bounds before the process engine evaluates it; constraint slacks are computed from the returned circuit state, not from a surrogate. The progressive barrier keeps feasibility violation distinct from objective value: an infeasible trial may reduce the barrier measure without becoming the best feasible incumbent. This ordering matters when the search approaches a recovery or energy boundary, where a small objective gain cannot compensate for a newly violated operating constraint.
 
-The exact comparator is retained when evaluating the learned proposal
-path. It supplies a common decision objective and common constraint values;
-otherwise apparent improvements could arise from different physics,
-denominators or feasibility definitions. The app's implementation record
-emphasizes process-contract mapping, multi-start traces and audited
-feasibility, while the search family and barrier are established numerical
-methods. This distinction prevents the implementation description from
-implying a new convergence result.
+The implementation also separates three reasons a search may stop. Reaching the minimum mesh is a resolution-limited termination, reaching the distinct-evaluation budget is a resource-limited termination, and exhaustion of feasible improving polls is an observed local outcome. None is labelled a global optimum. Duplicate candidates share cached exact states, so the counter records distinct evaluations rather than repeated requests. Final selection is re-simulated from a fresh engine state, and its returned streams and constraints are persisted with the result. The paired experiment retains all starts and terminal statuses, which lets readers distinguish changes in objective from changes in feasibility or call count. These implementation details define the baseline against which the learned ordering is tested; changing them would change the optimization protocol rather than only the screening method.
 
-\subsection{Surrogate-screened proposal ordering and exact confirmation}
-\label{method-screened-search}
+\subsection{Surrogate-screened generalized pattern search}\label{method-screened-search}
 
-This proposal inserts model-based ranking and two eligibility checks into
-the reference search. Surrogate management, trust-region response
-surfaces and Bayesian acquisition rules are established approaches;
-OreFlow tests one process-specific implementation rather than claiming
-that these ingredients are new \cite{booker1999,forresterkeane2009,
-jones1998,shahriari2016}. The experimental question is whether the added
-model stage reduces exact circuit work while preserving a useful terminal
-decision on the same authored cases.
+The screened proposal operates on the bounded candidates generated by the exact pattern-search mesh. For each candidate \(\mathbf{x}\), the frozen neural model supplies a predicted objective and the auxiliary guards test whether the candidate remains within their configured domains. Let \(e_{AE}(\mathbf{x})\) be reconstruction error, \(q_{.99}^{val}\) its validation-set 99th percentile, and \(w_{GP}(\mathbf{x})\) the Gaussian-process recovery half-width. The eligible set at iteration \(n\) is
+
+\begin{equation}
+\mathcal{A}_n=\{\mathbf{x}\in\mathcal{C}_n:e_{AE}(\mathbf{x})\le q_{.99}^{val},\ w_{GP}(\mathbf{x})\le w_{max}\}.
+\end{equation}
+
+Here \(\mathcal{C}_n\) contains the incumbent and its generated one- or two-step mesh proposals; \(w_{max}\) is the fixed threshold recorded with the screen configuration. The guards are independent of the objective ranking: the autoencoder screens feature support, while the Gaussian process screens interval width. Neither guard is trained or recalibrated during a search. The screen ranks eligible proposals with the neural objective, but it never substitutes a prediction for the process engine. The selected point is accepted as a new incumbent only after exact simulation confirms finiteness, feasibility and improvement:
+
+\begin{equation}
+\mathbf{x}_{n+1}=\begin{cases}\arg\max_{\mathbf{x}\in\mathcal{A}_n}\widehat{J}_{NN}(\mathbf{x}),&\mathcal{A}_n\ne\varnothing,\\\operatorname{poll}(\mathbf{x}_n,\Delta_n),&\mathcal{A}_n=\varnothing.\end{cases}
+\end{equation}
+
+The fallback preserves the unscreened poll when every proposal fails a guard. A screened point that exact simulation rejects does not change the incumbent; its predicted value is retained only as a diagnostic. Thus the hybrid changes proposal ordering and rejection, not the definition of the exact objective or the feasibility barrier. The saved trace records the candidate, predictions, guard decisions, exact result when run, and stopping state, allowing an auditor to distinguish a skipped simulator call from a completed but poor evaluation.
+
+The screen's assumptions are narrower than those of the base search. It assumes that the frozen neural ordering is useful within the authored feature domain and that reconstruction error and GP interval width identify candidates worth withholding. The 99th-percentile reconstruction threshold bounds in-distribution false alarms only on its validation sample; it is not a probability of physical validity. The GP interval is an uncertainty diagnostic under its fitted model and is not calibrated plant uncertainty. A candidate can pass both guards and still have a large exact prediction error, as the recorded maximum error demonstrates. Conversely, a valid improving point may be rejected. The normal poll limits the risk of a dead iteration, but does not guarantee that screening improves convergence speed.
+
+For a new application, the screen must be frozen before comparing paired searches: model hashes, validation cohort, interval threshold, feature units, starting points, bounds, objective weights, stopping rules and candidate budget are part of the protocol. Every screened and unscreened run must use identical initial states and the same exact evaluator. Report candidate counts, guard rejection counts, exact calls, cache hits, objective outcomes and wall time separately. Counts alone do not establish speed because model inference, cache lookup and exact-simulation cost differ. The 72-variant experiment therefore interprets recorded exact evaluations as its declared workload measure and explicitly reports the observed increase rather than claiming universal savings.
 
 The screen proposes candidates one or two mesh steps from incumbents. A
 frozen neural model predicts their outputs, an autoencoder guard rejects
@@ -1212,47 +1222,6 @@ substituted for the neural prediction, and the interval is not claimed
 to be calibrated plant uncertainty. The normal pattern poll remains
 available. This arrangement preserves exact objective values but does
 not by itself prove convergence of the modified finite implementation.
-
-Let \(r(x)\) be reconstruction error and \(q(x)\) the Gaussian-process
-recovery half-width. A proposal is eligible only when both diagnostics
-meet their frozen thresholds, and ranking uses the neural objective:
-\begin{equation}
-I(x)=\mathbb{1}\{r(x)\leq r_{\max}\}\mathbb{1}\{q(x)\leq q_{\max}\},
-\qquad x^{p}=\arg\max_{x\in C:I(x)=1}\widehat J(x).
-\label{eq:oreflow-screen-rule}
-\end{equation}
-An empty candidate set yields no model proposal; it does not imply a
-feasible solution or an engine saving. Any proposed point must be
-evaluated exactly before it can change feasibility or replace an
-incumbent:
-\begin{equation}
-\operatorname{accept}(x^p)=\mathbb{1}\{\mathcal E(x^p)\text{ is finite and valid}
-\land H(x^p)\leq H_{\max}\land x^p\text{ dominates the incumbent}\}.
-\label{eq:oreflow-exact-confirmation}
-\end{equation}
-The interval-width threshold is a screening diagnostic, not a calibrated
-coverage guarantee for the process or a probability of plant error.
-Likewise, a low reconstruction error does not guarantee accuracy, and a
-legitimate combination may reconstruct poorly outside the training
-representation.
-
-\begin{algorithm}
-\caption{Screen pattern-search candidates before exact process evaluation}
-\label{alg:guarded-search}
-\begin{algorithmic}[1]
-\Require Incumbent, mesh candidates, fitted models, frozen thresholds, circuit engine
-\State Reject contract-bound candidates; compute diagnostics for remaining points
-\State Remove points above reconstruction or GP half-width limits
-\State Rank admitted points by the neural objective prediction
-\For{each selected proposal}
-\State Evaluate with the exact circuit engine and retain the full response
-\If{response is valid and barrier ordering improves}
-\State Update incumbent from exact values only
-\EndIf
-\EndFor
-\State Preserve the ordinary exact poll and record proposals, rejections and stop reason
-\end{algorithmic}
-\end{algorithm}
 
 The experiment compares paired searches with the same case, starts,
 objective, bounds, tolerances and budget, differing only by screening.
@@ -1275,18 +1244,6 @@ demonstrates that the uncertainty-width rule is not a universal error
 guarantee. These outcomes motivate ablations by guard and interval
 threshold, but any new threshold must be fixed a priori for a new paired
 run.
-
-For interpretation, the screened-minus-reference call count is paired
-within each case and case-level resampling keeps the six variants from an
-ore together. This interval quantifies variation across the twelve
-authored cases under the chosen bootstrap, not uncertainty about future
-plants. The endpoint comparison and call comparison answer different
-questions: similar recovered-metal values do not imply equivalent grade,
-water, energy or constraint status. A complete decision comparison must
-therefore retain all terminal controls and slacks, not only the primary
-recovered-metal difference. The current summary reports exact endpoint
-agreement, feasibility and metal difference, but does not establish
-equivalence on every secondary KPI.
 
 A new application should freeze case identity, starting points, decision
 bounds, objective weights, exact-call accounting and stopping rules
@@ -1518,6 +1475,19 @@ composites by their magnetite content; desliming cyclones discard slimes
 ahead of flotation, with the water split following the solids sent down
 at a declared underflow density.
 
+The gravity unit also accepts an optional measured size-by-size capture
+curve for liberated GRG. The browser workbench can import or edit these
+device-test pairs, overlays them against the authored response, and
+recomputes the coupled circuit with the measured curve. Captures are
+conditional per-pass unit recoveries, distinct from the GRG feed size
+distribution and whole-plant gold recovery. The measured curve is not
+embedded in the authored gold case: its response remains explicitly
+uncalibrated until a user supplies a device test or reconciled operating dataset.
+Between measured sizes the engine interpolates linearly in log size; it
+holds endpoint values outside the measured interval. These are declared
+interpolation and boundary assumptions, not measured extrapolations.
+Shared app links preserve the entered curve in their query string.
+
 \subsection{Balance closure and the
 contract}\label{balance-closure-and-the-contract}
 
@@ -1566,14 +1536,13 @@ languages, with a test that fails on the earlier code, and every number
 below is from the fixed engine.
 
 \textbf{Published examples.} Each is labelled as a published example,
-not as plant data. Table \ref{tab:published-examples} compares the published inputs and outputs with the engine results and the predeclared tolerances:
+not as plant data. Table \ref{tab:published-examples} reports the four reference comparisons and their explicit tolerances:
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
-\caption{Published comminution, gravity, and magnetite examples compared with OreFlow engine outputs, discrepancies, and predeclared tolerances.}\label{tab:published-examples}\\
+\caption{Published mineral-processing examples compare reported reference values with uncalibrated OreFlow engine outputs and preregistered tolerances.}\label{tab:published-examples}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Example
@@ -1781,14 +1750,9 @@ per-case and per-seed evidence is retained in the release record.
 \subsection{Interpolation and case
 holdout}\label{interpolation-and-case-holdout}
 
-Table \ref{tab:interpolation} reports recovery interpolation and conditional
-leave-one-case-out scores. RMSE is in percentage points. Case counts are
-scored folds out of twelve attempts; the remaining fold is retained as
-rejected. Case means, maxima and medians use only each model's scored
-folds, so their denominators differ.
+The interpolation and conditional leave-one-case-out metrics in Table \ref{tab:interpolation} use recovery RMSE in percentage points. Case counts are scored folds out of twelve attempts; the remaining fold is retained as rejected. Case means, maxima and medians use only each model's scored folds, so their denominators differ.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2441}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1221}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
@@ -1796,7 +1760,25 @@ folds, so their denominators differ.
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}@{}}
-\caption{Recovery interpolation and leave-one-case-out errors for five models on the 3,072-state synthetic authored simulator design.}\label{tab:interpolation}\\
+\caption{Interpolation and case-holdout recovery metrics summarize model performance over the 0.11.001 simulator design and admissible folds.}\label{tab:interpolation}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Interp. RMSE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Interp. R²
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Case folds
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Case mean RMSE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Case maximum RMSE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Case median R²
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
@@ -1826,7 +1808,7 @@ Perceptron & 3.38 & 0.951 & 11 & 6.86 & 12.76 & 0.573 \\
 \end{longtable}
 }
 
-Table \ref{tab:interpolation} shows that the perceptron has the lowest interpolation recovery RMSE (3.38 points)
+The perceptron has the lowest interpolation recovery RMSE (3.38 points)
 on the common 612-row test set. Its conditional case mean is 6.86 points
 over eleven scored folds, with one rejected recovery fold. Comparing
 that value directly with another model's twelve-fold mean would confound
@@ -1845,17 +1827,16 @@ identical cohort.
 
 \subsection{Case transfer errors}\label{case-transfer-errors}
 
-Table \ref{tab:case-transfer} reports recovery RMSE (percentage points) on each held-out authored case.
+The case holdout removes every row from one authored circuit family before fitting. Its twelve attempted folds test transfer between the defined ore and flowsheet scenarios, not to an independently sampled operating plant. The rejected magnetite forecast remains part of the denominator and is reported with its diagnostic ranges rather than an artificial score. A small conditional mean therefore cannot conceal either that rejection or a poor finite fold.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.4000}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}@{}}
-\caption{Recovery RMSE by held-out authored ore case for ridge, random forest, boosting, Gaussian process, and perceptron models.}\label{tab:case-transfer}\\
+\caption{Held-out-case recovery RMSE in percentage points reports every authored ore case, including the explicitly rejected magnetite transfer.}\label{tab:case-transfer}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Held-out case
@@ -1871,54 +1852,48 @@ Gaussian process
 Perceptron
 \end{minipage} \\
 \midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Held-out case & Ridge & Random forest & Gradient boosting & Gaussian process & Perceptron \\
+\midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
 Soft copper porphyry & 12.54 & 11.59 & 9.47 & 11.09 & 5.98 \\
 Hard copper porphyry & 9.62 & 6.72 & 4.82 & 5.08 & 1.72 \\
 Free-milling gold with gravity & 8.55 & 12.48 & 10.53 & 15.83 & 12.76 \\
-Fine magnetite concentration & 21.01 & 48.86 & 56.61 & 27.91 &
-Rejected \\
-Nickel sulphide with serpentine slimes & 13.47 & 8.49 & 6.80 & 6.66 &
-6.61 \\
+Fine magnetite concentration & 21.01 & 48.86 & 56.61 & 27.91 & Rejected \\
+Nickel sulphide with serpentine slimes & 13.47 & 8.49 & 6.80 & 6.66 & 6.61 \\
 Phosphate with clay slimes & 15.85 & 10.04 & 10.05 & 10.83 & 8.93 \\
 Copper-molybdenum bulk flotation & 9.38 & 6.12 & 4.03 & 6.33 & 1.91 \\
-Oxide copper: assumed sulphidized response & 23.05 & 14.12 & 15.19 &
-12.94 & 11.60 \\
+Oxide copper: assumed sulphidized response & 23.05 & 14.12 & 15.19 & 12.94 & 11.60 \\
 Zinc sulphide & 10.87 & 11.88 & 10.18 & 8.49 & 7.26 \\
 Copper ore with clay & 10.69 & 5.99 & 6.06 & 9.47 & 6.57 \\
-Low-grade copper at high throughput & 9.68 & 6.25 & 4.48 & 6.41 &
-2.23 \\
+Low-grade copper at high throughput & 9.68 & 6.25 & 4.48 & 6.41 & 2.23 \\
 Refractory gold in sulphides & 19.44 & 15.41 & 13.77 & 10.33 & 9.86 \\
 \end{longtable}
 }
 
-Table \ref{tab:case-transfer} shows that transfer errors vary substantially across ore families: holding out the soft porphyry
+The copper cases are not uniformly easy: holding out the soft porphyry
 costs the perceptron 6.0 points, while its error on the hard porphyry,
 molybdenum and low-grade copper cases is 1.7 to 2.2 points. Mixed
 high-clay copper is 6.6 points. For all 256 magnetite rows, the
 base-seed recovery forecast ranges from -195.41 to -127.94\%, wholly
 below the diagnostic interval of -92.94 to 196.38\%; the observed
 simulator recovery is 68.93 to 93.32\%. No clipped prediction or
-replacement error enters Table 2. The tree models also have large finite
+replacement error enters Table \ref{tab:case-transfer}. The tree models also have large finite
 errors on magnetite. These model errors are measured against the
 authored simulator, not a plant assay.
 
-Table \ref{tab:matched-cohort} compares matched admissible recovery cohorts. Each case column
-uses eleven of twelve planned folds; each group column uses six of
-seven. Magnetite is excluded from both intersections because the neural
-forecast was rejected. RMSE means are unweighted fold means, in
-percentage points. These are conditional descriptions, not rankings over
-the complete planned design.
+Table \ref{tab:matched-cohort} reports matched admissible recovery cohorts. Each case column uses eleven of twelve planned folds; each group column uses six of seven. Magnetite is excluded from both intersections because the neural forecast was rejected. RMSE means are unweighted fold means, in percentage points. These are conditional descriptions, not rankings over the complete planned design.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3200}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}@{}}
-\caption{Matched-case and matched-ore-group recovery errors for models scored on identical admissible held-out cohorts across twelve cases.}\label{tab:matched-cohort}\\
+\caption{Matched case and ore-group recovery metrics compare models over identical admissible folds while preserving exclusions.}\label{tab:matched-cohort}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
@@ -1951,19 +1926,18 @@ case folds. The perceptron's magnetite rejection therefore also appears
 in group transfer; its group summary scores six folds, while the other
 models score seven.
 
-Table \ref{tab:group-transfer} reports conditional ore-group recovery scores. RMSE is in
+\textbf{Table 4.} Conditional ore-group recovery scores. RMSE is in
 percentage points; counts are scored groups out of seven attempts. The
 perceptron's one rejected group remains in the record. Table 3 supplies
 the common six-group comparison.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
+{\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3636}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1591}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1591}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1591}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1591}}@{}}
-\caption{Conditional recovery errors for five prediction models over seven held-out ore groups and their admissible folds.}\label{tab:group-transfer}\\
+\caption{Ore-group recovery scores report attempted folds, errors and negative transfer across the seven authored ore groups.}\label{tab:group-transfer}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
@@ -1988,7 +1962,7 @@ Perceptron & 6 & 14.60 & 46.45 & 0.455 \\
 \end{longtable}
 }
 
-Table \ref{tab:group-transfer} shows that the perceptron scores 0.795 on the five chalcopyrite cases held out together
+Table \ref{tab:group-transfer} reports the conditional scores over the seven ore groups. the perceptron scores 0.795 on the five chalcopyrite cases held out together
 and -10.2 on the two gold-in-pyrite cases, with recovery RMSE of 6.72
 and 46.45 points respectively. Over the common six groups, gradient
 boosting has mean RMSE 10.87 points and the perceptron 14.60 points. The
@@ -2143,9 +2117,8 @@ constructed probabilities and the source authors' predictions, but no
 observed labels). A sparse logistic model per case and a shared network
 (4, 32, 32, 4) are scored against the constructed probabilities:
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}llll@{}}
-\caption{Per-case cross-entropy for sparse logistic and neural predictions against constructed HZDR probabilities, not observed labels.}\label{tab:particle-probabilities}\\
+{\begin{longtable}[]{@{}llll@{}}
+\caption{Particle-case RMSE compares logistic and neural predictions with constructed test probabilities from the four HZDR cases.}\label{tab:particle-reference-results}\\
 \toprule\noalign{}
 Case & Published reference & L1 logistic & Network \\
 \midrule\noalign{}
@@ -2159,8 +2132,7 @@ Case & Published reference & L1 logistic & Network \\
 \end{longtable}
 }
 
-Table \ref{tab:particle-probabilities} shows that the linear model beats the network in cases 1 and 2 and fails only in
-case 4, where the network does not.
+Table \ref{tab:particle-reference-results} reports each case-level RMSE. The linear model beats the network in cases 1 and 2 and fails only in case 4, where the network does not.
 
 \textbf{Locked-cycle tests.} 52 GeoMet locked-cycle copper recoveries
 from 29 drill holes of one deposit (Hoffimann et al.~2022; archived
@@ -2232,11 +2204,9 @@ so they must be read together with the scored and rejected denominators.
 Figure \ref{fig:case-transfer} and Table \ref{tab:transfer-folds} expose
 the neural model's result for each held-out case. The red, labelled bar
 denotes a diagnostic rejection and is not a zero-error case. Figure
-\ref{fig:group-transfer} and Table \ref{tab:group-transfer} retain
+\ref{fig:group-transfer} and Table \ref{tab:group-transfer-evidence} retain
 negative group-held-out coefficients of determination, which indicate
-that the model can be worse than a cohort-mean predictor. Table
-\ref{tab:group-transfer-evidence} gives the per-group scores, including
-the two-group Au:pyrite result. Figure
+that the model can be worse than a cohort-mean predictor. Figure
 \ref{fig:kinetic-models} and Table \ref{tab:kinetics} compare batch-fit
 errors for five fitted kinetic forms; their bank-lumping errors are
 separate measures and do not imply that the lowest batch error will
@@ -2408,8 +2378,8 @@ and the documentation are versioned together; the source, records and
 computational environment are versioned with the software release.
 \texttt{./scripts/setup.ps1} builds the environments and
 \texttt{./scripts/precompute.ps1} regenerates every record. The
-0.11.000 validation record reports 6,005 s for the twelve cases on
-twelve workers, 4,002 s for the learning stage, 550 s for studies and 292 s
+0.11.001 validation record reports 6,506 s for the twelve cases on
+twelve workers, 697 s for the learning stage, 550 s for studies and 292 s
 for real-sample processing. The learning design, all fifteen evaluation jobs
 and all 65 neural-seed jobs were executed fresh, with no resumed
 checkpoints. The learned stage records CUDA execution on an RTX 4070
@@ -2433,7 +2403,6 @@ https://oreflow.ml.fasl-work.com runs the engine in the browser on any
 state of any case.
 
 \begingroup
-\small
 \raggedright
 \begin{thebibliography}{99}
 \bibitem{audet2006} Audet, C. and Dennis, J.E. (2006). Mesh adaptive direct search algorithms for constrained optimization. SIAM Journal on Optimization 17(1):188-217. doi:10.1137/040603371
@@ -2442,7 +2411,6 @@ state of any case.
 \bibitem{booker1999} Booker, A.J., Dennis, J.E., Frank, P.D., Serafini, D.B., Torczon, V. and Trosset, M.W. (1999). A rigorous framework for optimization of expensive functions by surrogates. Structural Optimization 17(1):1-13. doi:10.1007/BF01197708
 \bibitem{breiman2001} Breiman, L. (2001). Random forests. Machine Learning 45:5-32. doi:10.1023/A:1010933404324
 \bibitem{duarte2021} Duarte, R., Yamashita, A., da Silva, M., Cota, L. and Euzébio, T. (2021). Calibration and validation of a cone crusher model with industrial data. Minerals 11(11):1256. doi:10.3390/min11111256
-\bibitem{forresterkeane2009} Forrester, A.I.J. and Keane, A.J. (2009). Recent advances in surrogate-based optimization. Progress in Aerospace Sciences 45(1--3):50--79. doi:10.1016/j.paerosci.2008.11.001
 \bibitem{friedman2001} Friedman, J.H. (2001). Greedy function approximation: a gradient boosting machine. Annals of Statistics 29(5):1189-1232. doi:10.1214/aos/1013203451
 \bibitem{gmg2021} Global Mining Guidelines Group (2021). Determining the Bond Efficiency of Industrial Grinding Circuits, GMG01-MP-2021.
 \bibitem{gorain1997} Gorain, B.K., Franzidis, J.-P. and Manlapig, E.V. (1997). Studies on impeller type, impeller speed and air flow rate in an industrial scale flotation cell. Part 4: Effect of bubble surface area flux on flotation performance. Minerals Engineering 10(4):367-379. doi:10.1016/S0892-6875(97)00014-9
@@ -2451,7 +2419,6 @@ state of any case.
 \bibitem{herman2017} Herman, J. and Usher, W. (2017). SALib: an open-source Python library for sensitivity analysis. Journal of Open Source Software 2(9):97. doi:10.21105/joss.00097
 \bibitem{hoffimann2022} Hoffimann, J., Augusto, J., Resende, L., Mathias, M., Mazzinghy, D., Bianchetti, M. et al. (2022). Modeling geospatial uncertainty of geometallurgical variables with Bayesian models and Hilbert-Kriging. Mathematical Geosciences 54(7):1227-1253. doi:10.1007/s11004-022-10013-1
 \bibitem{king1979} King, R.P. (1979). A model for the quantitative estimation of mineral liberation by grinding. International Journal of Mineral Processing 6:207-220. doi:10.1016/0301-7516(79)90037-1
-\bibitem{jones1998} Jones, D.R., Schonlau, M. and Welch, W.J. (1998). Efficient global optimization of expensive black-box functions. Journal of Global Optimization 13(4):455--492. doi:10.1023/A:1008306431147
 \bibitem{laplante2005} Laplante, A.R. and Gray, S. (2005). Advances in gravity gold technology. Developments in Mineral Processing 15:280-307. doi:10.1016/S0167-4528(05)15013-3
 \bibitem{laplantestaunton} Laplante, A.R. and Staunton, W.P. Gravity recovery of gold, an overview of recent developments (AMIRA P420B).
 \bibitem{loschchilov2019} Loshchilov, I. and Hutter, F. (2019). Decoupled weight decay regularization. arXiv:1711.05101.
@@ -2464,7 +2431,6 @@ state of any case.
 \bibitem{rasmussen2006} Rasmussen, C.E. and Williams, C.K.I. (2006). Gaussian Processes for Machine Learning. MIT Press.
 \bibitem{saltelli2010} Saltelli, A., Annoni, P., Azzini, I., Campolongo, F., Ratto, M. and Tarantola, S. (2010). Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index. Computer Physics Communications 181(2):259-270. doi:10.1016/j.cpc.2009.09.018
 \bibitem{savassi1998} Savassi, O.N., Alexander, D.J., Franzidis, J.P. and Manlapig, E.V. (1998). An empirical model for entrainment in industrial flotation plants. Minerals Engineering 11(3):243-256. doi:10.1016/S0892-6875(98)00003-X
-\bibitem{shahriari2016} Shahriari, B., Swersky, K., Wang, Z., Adams, R.P. and de Freitas, N. (2016). Taking the human out of the loop: A review of Bayesian optimization. Proceedings of the IEEE 104(1):148--175. doi:10.1109/JPROC.2015.2494218
 \bibitem{torczon1997} Torczon, V. (1997). On the convergence of pattern search algorithms. SIAM Journal on Optimization 7(1):1-25. doi:10.1137/S1052623493250780
 \bibitem{trahar1981} Trahar, W.J. (1981). A rational interpretation of the role of particle size in flotation. International Journal of Mineral Processing 8(4):289-327. doi:10.1016/0301-7516(81)90019-3
 \bibitem{vinnett2025} Vinnett, L. and Waters, K.E. (2025). The use of compressed exponentials for kinetic modelling of batch flotation. Minerals Engineering 226:109246. doi:10.1016/j.mineng.2025.109246

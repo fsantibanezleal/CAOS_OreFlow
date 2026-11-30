@@ -58,10 +58,10 @@ def inside(path, parent):
     return path.resolve().is_relative_to(parent.resolve())
 
 
-def external(path, root):
+def external(path, root, variable="CAOS_TEMP_ROOT"):
     result = Path(path).expanduser().resolve()
     if inside(result, root):
-        raise Failure("CAOS_TEMP_ROOT and generation stages must be outside the repository.")
+        raise Failure(f"{variable} and generation stages must be outside the repository.")
     return result
 
 
@@ -587,10 +587,13 @@ def validate_stage(root, config, stage, python, env, receipt=False):
 
 def generate(root, config, env):
     initial_source = source_identity(root, config)
-    temp = env.get("CAOS_TEMP_ROOT", "").strip()
-    if not temp:
-        raise Failure("Configure external CAOS_TEMP_ROOT before 02_generate-data.")
-    base = external(temp, root)
+    stage_environment = config.get("stage_root_environment", "CAOS_TEMP_ROOT")
+    if not isinstance(stage_environment, str) or not re.fullmatch(r"CAOS_[A-Z0-9_]+", stage_environment):
+        raise Failure("workflow.json stage_root_environment must name a CAOS_* environment variable.")
+    stage_root = env.get(stage_environment, "").strip()
+    if not stage_root:
+        raise Failure(f"Configure external {stage_environment} before 02_generate-data.")
+    base = external(stage_root, root, stage_environment)
     base.mkdir(parents=True, exist_ok=True)
     if config.get("needs_sources") and not env.get("CAOS_DATA_ROOT", "").strip():
         raise Failure(
@@ -811,10 +814,11 @@ def development(root, config):
     children = []
     try:
         if api:
+            api_env = {key: value for key, value in env.items() if key not in {"OF_DERIVED", "OF_MODELS"}}
             child = subprocess.Popen(
                 [v.format_map(values) for v in config["api"]["command"]],
                 cwd=root,
-                env=env,
+                env=api_env,
                 **process_group_options(),
             )
             children.append(child)

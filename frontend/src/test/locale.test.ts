@@ -89,7 +89,7 @@ describe('locale formatting', () => {
     expect(localizeCitations(CONTENT_CITATIONS, 'en')).toBe(CONTENT_CITATIONS);
     const es = localizeCitations(CONTENT_CITATIONS, 'es');
     for (const [k, c] of es.entries()) {
-      expect(c.label, c.id).not.toMatch(/and|practice|review/i);
+      expect(c.label, c.id).not.toMatch(/\band\b|\bpractice\b|\breview\b/i);
       expect({ ...c, label: CONTENT_CITATIONS[k].label }, c.id).toEqual(CONTENT_CITATIONS[k]);
     }
     expect(es.find(c => c.id === 'laplante2005')?.label).toBe('Laplante y Gray 2005');

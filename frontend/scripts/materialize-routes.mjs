@@ -1,6 +1,6 @@
 // Postbuild (T2): write every standard route as its own page, so a static host answers a deep link with the app
 // instead of a 404 (failure classes 2 and 22). Each route gets <route>/index.html (served for /route/ and, through
-// the host's redirect, /route); 404.html is the app as well, so an unknown path reaches the router, whose catch-all opens the Introduction.
+// the host's redirect, /route). The VPS service supplies SPA fallback from index.html; a Pages-specific 404 artifact is not deployed.
 // The build fails on a partial set.
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -28,11 +28,9 @@ for (const route of routes) {
   mkdirSync(dir, { recursive: true });
   copyFileSync(index, join(dir, 'index.html'));
 }
-copyFileSync(index, join(dist, '404.html'));
-
 const html = readFileSync(index, 'utf8');
 const missing = routes.filter((r) => !existsSync(join(dist, r.replace(/^\//, ''), 'index.html')));
-if (missing.length || !existsSync(join(dist, '404.html')) || !existsSync(join(dist, 'build.json'))) {
+if (missing.length || !existsSync(join(dist, 'build.json'))) {
   console.error(`[materialize-routes] incomplete: missing ${[...missing, ...(existsSync(join(dist, 'build.json')) ? [] : ['build.json'])].join(', ')}`);
   process.exit(1);
 }
@@ -40,4 +38,4 @@ if (!html.includes('data-theme')) {
   console.error('[materialize-routes] index.html carries no pre-paint theme script');
   process.exit(1);
 }
-console.log(`[materialize-routes] ${routes.length} routes and 404.html written; build.json present`);
+console.log(`[materialize-routes] ${routes.length} routes written; build.json present`);

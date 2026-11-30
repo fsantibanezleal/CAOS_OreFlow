@@ -4,6 +4,7 @@ product is the control."""
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -46,7 +47,9 @@ HEADER = "\n".join(f"\\newcommand{{\\{m}}}{{x}}" for m in depth.HEADER_MACROS)
 
 def tex(title: str, sections: list[str], refs: int) -> str:
     items = "\n".join(f"\\bibitem{{r{i}}} A. Author{i}, A paper on solvers, 20{i % 25:02d}." for i in range(refs))
+    abstract = prose(220)
     return (f"\\documentclass{{article}}\n{HEADER}\n\\title{{{title}}}\n\\begin{{document}}\n\\maketitle\n"
+            f"\\begin{{abstract}}\n{abstract}\n\\end{{abstract}}\n"
             + "\n".join(sections)
             + f"\n\\begin{{thebibliography}}{{99}}\n{items}\n\\end{{thebibliography}}\n\\end{{document}}\n")
 
@@ -140,6 +143,23 @@ def test_a_product_at_the_bar_passes(tmp_path):
     assert findings == [], findings
     r = subprocess.run([sys.executable, str(SCRIPT), str(tmp_path)], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
+
+
+def test_adversarial_missing_or_overlong_abstract_fails(tmp_path):
+    source = paper_tex()
+    missing = re.sub(r"\\begin\{abstract\}.*?\\end\{abstract\}\s*", "", source, count=1, flags=re.S)
+    assert has(depth.check(product(tmp_path / "missing", paper=missing)), "no abstract")
+    too_long = re.sub(r"\\begin\{abstract\}.*?\\end\{abstract\}",
+                      lambda _: f"\\begin{{abstract}}{prose(251)}\\end{{abstract}}", source, count=1, flags=re.S)
+    assert has(depth.check(product(tmp_path / "long", paper=too_long)), "abstract has 251 words")
+
+
+def test_adversarial_abstract_expands_zero_argument_values(tmp_path):
+    source = paper_tex()
+    source = re.sub(r"\\begin\{abstract\}.*?\\end\{abstract\}",
+                    lambda _: f"\\begin{{abstract}}{prose(245)} \\result{{}}\\end{{abstract}}", source, count=1, flags=re.S)
+    source = source.replace("\\begin{document}", "\\newcommand{\\result}{one two three four five six}\n\\begin{document}", 1)
+    assert has(depth.check(product(tmp_path, paper=source)), "abstract has 251 words")
 
 
 def test_adversarial_a_manuscript_not_in_latex_fails(tmp_path):

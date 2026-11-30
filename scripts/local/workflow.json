@@ -1,5 +1,6 @@
 {
   "readiness_excludes": [],
+  "stage_root_environment": "CAOS_TRAINING_ROOT",
   "stage_inputs": [
     "data/derived/README.md"
   ],
@@ -33,6 +34,9 @@
     }
   ],
   "node_stamp": ".oreflow-package-lock.sha256",
+  "frontend_environment": {
+    "OF_DERIVED": "{root}/data/derived"
+  },
   "required": [
     "data/derived/manifests/index.json",
     "data/derived/readiness.json",

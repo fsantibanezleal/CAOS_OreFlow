@@ -126,19 +126,7 @@ export function Uncertainty({ record: baked, contract, ore, plant, point, gradeU
   const flags = Object.entries(record.flag_counts);
 
   return (
-    <div className="of-split">
-      <div className="of-stack">
-        <Chart data={[histogram.centres, histogram.counts] as uPlot.AlignedData} xLabel={outputLabel} yLabel={TEXT.count[lang]} title={`${metricLabel(output, lang)}: ${drawsText}`}
-          series={[{ label: TEXT.histogram[lang], colour: 'accent', bars: true }]} marks={marks}
-          summary={`${metricLabel(output, lang)}: ${drawsText}, P05 ${formatWithUnit(dist.p05, unit, lang)}, P50 ${formatWithUnit(dist.p50, unit, lang)}, P95 ${formatWithUnit(dist.p95, unit, lang)}.`}
-          format={(v, axis) => (axis === 'x' ? formatValue(v, unit, lang) : String(v))}
-          onCursor={reading => onCursor(reading ? `${formatWithUnit(reading.x - histogram.width / 2, unit, lang)} – ${formatWithUnit(reading.x + histogram.width / 2, unit, lang)}: ${reading.values[0]} ${lang === 'es' ? 'muestras' : 'samples'}` : null)} />
-        <Chart data={scatter} xLabel={FACTOR_LABEL[factor][lang]} yLabel={outputLabel}
-          series={[{ label: TEXT.samples[lang], colour: 'accent-2', points: true }]} marks={[{ x: 1.0, label: TEXT.nominal[lang] }]}
-          summary={`${metricLabel(output, lang)} ${lang === 'es' ? 'contra' : 'against'} ${FACTOR_LABEL[factor][lang]}`}
-          format={(v, axis) => (axis === 'x' ? formatSignificant(v, lang, 3) : formatValue(v, unit, lang))}
-          onCursor={reading => onCursor(reading ? `${FACTOR_LABEL[factor][lang]} ${formatSignificant(reading.x, lang, 3)}: ${formatWithUnit(reading.values[0], unit, lang)}` : null)} />
-      </div>
+    <div className="of-split of-uncertainty">
       <div className="of-aside">
         {controls && (
           <div className="of-rerun">
@@ -160,8 +148,6 @@ export function Uncertainty({ record: baked, contract, ore, plant, point, gradeU
             {failure && <p className="of-note">{`${TEXT.failed[lang]}: ${failure}`}</p>}
             {live && <div className="of-actions">
               <p className="of-status-line">{`${TEXT.live[lang]}: ${TEXT.seed[lang]} ${live.seed}, ${live.samples} ${lang === 'es' ? 'muestras' : 'samples'}`}</p>
-              {/* back on the baked record the fields show the seed and samples it was drawn with: they kept the live
-                  run's seed 7 and 32 samples over a 128-sample record (0.08 gate captures) */}
               <button type="button" className="of-revert" onClick={() => { setLive(null); setSeedText(String(baked.seed)); setSamples(baked.samples); }}>{TEXT.showBaked[lang]}</button></div>}
           </div>
         )}
@@ -196,6 +182,18 @@ export function Uncertainty({ record: baked, contract, ore, plant, point, gradeU
           {factors.map(f => `${FACTOR_LABEL[f][lang]} ±${formatFraction(record.inputs[f].half_width, lang, 0)}`).join(', ')}
           {`. ${TEXT.flags[lang]}: ${flags.length ? flags.map(([code, n]) => `${flagShort(code, lang)} (${n})`).join('; ') : TEXT.none[lang]}.`}
         </p>
+      </div>
+      <div className="of-stack">
+        <Chart data={[histogram.centres, histogram.counts] as uPlot.AlignedData} xLabel={outputLabel} yLabel={TEXT.count[lang]} title={`${metricLabel(output, lang)}: ${drawsText}`}
+          series={[{ label: TEXT.histogram[lang], colour: 'accent', bars: true }]} marks={marks}
+          summary={`${metricLabel(output, lang)}: ${drawsText}, P05 ${formatWithUnit(dist.p05, unit, lang)}, P50 ${formatWithUnit(dist.p50, unit, lang)}, P95 ${formatWithUnit(dist.p95, unit, lang)}.`}
+          format={(v, axis) => (axis === 'x' ? formatValue(v, unit, lang) : String(v))}
+          onCursor={reading => onCursor(reading ? `${formatWithUnit(reading.x - histogram.width / 2, unit, lang)} – ${formatWithUnit(reading.x + histogram.width / 2, unit, lang)}: ${reading.values[0]} ${lang === 'es' ? 'muestras' : 'samples'}` : null)} />
+        <Chart data={scatter} xLabel={FACTOR_LABEL[factor][lang]} yLabel={outputLabel}
+          series={[{ label: TEXT.samples[lang], colour: 'accent-2', points: true }]} marks={[{ x: 1.0, label: TEXT.nominal[lang] }]}
+          summary={`${metricLabel(output, lang)} ${lang === 'es' ? 'contra' : 'against'} ${FACTOR_LABEL[factor][lang]}`}
+          format={(v, axis) => (axis === 'x' ? formatSignificant(v, lang, 3) : formatValue(v, unit, lang))}
+          onCursor={reading => onCursor(reading ? `${FACTOR_LABEL[factor][lang]} ${formatSignificant(reading.x, lang, 3)}: ${formatWithUnit(reading.values[0], unit, lang)}` : null)} />
       </div>
     </div>
   );

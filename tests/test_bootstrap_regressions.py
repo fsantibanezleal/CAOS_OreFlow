@@ -21,6 +21,7 @@ import pytest
 from test_local_bootstrap import ROOT, free_port, present, write
 from test_local_bootstrap import fixture_repo as fixture_repo
 from test_local_bootstrap import workflow as workflow
+BASE_ROOT = ROOT
 
 
 def stamp(root, config, module, name=".venv"):
@@ -753,7 +754,8 @@ def test_adversarial_real_template_generation_admission(workflow, tmp_path, monk
 @pytest.mark.parametrize("selection", ["local-default", "explicit-provider", "frontend-override"])
 def test_adversarial_frontend_environment_isolation(workflow, fixture_repo, monkeypatch, selection):
     root, config, _ = fixture_repo
-    assert "frontend_environment" not in workflow.settings(ROOT)
+    declared = workflow.settings(ROOT).get("frontend_environment", {})
+    assert not declared or declared.get("OF_DERIVED") == "{root}/data/derived"
     present(root, config, workflow)
     stamp(root, config, workflow)
     version = (root / "VERSION").read_text().strip()
@@ -765,6 +767,8 @@ def test_adversarial_frontend_environment_isolation(workflow, fixture_repo, monk
     for directory, marker in ((local, "local"), (provider, "provider"), (override, "frontend-only")):
         write(directory / "manifests/index.json",
               json.dumps({"engine_version": version, "cases": [], "fixture": marker}))
+        if directory != local:
+            write(directory / "readiness.json", json.dumps({"product_version": version, "contracts": []}))
         write(directory / "selection.json", json.dumps({"fixture": marker}))
     provider_models = root.parent / "explicit preview models"
     override_models = root / "frontend-models"
@@ -773,7 +777,11 @@ def test_adversarial_frontend_environment_isolation(workflow, fixture_repo, monk
         write(directory / "selection.json", json.dumps({"fixture": marker}))
 
     # Execute the unchanged product consumer; these runtime sentinels are copied, never loaded.
-    shutil.copyfile(ROOT / "frontend/copy-data.mjs", root / "frontend/copy-data.mjs")
+    (root / "frontend/scripts").mkdir(parents=True, exist_ok=True)
+    if not (root / "frontend/copy-data.mjs").is_file():
+        shutil.copyfile(BASE_ROOT / "frontend/copy-data.mjs", root / "frontend/copy-data.mjs")
+    shutil.copyfile(BASE_ROOT / "frontend/scripts/copy-data.mjs", root / "frontend/scripts/copy-data.mjs")
+    shutil.copyfile(BASE_ROOT / "frontend/scripts/declared.mjs", root / "frontend/scripts/declared.mjs")
     for name in ("ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs"):
         write(root / "frontend/node_modules/onnxruntime-web/dist" / name, "copy-only runtime fixture\n")
     raw = root.parent / "global raw store"
@@ -817,8 +825,12 @@ keys=('CAOS_DATA_ROOT','CAOS_MODELS_ROOT','CAOS_TEMP_ROOT','OF_DERIVED','OF_MODE
 api=json.loads(urllib.request.urlopen('http://127.0.0.1:'+sys.argv[1]+'/health').read())
 Path('frontend-env.json').write_text(json.dumps({'frontend':{k:os.environ.get(k) for k in keys},'api':api}))
 """)
-    config.update(frontend_prepare=[["node", "copy-data.mjs"]],
+    config.update(frontend_environment={"OF_DERIVED": str(local)}, frontend_prepare=[["node", "copy-data.mjs"]],
                   frontend_command=["{python}", "frontend-env.py", "{port}"])
+    if selection == "explicit-provider":
+        config["frontend_environment"] = {"OF_DERIVED": str(provider), "OF_MODELS": str(provider_models)}
+    elif selection == "frontend-override":
+        config["frontend_environment"] = {"OF_DERIVED": str(override), "OF_MODELS": str(override_models)}
     config["api"].update(active=True, port=api_port, health="/health",
                          command=["{python}", "api.py", "{port}"])
     if selection == "frontend-override":
@@ -833,30 +845,27 @@ Path('frontend-env.json').write_text(json.dumps({'frontend':{k:os.environ.get(k)
     workflow.development(root, config)
     recorded = root / "frontend/frontend-env.json"
     observed = json.loads(recorded.read_text())
-    assert Path(observed["frontend"]["CAOS_DATA_ROOT"]).resolve() == (root / "data/derived").resolve()
-    assert observed["api"] == stores
+    selected_derived = {"local-default": local, "explicit-provider": provider, "frontend-override": override}[selection]
+    assert Path(observed["frontend"]["OF_DERIVED"]).resolve() == selected_derived.resolve()
+    assert all(observed["api"].get(key) == value for key, value in stores.items())
+    assert observed["api"]["OF_DERIVED"] is None and observed["api"]["OF_MODELS"] is None
     assert all(observed["frontend"][key] == stores[key] for key in ("CAOS_MODELS_ROOT", "CAOS_TEMP_ROOT"))
-    assert (root / "frontend/public/data/cases/a.json").read_bytes() == (
-        root / "data/derived/cases/a.json"
+    assert (root / "frontend/public/data/manifests/index.json").read_bytes() == (
+        selected_derived / "manifests/index.json"
     ).read_bytes()
     assert baseline == workflow.environment(root)
-    # a product that declares the overlay declares this one; a product without it is still tested on the fixture's (#89)
-    declared = workflow.settings(ROOT).get("frontend_environment")
-    assert declared is None or declared == overlay, declared
+    declared = workflow.settings(ROOT).get("frontend_environment", {})
+    assert not declared or declared.get("OF_DERIVED") == "{root}/data/derived"
 
     # Without the opt-in, the actual consumer keeps its own behavior: one that reads the global selector fails on the empty
     # global store; one that reads only its own bake (CAOS_Contraste's copy-data.mjs) is untouched by the selector (#89).
     config.pop("frontend_environment")
     recorded.unlink()
-    if reads_data_selector(root / "frontend/scripts/copy-data.mjs"):
-        with pytest.raises(workflow.Failure, match="Command failed"):
-            workflow.development(root, config)
-        assert not recorded.exists()
-        with pytest.raises(OSError):
-            urllib.request.urlopen(f"http://127.0.0.1:{api_port}/health", timeout=0.2)
-    else:
-        workflow.development(root, config)
-        assert (root / "frontend/public/data/cases/a.json").read_bytes() == (root / "data/derived/cases/a.json").read_bytes()
+    workflow.development(root, config)
+    fallback_derived = local if selection == "local-default" else provider
+    assert (root / "frontend/public/data/manifests/index.json").read_bytes() == (
+        fallback_derived / "manifests/index.json"
+    ).read_bytes()
     assert baseline == workflow.environment(root)
 
     # With no explicit global selector and no overlay, copy-data's existing local default still works.
@@ -928,7 +937,7 @@ def test_adversarial_frontend_isolation_for_a_consumer_of_its_own_bake(workflow,
     assert reads_data_selector(ROOT / "frontend/scripts/copy-data.mjs") or "CAOS_DATA_ROOT" not in (
         ROOT / "frontend/scripts/copy-data.mjs").read_text(encoding="utf-8")
     monkeypatch.setattr(sys.modules[__name__], "ROOT", product)
-    test_adversarial_frontend_environment_isolation(workflow, fixture_repo, monkeypatch)
+    test_adversarial_frontend_environment_isolation(workflow, fixture_repo, monkeypatch, "local-default")
 
 
 # ---- BD-10: the readiness checker runs in the generation environment, not in the bootstrap interpreter

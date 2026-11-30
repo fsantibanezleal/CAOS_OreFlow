@@ -26,7 +26,9 @@ def _read(path: Path) -> dict:
 
 
 def _text() -> str:
-    return PAPER.read_text(encoding="utf-8")
+    evidence = PAPER.with_name("evidence.tex")
+    source = PAPER.read_text(encoding="utf-8")
+    return source + ("\n" + evidence.read_text(encoding="utf-8") if evidence.is_file() else "")
 
 
 def _plain_tex(text: str) -> str:
@@ -47,11 +49,18 @@ def _table(caption: str) -> list[list[str]]:
     text = _text()
     if caption.startswith("**Table "):
         number = re.search(r"Table (\d+)", caption).group(1)
-        start = text.index(rf"\textbf{{Table {number}.}}")
+        labels = {"1": "tab:interpolation", "2": "tab:case-transfer", "3": "tab:matched-cohort", "4": "tab:group-transfer"}
+        start = text.index(rf"\label{{{labels[number]}}}")
     else:
         start = text.index(caption)
-    start = text.index(r"\begin{longtable}", start)
-    end = text.index(r"\end{longtable}", start)
+    if caption.startswith("**Table "):
+        environments = [(text.rfind(r"\begin{" + name + "}", 0, start), name) for name in ("longtable", "tabular")]
+        table_start, environment = max((position, name) for position, name in environments if position >= 0)
+    else:
+        environments = [(text.find(r"\begin{" + name + "}", start), name) for name in ("longtable", "tabular")]
+        table_start, environment = min((position, name) for position, name in environments if position >= 0)
+    start = table_start
+    end = text.index(r"\end{" + environment + "}", start)
     body = text[start:end]
     body = body.split(r"\endlastfoot", 1)[-1]
     rows: list[list[str]] = []
@@ -168,7 +177,7 @@ def test_the_learning_prose_quotes_the_record():
     for phrase in (
         f"lowest interpolation recovery RMSE ({summary['mlp']['recovery_pct']['interpolation_rmse']:.2f}",
         f"conditional case mean is {summary['mlp']['recovery_pct']['loco_rmse_mean']:.2f} points over eleven scored folds",
-        f"MLP scores {copper:.3f} on the five chalcopyrite cases held out together",
+        f"the perceptron scores {copper:.3f} on the five chalcopyrite cases held out together",
         f"and {gold:.1f} on the two gold-in-pyrite cases",
         "Log-upgrade median R² is negative for every model under group holdout",
         "post-inference diagnostic and includes held-out target values",
@@ -280,7 +289,8 @@ def test_the_counts_and_the_verification_claims_quote_the_records():
     assert f"reproduces all {index['n_variants']} committed states within 1e-6" in flat
     assert f"All {index['n_variants']} committed states close within 1e-9" in flat
     assert f"{learning['design']['rows']:,}-state design" in flat
-    assert f"validation record reports {validation['seconds']['cases']:,.0f} s for the twelve cases on four" in flat
+    assert f"validation record reports {validation['seconds']['cases']:,.0f} s for the twelve cases on" in flat
+    assert re.search(r"for the twelve cases on (?:12|twelve) workers", flat)
     assert f"workers, {validation['seconds']['learning']:,.0f} s for the learning stage" in flat
     assert "independent browser implementation" not in flat and "independent second implementation" not in flat
 

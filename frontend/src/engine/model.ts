@@ -61,6 +61,8 @@ export type GravityPlant = {
   max_recovery: number; size_scale_um: number; composite_recovery: number; gangue_yield: number;
   /** The stream a share of which the unit treats: 'underflow' (the default) or 'mill_discharge' (E-11). */
   position?: string;
+  /** Measured (size_um, per-pass capture fraction) pairs for liberated GRG. */
+  size_recovery?: [number, number][];
 };
 export type MagneticPlant = {
   max_capture: number; fine_scale_um: number; composite_threshold: number; entrapment_base: number;

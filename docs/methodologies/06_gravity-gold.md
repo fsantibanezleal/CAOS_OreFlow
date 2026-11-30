@@ -65,6 +65,23 @@ steady state.
 
   On the underflow the unit takes $bR$ of $Cp$ instead.
 
+  When a device test or plant campaign supplies size-by-size capture, `gravity.size_recovery` accepts the measured
+  pairs `(particle_size_um, capture_fraction)` and the engine interpolates capture linearly in log size. Captures
+  are conditional on liberated GRG entering the unit; the bleed is applied separately. The measured endpoints are
+  held constant outside the tested size interval and this boundary behavior is explicit. Invalid, unordered,
+  duplicate, nonpositive-size, or out-of-range records are rejected. Python and browser engines use the same rule.
+  This input must come from a unit test or reconciled plant data; the GRG-by-size vector is not a substitute for a
+  unit recovery curve. If no measured response is provided, the authored $R_{max},x_g$ equation above remains active.
+
+  In the workbench's separation view and Focus controls, a device-test CSV can be imported or its pairs edited
+  directly. The accepted columns are particle size in micrometres and conditional capture as a fraction (0–1) or
+  percentage (0–100); sizes must be positive and strictly ascending, and each capture must lie in [0, 1]. The plotted
+  overlay compares the imported curve with the case's authored response. Applying or clearing the curve recomputes
+  the full closed-circuit result in the browser engine. The curve is encoded in the app URL to preserve a reproducible
+  shared analysis, so confidential measurements should not be placed in links intended for sharing. The curve is
+  per-pass unit capture; it is not whole-plant recovery, and constant endpoint behavior outside the measured size
+  range is an explicit model assumption rather than an extrapolated measurement.
+
 ## Parameters
 
 | Parameter | Value | Unit | Source |
@@ -75,6 +92,7 @@ steady state.
 | GRG density exponent $n$ | 1.0 | 1 | fitted to Laplante and Staunton Figure 9 (1.13 and 0.87) |
 | GRG breakage slowdown | 6 at 75 um, 20 at 707 um | 1 | Banisi, cited by Vincent (1997) |
 | $R_{max}$, $x_g$ | 0.70, 20 | 1, um | authored: 70% per pass at Camchib (Laplante); a slight drop below 37 um at Meston (Vincent 1997) |
+| Size-specific unit response | not supplied | fraction per size class | no device or plant partition data are available for this authored case |
 | bleed $b$ | 0.10 of the underflow (control) | fraction | inside the 6 to 25% that practice and Vincent's simulations treat |
 
 At the nominal state the gold case recovers 60.0% of its GRG by gravity, 27.0% of all its gold. That is below the two
@@ -126,6 +144,9 @@ Benchmark set the gold case's recovery of all its gold (13.7 to 31.7%) beside th
 ## What it is not
 
 - The unit's response is authored, not a fitted Knelson or Falcon unit, and it does not fall with its feed rate.
+- The gold case is an authored scenario, not a measured plant. Its unit response, composite response, and gangue yield
+  are not calibrated to a device or a site. The size-specific input path enables measured-data use but does not create
+  such data or establish accuracy by itself.
 - Smearing and flaking into non-GRG are not modelled; only overgrinding into the overflow is.
 - GRG liberation in the mill is not modelled apart from the declared vector.
 - The gravity concentrate is not upgraded further: intensive leaching is outside the scope.

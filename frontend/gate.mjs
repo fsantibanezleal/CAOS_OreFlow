@@ -764,6 +764,8 @@ for (const { v: [w, h], theme, lang } of COMBOS) {
   // WB-016: exercise the rendered sequence against the solved unit topology; stepping changes the active
   // flowsheet unit and its measured stream ledger, and autoplay advances before pause is accepted.
   if (tag === '1280x800-dark-en') {
+    // FocusShell starts with the rail intentionally closed; reveal the controls before operating the walkthrough.
+    await page.locator('.caos-focus-shell').getByRole('button', { name: lang === 'es' ? 'Controles' : 'Controls' }).click();
     const tour = page.locator('.of-walkthrough');
     const initial = await tour.locator('.of-walkthrough-unit').textContent();
     const initialSelected = await page.locator('.caos-focus-stage .of-flow-unit.selected').getAttribute('aria-label');
@@ -782,7 +784,7 @@ for (const { v: [w, h], theme, lang } of COMBOS) {
       { initial, stepped, selected, ledger, advanced, pausedAt });
   }
   await page.screenshot({ path: join(OUT, `focus-${tag}.png`) });
-  await page.locator('.caos-focus-actions button').last().click();
+  await page.locator('.caos-focus-actions [data-focus-exit]').click();
   await page.waitForSelector('.of-bench .of-readout-item strong', { timeout: 60000 });
   const after = new URL(page.url()).searchParams;
   const same = ['case', 'variant', 'set'].every(key => (before.get(key) ?? '') === (after.get(key) ?? ''));
@@ -1022,7 +1024,9 @@ if (REVIEW) {
   for (const [view, stage] of [['grinding', 'psd'], ['separation', 'recovery_by_size'], ['response', 'response']]) {
     await open('case=copper_porphyry_soft', view);
     await page.locator('.of-focus-open').click();
-    await page.waitForSelector('.of-focus-rail select', { timeout: 60000 });
+    await page.waitForSelector('.caos-focus-shell', { timeout: 60000 });
+    await page.locator('.caos-focus-shell').getByRole('button', { name: lang === 'es' ? 'Controles' : 'Controls' }).click();
+    await page.waitForSelector('.of-focus-rail select', { state: 'visible', timeout: 60000 });
     // the stage select holds no value until the trace's charts exist; on a loaded machine it was read before (0.08)
     await page.waitForFunction(() => !!document.querySelector('.of-focus-rail select')?.value, null, { timeout: 30000 }).catch(() => undefined);
     stages[view] = { expected: stage, shown: await page.locator('.of-focus-rail select').first().inputValue() };

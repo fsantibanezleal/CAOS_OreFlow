@@ -57,7 +57,7 @@ const routeOf = (href) => {
 };
 
 const errors = [];
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, args: ['127.0.0.1', 'localhost', '::1'].includes(new URL(base).hostname) ? ['--no-proxy-server'] : [] });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.on('pageerror', (error) => errors.push(error.message));

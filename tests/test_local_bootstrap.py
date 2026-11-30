@@ -209,6 +209,17 @@ def test_adversarial_generation_is_sandboxed_and_absence_is_actionable(workflow,
     assert not (root / "data/derived").exists()
 
 
+def test_declared_training_root_controls_generation_stage(workflow, fixture_repo):
+    root, config, env = fixture_repo
+    config["stage_root_environment"] = "CAOS_TRAINING_ROOT"
+    training = root.parent / "external training root"
+    stage = workflow.generate(root, config, {**env, "CAOS_TRAINING_ROOT": str(training)})
+    assert stage.parent == training.resolve()
+    assert (stage / "checkpoints/oreflow/weights").read_text() == "external-only"
+    with pytest.raises(workflow.Failure, match="CAOS_TRAINING_ROOT"):
+        workflow.generate(root, config, {**env, "CAOS_TRAINING_ROOT": str(root / "forbidden")})
+
+
 def test_adversarial_release_rejects_mixed_partial_and_rolls_back(workflow, fixture_repo, monkeypatch):
     root, config, env = fixture_repo
     present(root, config, workflow)
@@ -362,6 +373,7 @@ for name in config["required"]:
             continue
         write(root / row["script"], "print('fixture semantic/schema validator')\n")
     env = {**env, "CAOS_DATA_ROOT": str(root.parent / "source cache")}
+    env[config.get("stage_root_environment", "CAOS_TEMP_ROOT")] = str(root.parent / "external training")
     stage = workflow.generate(root, config, env)
     assert not (root / "LEAK.json").exists()
     assert not (root / "models").exists() and not (root / "data/derived").exists()

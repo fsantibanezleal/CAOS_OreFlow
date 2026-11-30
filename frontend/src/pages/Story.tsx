@@ -37,7 +37,7 @@ function anchorInDrawing(anchor: SceneCalloutDef['anchor'], band: number, height
   return { x: anchor.x, y: (band + anchor.y * (height - band)) / height };
 }
 
-function OreFlowStoryStage({ defs, children, onBand }: { defs: SceneCalloutDef[]; children: React.ReactNode; onBand: (height: number) => void }) {
+function OreFlowStoryStage({ defs, children }: { defs: SceneCalloutDef[]; children: React.ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const [band, setBand] = useState(0);
   const [height, setHeight] = useState(0);
@@ -50,7 +50,7 @@ function OreFlowStoryStage({ defs, children, onBand }: { defs: SceneCalloutDef[]
   }, []);
   const placed = useMemo(() => defs.map(item => ({ ...item, anchor: anchorInDrawing(item.anchor, band, height) })), [defs, band, height]);
   return <div ref={host} className="oreflow-story-visual">
-    <SceneCallouts items={placed} placement="header" onLayout={({ bandHeight }) => { setBand(current => current === bandHeight ? current : bandHeight); onBand(bandHeight); }}/>
+    <SceneCallouts items={placed} placement="header" onLayout={({ bandHeight }) => setBand(current => current === bandHeight ? current : bandHeight)}/>
     <div className="oreflow-story-drawing" style={band > 0 ? { paddingTop: band } : undefined}>{children}</div>
   </div>;
 }
@@ -62,9 +62,8 @@ function StoryContent({ from }: Props) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { loaded, failure } = useLoaded();
-  const [stageBand, setStageBand] = useState(0);
   const state = useCaseState(loaded, params);
-  const { caseId, variantId, base, point, view, selectedUnit, source, sampleId, hourKey, selectUnit } = useWorkbench();
+  const { caseId, variantId, base, point, view, selectedUnit, source, sampleId, hourKey, gravityResponse, selectUnit } = useWorkbench();
   const [inspection, setInspection] = useState<string | null>(null);
   const selectedId = useLinkedView(s => s.selectedId);
   const select = useLinkedView(s => s.select);
@@ -74,7 +73,7 @@ function StoryContent({ from }: Props) {
   const { artifact, variant, trace, accepted, computing, rejected, errors } = state;
   const active = STORY_STEPS.includes(requested as StoryId) ? requested as StoryId : 'circuit';
   const returnTo = from === '/app' && loaded && caseId && base && point
-    ? `/app?${stateQuery(caseId, variantId, base, point, view)}${sourceQuery(source, sampleId, hourKey)}`
+    ? `/app?${stateQuery(caseId, variantId, base, point, view, gravityResponse)}${sourceQuery(source, sampleId, hourKey)}`
     : from;
   useEffect(() => setInspection(null), [active]);
   const contract = loaded?.contract;
@@ -154,10 +153,13 @@ function StoryContent({ from }: Props) {
     verb: COPY[id], headline: headlines[id],
     summary: { en: `${title} · ${variant.label.en} · computed from the selected OreFlow state.`, es: `${title} · ${variant.label.es} · calculado desde el estado seleccionado de OreFlow.` },
     href: `/story/${id}?${hrefParams.toString()}`, accent: (i + 1) as 1 | 2 | 3 | 4 | 5,
-    stage: <OreFlowStoryStage defs={defs} onBand={setStageBand}>{views[id]}</OreFlowStoryStage>,
+    stage: <OreFlowStoryStage defs={defs}>{views[id]}</OreFlowStoryStage>,
     panel: <><h2>{COPY[id][lang]}</h2>{panel}<p className="oreflow-story-case">{title} · {variant.label[lang]} · {caseId}</p></>,
   }));
-  return <StoryFrame className="page-body wide oreflow-story" steps={steps} activeId={active} mobileStageMinHeight={Math.min(900, Math.max(620, Math.round(stageBand + 490)))} onStepChange={id => navigate(`/story/${id}?${hrefParams.toString()}`)} onExit={() => navigate(returnTo)} />;
+  // These workbench views stack two or more instrument panels on a phone. Give the complete stage
+  // enough room so the plot canvas cannot cover the next chart's controls inside the fixed showcase.
+  const mobileStageMinHeight = 900;
+  return <StoryFrame className="page-body wide oreflow-story" steps={steps} activeId={active} mobileStageMinHeight={mobileStageMinHeight} onStepChange={id => navigate(`/story/${id}?${hrefParams.toString()}`)} onExit={() => navigate(returnTo)} />;
 }
 
 export default function Story() {

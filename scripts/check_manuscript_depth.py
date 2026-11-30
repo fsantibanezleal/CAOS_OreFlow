@@ -185,6 +185,43 @@ def words(text: str) -> int:
     return len(WORD.findall(plain(text)))
 
 
+MACRO_DEF = re.compile(r"\\(?:(?:new|renew|provide)command\*?\s*\{?\s*\\([A-Za-z]+)\s*\}?|def\s*\\([A-Za-z]+))\s*(?=\{)")
+
+
+def defined_macros(source: str) -> dict[str, str]:
+    """Return zero-argument TeX macros so an abstract is counted as it prints."""
+    out: dict[str, str] = {}
+    for match in MACRO_DEF.finditer(source):
+        body, _ = braced(source, match.end())
+        if "#" not in body:
+            out[match.group(1) or match.group(2)] = body
+    return out
+
+
+def printed_abstract(text: str, macros: dict[str, str], passes: int = 6) -> str:
+    if macros:
+        names = sorted(macros, key=len, reverse=True)
+        use = re.compile(r"\\(" + "|".join(re.escape(name) for name in names) + r")(?![A-Za-z])(?:\{\})?")
+        for _ in range(passes):
+            expanded = use.sub(lambda match: " " + macros[match.group(1)] + " ", text)
+            if expanded == text:
+                break
+            text = expanded
+    return re.sub(r"\\the\s*\\numexpr.*?\\relax", " 0 ", text, flags=re.S)
+
+
+def abstract_words(text: str) -> int:
+    """Count visible prose, values and inline math while excluding references and labels."""
+    text = re.sub(r"\\(?:cite[a-z]*|ref|eqref|cref|Cref|autoref|label)\*?(?:\[[^\]]*\])?\{[^}]*\}", " ", text)
+    text = re.sub(r"\\\(.*?\\\)|(?<!\\)\$.*?(?<!\\)\$", " X ", text, flags=re.S)
+    text = re.sub(r"\\[A-Za-z]+\*?\{\}", " X ", text)
+    text = re.sub(r"\\[A-Za-z]+\*?(?=\s*[\[{])", " ", text)
+    text = re.sub(r"\\[A-Za-z]+\*?", " X ", text)
+    text = re.sub(r"\\.", " ", text)
+    text = re.sub(r"[{}\[\]~]", " ", text)
+    return sum(1 for word in text.split() if re.search(r"[A-Za-z0-9]", word))
+
+
 def clean_title(text: str) -> str:
     # Preserve value-bearing characters, case and unknown commands. Erasing math
     # or selecting alphabetic words silently made 999 equal to 1 (and -1 to 1).
@@ -332,6 +369,14 @@ def check_doc(root: Path, doc: Doc, cov: dict, methods: list[str], claims: set[s
     out: list[str] = []
     if kind not in KINDS:
         return [f"{at}/coverage.json: kind is {kind!r}, it must be one of {', '.join(KINDS)}"]
+    abstract = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", doc.source, re.S)
+    if abstract is None:
+        out.append(f"{at}: no abstract")
+    else:
+        low, high = {"technical-report": (200, 300), "manuscript": (150, 250)}[kind]
+        count = abstract_words(printed_abstract(abstract.group(1), defined_macros(doc.source)))
+        if not low <= count <= high:
+            out.append(f"{at}: abstract has {count} words, {kind} range is {low} to {high}")
     document_class = re.search(r"\\documentclass(?:\[[^\]]*\])?\s*\{([^}]+)\}", doc.source)
     allowed_classes = {"article", "report", "IEEEtran", "elsarticle", "revtex4-2"}
     if not document_class or document_class.group(1).strip() not in allowed_classes:

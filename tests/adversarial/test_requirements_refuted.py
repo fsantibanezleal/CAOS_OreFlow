@@ -71,9 +71,9 @@ def test_a_build_without_the_routes_or_the_theme_script_fails(repo: Path) -> Non
         assert r.returncode == 1 and "no pre-paint theme script" in r.stderr, r.stderr
         (dist / "index.html").write_text('<html data-theme="light"><body>app</body></html>', encoding="utf-8")
         r = subprocess.run([NODE, str(script)], capture_output=True, encoding="utf-8", errors="replace", cwd=repo / "frontend")
-        assert r.returncode == 0 and "routes and 404.html written" in r.stdout, r.stderr
+        assert r.returncode == 0 and "routes written" in r.stdout, r.stderr
         routes = sorted(p.parent.name for p in dist.glob("*/index.html"))
-        assert routes and (dist / "404.html").is_file(), "every standard route is its own page and 404.html is the app"
+        assert routes and not (dist / "404.html").exists(), "the VPS build writes explicit routes and relies on service SPA fallback"
     finally:
         unlink_node_modules(repo / "frontend")
 
@@ -108,19 +108,19 @@ def test_the_story_pages_are_the_routes_the_product_declares(repo: Path) -> None
 @needs_web
 def test_a_schema_change_without_regenerated_types_fails_the_build_check(repo: Path) -> None:
     copy_node_modules(repo / "frontend")
-    generated = repo / "frontend/src/lib/contract.gen.ts"
+    generated = repo / "frontend/src/generated/oreflow-contract-v1.ts"
     before = generated.read_bytes()
-    script = repo / "frontend" / "scripts" / "gen-contract-types.mjs"
+    script = repo / "scripts" / "generate_contract_types.mjs"
     clean = subprocess.run([NODE, str(script), "--check"], capture_output=True, encoding="utf-8", errors="replace",
                            cwd=repo / "frontend", timeout=120)
-    assert clean.returncode == 0 and "contract types: current" in clean.stdout, clean.stderr
-    schema = repo / "docs" / "contracts" / "schemas" / "trace.schema.json"
+    assert clean.returncode == 0 and "contract types: fresh" in clean.stdout, clean.stderr
+    schema = repo / "docs" / "contracts" / "schemas" / "oreflow-contract-v1.schema.json"
     doc = json.loads(schema.read_text(encoding="utf-8"))
     doc["properties"]["planted_field"] = {"type": "number"}
     schema.write_text(json.dumps(doc, indent=2), encoding="utf-8")
     r = subprocess.run([NODE, str(script), "--check"], capture_output=True, encoding="utf-8", errors="replace",
                        cwd=repo / "frontend", timeout=120)
-    assert r.returncode == 1 and "contract.gen.ts is not current" in r.stderr, r.stderr
+    assert r.returncode == 1 and "oreflow-contract-v1.ts" in r.stderr, r.stderr
     assert generated.read_bytes() == before, "the currency check must never regenerate the committed fixture types"
 
 
