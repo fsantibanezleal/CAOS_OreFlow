@@ -24,6 +24,7 @@ import { GRINDING_CHARTS, grindingCharts, type GrindingChart } from './views/Gri
 import { ResponseView } from './views/ResponseView';
 import { SEPARATION_CHARTS, separationCharts, type SeparationChart } from './views/SeparationView';
 import { FocusWalkthrough } from './FocusWalkthrough';
+import { GravityResponseEditor } from './GravityResponseEditor';
 
 type Stage = 'flowsheet' | GrindingChart | SeparationChart | 'response';
 
@@ -70,7 +71,7 @@ export default function FocusWorkbench({ focusMode, loaded, failure, state }: {
   const [search] = useSearchParams();
   const navigate = useNavigate();
   const params = useMemo(() => new URLSearchParams(search), [search]);
-  const { caseId, variantId, base, point, view, selectedUnit, advanced, source, sampleId, hourKey, setVariant, setAdvanced, selectUnit } = useWorkbench();
+  const { caseId, variantId, base, point, view, selectedUnit, advanced, source, sampleId, hourKey, gravityResponse, setGravityResponse, setVariant, setAdvanced, selectUnit } = useWorkbench();
   const { artifact, variant, trace, accepted, errors, sample } = state;
   // U-25: from the workbench the focus route opens on the active view's first stage, not always on the flowsheet
   const [stage, setStage] = useState<Stage>(() => (search.get('stage') as Stage | null)
@@ -80,10 +81,10 @@ export default function FocusWorkbench({ focusMode, loaded, failure, state }: {
   // the URL mirrors the state, as on the workbench
   useEffect(() => {
     if (!caseId || !base) return;
-    const query = `${stateQuery(caseId, variantId, base, point, view)}${sourceQuery(source, sampleId, hourKey)}&stage=${stage}`;
+    const query = `${stateQuery(caseId, variantId, base, point, view, gravityResponse)}${sourceQuery(source, sampleId, hourKey)}&stage=${stage}`;
     const next = `${query}&focus=1`;
     if (next !== search.toString()) navigate(`/app?${next}`, { replace: true });
-  }, [caseId, variantId, base, point, view, source, sampleId, hourKey, stage, search, navigate]);
+  }, [caseId, variantId, base, point, view, source, sampleId, hourKey, gravityResponse, stage, search, navigate]);
 
   if (failure) return <p className="of-failure" role="alert">{failure}</p>;
   if (!loaded || !artifact || !variant || !point || artifact.case_id !== caseId) return <p className="of-hint" role="status">{t(UI.loading, lang)}</p>;
@@ -129,6 +130,8 @@ export default function FocusWorkbench({ focusMode, loaded, failure, state }: {
       </div>
       {source !== 'hour' && <ControlList contract={contract} caseId={caseId} names={advanced ? ALL : BASIC} variantPoint={source === 'sample' ? base : variant.point} errors={errors} lang={lang}
         idPrefix="of-focus" fixed={source === 'sample' ? SAMPLE_FIXED : {}} />}
+      {source === 'case' && artifact.definition.plant.gravity && <GravityResponseEditor curve={gravityResponse} baselineTrace={variant.trace} activeTrace={trace}
+        onChange={setGravityResponse} lang={lang} />}
       {modified && <button type="button" className="of-revert" onClick={() => useWorkbench.getState().reset()}>{t(UI.reset, lang)}</button>}
     </div>
   );
@@ -136,9 +139,10 @@ export default function FocusWorkbench({ focusMode, loaded, failure, state }: {
   return (
     <FocusShell
       landmark={false}
+      railLayout="disclosure"
       stage={(
         <OverlayInset.Provider value={FOCUS_INSET}>
-          <div data-case-workbench="" data-case={caseId} data-focus-param="focus" data-state-key={stateQuery(caseId, variantId, base, point, view)}>
+          <div data-case-workbench="" data-case={caseId} data-focus-param="focus" data-state-key={stateQuery(caseId, variantId, base, point, view, gravityResponse)}>
             <div className="of-focus-body">
               {source === 'hour' ? <SourceStatement kind="hour" lang={lang} /> : current?.node ?? <p className="of-hint" role="status">{t(UI.loading, lang)}</p>}
               {cursor && <p className="of-focus-cursor" aria-live="polite">{cursor}</p>}

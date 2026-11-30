@@ -33,13 +33,16 @@ It never silently replaces committed artifacts or starts a science bake as part 
 
 ## 02: external data generation and explicit promotion
 
-Configure CAOS_TEMP_ROOT as an external scratch root before generation. No system-temp or repository fallback is used.
+Configure the workflow's declared external stage root before generation. OreFlow uses
+CAOS_TRAINING_ROOT so generation stages, fitted checkpoints and training state stay on the device's
+governed training volume. CAOS_TEMP_ROOT remains a scratch location for tests and notebooks. No
+system-temp or repository fallback is used.
 PowerShell: ./scripts/local/02_generate-data.ps1
 
 Bash: bash scripts/local/02_generate-data.sh
 
-Each invocation creates a fresh external caos-local-* stage. All measured summaries, process records, exported models
-and local checkpoints remain there. The complete real producer plan is in workflow.json; no stage inherits a
+Each invocation creates a fresh external caos-local-* stage beneath CAOS_TRAINING_ROOT. All measured summaries,
+process records, exported models and local checkpoints remain there. The complete real producer plan is in workflow.json; no stage inherits a
 repository output default. Pinned source caches, when needed, use external CAOS_DATA_ROOT. This operation can be
 expensive and may require source acquisition and generation dependencies; opening shipped artifacts does not.
 
@@ -117,7 +120,7 @@ and new entrypoints. File executable bits on a Windows filesystem do not replace
 
 The unchanged frontend/copy-data.mjs uses OF_DERIVED for a compact record tree and OF_MODELS for its matching
 model exports. Without these preview selectors it copies local data/derived and models. CAOS_DATA_ROOT remains
-the global raw store; CAOS_MODELS_ROOT and CAOS_TEMP_ROOT keep their storage roles. Raw-store contents are not
+the global raw store; CAOS_MODELS_ROOT, CAOS_TEMP_ROOT and CAOS_TRAINING_ROOT keep their storage roles. Raw-store contents are not
 interpreted as web manifests. OreFlow retains strict17-row readiness and its active API configuration.
 
 The shared helper supports optional frontend_environment overrides for frontend preparation and startup.

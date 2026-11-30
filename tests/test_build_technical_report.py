@@ -165,7 +165,7 @@ def test_adversarial_invalid_identity_or_scratch(project, tools, tmp_path, damag
     assert tools.calls == [] and not scratch.exists()
 
 
-@pytest.mark.parametrize("failure", ["pass-1", "pass-2", "missing-1", "missing-2"])
+@pytest.mark.parametrize("failure", ["pass-1", "pass-2", "pass-3", "missing-1", "missing-2", "missing-3"])
 def test_adversarial_failed_or_partial_compilation(project, tools, tmp_path, failure):
     tools.failure = failure
     before = canonical(project)
@@ -206,7 +206,7 @@ def test_adversarial_candidate_identity_and_write_boundary(project, tools, tmp_p
     before = canonical(project)
     receipt = build_report(root=project, doi=DOI, publication_date=DATE, temp_root=tmp_path / "external scratch")
     directory = Path(receipt["candidate_dir"])
-    assert canonical(project) == before and tools.passes == 2
+    assert canonical(project) == before and tools.passes == 3
     assert receipt["pages"] == 11 and receipt["parameters"]["write_requested"] is False
     for name, evidence in receipt["inputs"].items():
         assert evidence["sha256"] == hashlib.sha256((project / name).read_bytes()).hexdigest()
@@ -315,7 +315,7 @@ def test_candidate_build_preserves_previous_or_current_report_declaration(projec
     assert receipt["parameters"]["version"] == CURRENT_VERSION
     assert receipt["parameters"]["declared_report_version"] == declared
     assert receipt["inputs"]["product.json"]["sha256"] == hashlib.sha256(before[manifest]).hexdigest()
-    assert tools.passes == 2
+    assert tools.passes == 3
     assert {path: path.read_bytes() for path in project.rglob("*") if path.is_file()} == before
 
 

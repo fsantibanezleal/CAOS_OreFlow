@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.11.001] - 2026-11-29
+
+### Changed
+- Adopt CAOS Product Template 0.15.016 and guard tracked content against control characters, including shell-escape corruption in LaTeX, source files and data.
+
+### Added
+- Add an imported, size-resolved gravity-unit response to the engine and expose its computed curve in the separation workbench and Focus mode. The browser renders response samples emitted by the Python and TypeScript engines; it does not calculate process results.
+
+### Fixed
+- Keep imported gravity measurements in the state URL, recompute the circuit from the active curve, and restore the case-authored response with an explicit reset.
+- Keep the calibration instrument mounted while the engine recomputes, preserving the user's editing and inspection context.
+
+## [0.11.000] - 2026-11-22
+
+### Added
+- Add four direct, state-preserving story routes that walk the selected circuit, size response, method evaluation and case comparison using the current engine trace and source records.
+- Link story selection and cursor movement between the circuit diagram and the evidence panel; add anchored, source-backed value and unit callouts.
+- Draw the declared seeded input-uncertainty P05-P95 ranges in matched scenario comparisons, explicitly distinguishing empirical model ranges from confidence intervals and plant predictions.
+
+### Changed
+- Adopt CAOS Product Template 0.15.015 and pin the published CAOS App Shell 0.26.3 package, retaining OreFlow's product-specific pipeline and notebook behavior.
+- Record the story and V1-V6 visualization catalog against ADR-0082.
+
+### Fixed
+- Keep the Story stage and plot controls reachable at phone and tablet widths, and ensure the product browser gate exits Focus mode through the shell's explicit exit control.
+
 ## [0.10.010] - 2026-11-03
 
 ### Changed

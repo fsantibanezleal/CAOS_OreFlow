@@ -314,6 +314,7 @@ function computeCurves(r: ResolvedOre, op: OperatingPoint, streams: Record<strin
     size_um: Array.from(g.size),
     upper_um: Array.from(g.upper),
     psd,
+    gravity_response: grinding.gravity_response ? { capture: grinding.gravity_response } : null,
     partition: grinding.partition,
     liberation,
     composite_scale: Array.from(grinding.composite_scale),

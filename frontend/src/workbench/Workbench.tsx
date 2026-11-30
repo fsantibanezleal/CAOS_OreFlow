@@ -9,7 +9,7 @@
  */
 import { useFocusMode, WorkbenchLayout, useShellLang } from '@fasl-work/caos-app-shell';
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { evaluateInWorker, RefusedState } from '../engine/client';
 import type { ContractError, OperatingContract } from '../engine/contract';
 import type { OperatingPoint } from '../engine/model';
@@ -21,7 +21,7 @@ import { t, UI } from '../lib/i18n';
 import { contractMessage } from './Controls';
 import { checkPoint, Rail } from './Rail';
 import { FlagsLine, Readout } from './Readout';
-import { changedInputs, parseSet, SOURCES, sourceQuery, stateQuery, useWorkbench, VIEWS, type Source, type View } from './state';
+import { changedInputs, parseGravityResponse, parseSet, SOURCES, sourceQuery, stateQuery, useWorkbench, VIEWS, type Source, type View } from './state';
 import { ViewTabs } from './ViewTabs';
 import { CircuitView } from './views/CircuitView';
 import { CaseView } from './views/CaseView';
@@ -31,6 +31,7 @@ import { ResponseView } from './views/ResponseView';
 import { SeparationView } from './views/SeparationView';
 import { HourReadout, HourView, SampleView, SourceStatement } from './views/SourceViews';
 import FocusWorkbench from './FocusWorkbench';
+import { GravityResponseEditor } from './GravityResponseEditor';
 
 /** The case whose plant and operating point run the GeoMet samples (RS-05). */
 export const SAMPLE_CASE = 'copper_porphyry_soft';
@@ -68,7 +69,7 @@ function useRecord<T>(wanted: boolean, load: () => Promise<T>): T | null {
  * envelope, which the samples' assays lie outside (RS-08). An iron-plant hour is never simulated.
  */
 export function useCaseState(loaded: Loaded | null, params: URLSearchParams, enabled = true) {
-  const { caseId, variantId, point, source, sampleId, setCase, setVariant, setPoint, setView, setSource, setSample, setHour } = useWorkbench();
+  const { caseId, variantId, point, source, sampleId, gravityResponse, setCase, setVariant, setPoint, setView, setSource, setSample, setHour, setGravityResponse } = useWorkbench();
   const samples = useRecord<RealSamples>(source === 'sample', loadRealSamples);
   const lane = useRecord<IronPlant>(source === 'hour', loadIronPlant);
   const sample = source === 'sample' ? samples?.samples.find(s => s.id === sampleId) ?? null : null;
@@ -77,7 +78,8 @@ export function useCaseState(loaded: Loaded | null, params: URLSearchParams, ena
   // the case and sample a trace answers: while another subject computes, the last one's numbers are not its own
   // (the 0.08 gate caught a GeoMet sample's Case view reading the synthetic case's 94.2% as "Engine, this state")
   const [traceSubject, setTraceSubject] = useState<string | null>(null);
-  const subject = `${caseId}|${source === 'sample' ? sample?.id ?? '?' : ''}`;
+  const gravityKey = gravityResponse?.map(row => row.join(':')).join(',') ?? '';
+  const subject = `${caseId}|${source === 'sample' ? sample?.id ?? '?' : ''}|${gravityKey}`;
   const [accepted, setAccepted] = useState<OperatingPoint | null>(null);
   const [errors, setErrors] = useState<ContractError[]>([]);
   const [computing, setComputing] = useState(false);
@@ -103,12 +105,13 @@ export function useCaseState(loaded: Loaded | null, params: URLSearchParams, ena
     // S-12: a sample link carries its changed controls, applied after the sample's own point
     if (wantedSource === 'sample') sampleSet.current = parseSet(params.get('set'));
     if (params.get('hour')) setHour(params.get('hour') as string);
-    // back from the focus route the store already holds this state; the URL only mirrors it
-    const held = useWorkbench.getState();
-    if (held.caseId === target && held.point) return;
+    // The URL is the shareable state contract, including after returning from Focus or a guided story.
+    // A retained in-memory point can be stale when this route is reopened, so always hydrate the selected
+    // variant and changed inputs from the URL; setCase is a no-op when the case itself is already active.
     pending.current = { variant: params.get('variant'), set: parseSet(params.get('set')) };
     setCase(target);
-  }, [loaded, params, setCase, setView, setSource, setHour]);
+    setGravityResponse(parseGravityResponse(params.get('gravity')));
+  }, [loaded, params, setCase, setView, setSource, setHour, setGravityResponse]);
 
   // the case artifact; a reply for a case the user has already left is dropped
   useEffect(() => {
@@ -170,8 +173,12 @@ export function useCaseState(loaded: Loaded | null, params: URLSearchParams, ena
     const valid = (sample ? { ...verdict.point, head_grade: sample.point.head_grade, work_index_kwh_t: sample.point.work_index_kwh_t }
       : verdict.point) as unknown as OperatingPoint;
     setComputing(true);
-    const asked = `${caseId}|${sample?.id ?? ''}`;
-    evaluateInWorker(sample ? sample.ore : artifact.definition.ore, artifact.definition.plant, valid).then(
+    const asked = `${caseId}|${sample?.id ?? ''}|${gravityKey}`;
+    const measured = gravityResponse;
+    const plant = measured && artifact.definition.plant.gravity
+      ? { ...artifact.definition.plant, gravity: { ...artifact.definition.plant.gravity, size_recovery: measured } }
+      : artifact.definition.plant;
+    evaluateInWorker(sample ? sample.ore : artifact.definition.ore, plant, valid).then(
       next => { setTrace(next); setTraceSubject(asked); setAccepted(valid); setComputing(false); },
       error => {
         // a state the engine refuses (E-01) is a rejection like the contract's: its error shows, no result is current
@@ -179,7 +186,7 @@ export function useCaseState(loaded: Loaded | null, params: URLSearchParams, ena
         if (String(error?.message ?? error) !== 'superseded') setComputing(false);
       },
     );
-  }, [enabled, loaded, artifact, point, caseId, source, sample]);
+  }, [enabled, loaded, artifact, point, caseId, source, sample, gravityResponse]);
 
   const variant = artifact?.variants.find(v => v.id === variantId) ?? null;
   return { artifact, variant, trace: source === 'hour' || traceSubject !== subject ? null : trace, accepted, errors, computing, samples, lane, sample,
@@ -220,7 +227,7 @@ export default function Workbench() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { caseId, variantId, base, point, view, selectedUnit, source, sampleId, hourKey, setView, selectUnit } = useWorkbench();
+  const { caseId, variantId, base, point, view, selectedUnit, source, sampleId, hourKey, gravityResponse, setView, selectUnit, setGravityResponse } = useWorkbench();
   const { loaded, failure } = useLoaded();
   const caseState = useCaseState(loaded, params);
   const { artifact, variant, trace, accepted, errors, computing, samples, lane, sample, rejected } = caseState;
@@ -229,14 +236,14 @@ export default function Workbench() {
   // the state travels in the URL (replace, so the back button leaves the page instead of undoing a slider)
   useEffect(() => {
     if (!caseId || !base) return;
-    const query = new URLSearchParams(`${stateQuery(caseId, variantId, base, point, view)}${sourceQuery(source, sampleId, hourKey)}`);
+    const query = new URLSearchParams(`${stateQuery(caseId, variantId, base, point, view, gravityResponse)}${sourceQuery(source, sampleId, hourKey)}`);
     // Keep application-owned deep-link parameters when the simulator normalizes its own state. In particular,
     // the shell's legacy /?…#… App links must survive Landing -> /app -> state hydration unchanged.
-    const owned = new Set(['case', 'variant', 'view', 'set', 'source', 'sample', 'hour']);
+    const owned = new Set(['case', 'variant', 'view', 'set', 'source', 'sample', 'hour', 'gravity']);
     for (const [key, value] of params) if (!owned.has(key)) query.append(key, value);
     const search = `?${query.toString()}`;
     if (search !== location.search) navigate({ pathname: location.pathname, search, hash: location.hash }, { replace: true });
-  }, [caseId, variantId, base, point, view, source, sampleId, hourKey, params, location.pathname, location.search, location.hash, navigate]);
+  }, [caseId, variantId, base, point, view, source, sampleId, hourKey, gravityResponse, params, location.pathname, location.search, location.hash, navigate]);
   useEffect(() => setCursor(null), [view, caseId]);
   // U-15: an hour of the plant has only its Case view; the source opens it and the other views are disabled
   useEffect(() => { if (source === 'hour' && view !== 'case') setView('case'); }, [source, view, setView]);
@@ -253,6 +260,8 @@ export default function Workbench() {
 
   let body: React.ReactNode = <p className="of-hint" role="status">{t(UI.loading, lang)}</p>;
   const rejection = rejected ? errors.map(e => contractMessage(contract, e, '', lang)) : null;
+  const storyQuery = new URLSearchParams(`${stateQuery(caseId, variantId, base, point, view, gravityResponse)}${sourceQuery(source, sampleId, hourKey)}`);
+  storyQuery.set('from', `${location.pathname}${location.search}`);
   if (rejection) {
     // U-03: no view draws the last valid state's results as if they were this state's
     body = (
@@ -265,6 +274,14 @@ export default function Workbench() {
   } else if (source === 'hour') {
     // RS-07: an hour of the iron plant is shown, never simulated
     body = view === 'case' ? (lane ? <HourView lane={lane} hourKey={hourKey} lang={lang} onCursor={setCursor} /> : body) : <SourceStatement kind="hour" lang={lang} />;
+  } else if (source === 'case' && view === 'separation' && artifact.definition.plant.gravity) {
+    // Keep the measurement instrument mounted while an edited response invalidates and recomputes the trace.
+    // Otherwise the chart-deck tab would unmount during the solve and reset the selected calibration panel.
+    body = <div className="of-separation-gravity">
+      <GravityResponseEditor curve={gravityResponse} baselineTrace={variant.trace} activeTrace={trace} onChange={setGravityResponse} lang={lang} />
+      {trace && accepted ? <SeparationView trace={trace} primary={primary} lang={lang} onCursor={setCursor} />
+        : <p className="of-hint" role="status">{t(UI.computing, lang)}</p>}
+    </div>;
   } else if (source === 'sample' && trace && accepted && sample && samples) {
     if (view === 'circuit') body = <CircuitView trace={trace} primary={primary} lang={lang} selected={selectedUnit} onSelect={selectUnit} />;
     else if (view === 'grinding') body = <GrindingView trace={trace} ore={sample.ore} lang={lang} onCursor={setCursor} />;
@@ -288,7 +305,7 @@ export default function Workbench() {
     <div className="of-workbench-inert" inert={focusMode.show || undefined}>
     <WorkbenchLayout className="of-bench" rail={<Rail index={index} contract={contract} artifact={artifact} lang={lang} errors={errors} onFocus={openFocus} focusRef={focusMode.enterRef} samples={samples} lane={lane} />} railLabel={{ en: 'Process controls', es: 'Controles del proceso' }}>
       <section className="of-main" aria-label={artifact.title[lang]} data-case-workbench="" data-case={caseId}
-        data-state-key={stateQuery(caseId, variantId, base, point, view)} data-state={computing ? 'loading' : undefined}>
+        data-state-key={stateQuery(caseId, variantId, base, point, view, gravityResponse)} data-state={computing ? 'loading' : undefined}>
         {source === 'hour' && lane ? <HourReadout lane={lane} hourKey={hourKey} lang={lang} cursor={cursor} />
           : <Readout trace={trace} lang={lang} computing={computing} cursor={cursor} rejected={rejection} />}
         {/* the flags' sentences share the tabs' row where it has room: on their own line they took the instrument under
@@ -296,6 +313,7 @@ export default function Workbench() {
         <div className="of-viewrow">
           <ViewTabs views={VIEWS} active={view} onChange={setView} label={t(UI.viewsLabel, lang)} names={names}
             disabled={source === 'hour' ? VIEWS.filter(v => v !== 'case') : []} />
+          {source !== 'hour' && !rejection && <Link className="of-story-entry" to={`/story/circuit?${storyQuery.toString()}`}>{lang === 'es' ? 'Recorrido guiado' : 'Guided story'}</Link>}
           {source !== 'hour' && !rejection && <FlagsLine trace={trace} lang={lang} />}
         </div>
         <div className="of-view-host" role="tabpanel" aria-label={names[view]}>{body}</div>

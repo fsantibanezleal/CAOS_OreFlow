@@ -41,6 +41,22 @@ def test_grg_enters_with_its_own_sizes():
     assert result.streams["crusher_feed"].solids["electrum"] == pytest.approx(feed, rel=0, abs=0)
 
 
+def test_trace_carries_the_authored_gravity_response_for_the_ui():
+    """The browser renders the engine's response samples; the interface does not reconstruct the equation."""
+    from pipeline.engine.trace import trace
+
+    result = simulate(GOLD.ore, GOLD.plant, GOLD.nominal)
+    curves = trace(result, GOLD.nominal, "gravity_rougher")["curves"]
+    sizes = curves["size_um"]
+    capture = curves["gravity_response"]["capture"]
+    assert len(sizes) == len(capture) == len(result.grinding.gravity_response)
+    assert capture == pytest.approx(result.grinding.gravity_response)
+    measured = replace(GOLD.plant.gravity, size_recovery=((10.0, 0.1), (100.0, 0.9)))
+    imported = simulate(GOLD.ore, replace(GOLD.plant, gravity=measured), GOLD.nominal)
+    imported_curve = trace(imported, GOLD.nominal, "gravity_rougher")["curves"]["gravity_response"]["capture"]
+    assert imported_curve != capture
+
+
 def test_the_oracle_and_the_case_declare_the_same_grg():
     record = oracles.oracle_data()["laplante"]["grg"]
     assert tuple(record["size_um"]) == SNIP_GRG_SIEVES_UM and tuple(record["class_pct_of_gold"]) == SNIP_GRG_CLASSES
@@ -93,3 +109,29 @@ def test_the_case_recovers_within_its_sourced_range():
     assert low <= m["gravity_recovery_pct"] <= high
     assert m["grg_recovery_pct"] < 200.0 / 3.0
     assert m["gold_circulating_load_pct"] > 3.0 * m["circulating_load_pct"]
+
+
+def test_measured_size_response_drives_capture_and_closes_the_circuit():
+    """A supplied device response is applied by particle size, independently of the GRG feed PSD."""
+    response = ((10.0, 0.08), (25.0, 0.62), (75.0, 0.81), (150.0, 0.44), (500.0, 0.12))
+    plant = replace(GOLD.plant, gravity=replace(GOLD.plant.gravity, size_recovery=response))
+    measured = simulate(GOLD.ore, plant, GOLD.nominal)
+    fallback = simulate(GOLD.ore, GOLD.plant, GOLD.nominal)
+    assert measured.balance["max_relative_error"] < 1e-9
+    assert measured.metrics["grg_recovery_pct"] != pytest.approx(fallback.metrics["grg_recovery_pct"], abs=0.1)
+    assert measured.streams["gravity_concentrate"].solids["electrum"].shape == measured.streams["gravity_feed"].solids["electrum"].shape
+
+
+@pytest.mark.parametrize("curve", [((20.0, 0.5),), ((20.0, 0.2), (20.0, 0.4)), ((20.0, -0.1), (40.0, 0.5)),
+                                    ((20.0, 0.5), (40.0, float("nan")))])
+def test_measured_size_response_rejects_invalid_records(curve):
+    with pytest.raises(ValueError):
+        replace(GOLD.plant.gravity, size_recovery=curve)
+
+
+@pytest.mark.parametrize("changes", [{"max_recovery": 1.01}, {"size_scale_um": 0.0},
+                                      {"composite_recovery": -0.1}, {"gangue_yield": float("inf")},
+                                      {"position": "unknown"}])
+def test_gravity_unit_rejects_invalid_scalar_parameters(changes):
+    with pytest.raises(ValueError):
+        replace(GOLD.plant.gravity, **changes)

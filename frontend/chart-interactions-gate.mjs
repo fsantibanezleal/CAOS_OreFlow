@@ -21,7 +21,7 @@ if (inside(repository, EVIDENCE) || inside(tmpdir(), EVIDENCE)) {
 }
 console.log(`EVIDENCE ${EVIDENCE}`);
 await mkdir(EVIDENCE, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['127.0.0.1', 'localhost', '::1'].includes(new URL(BASE).hostname) ? ['--no-proxy-server'] : [] });
 let checks = 0;
 const check = (name, ok, evidence) => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${JSON.stringify(evidence)}`);

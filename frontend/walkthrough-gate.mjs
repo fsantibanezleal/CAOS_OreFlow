@@ -8,7 +8,7 @@ const check = (name, ok, evidence) => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${JSON.stringify(evidence)}`);
   if (!ok) failures.push(name);
 };
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['127.0.0.1', 'localhost', '::1'].includes(new URL(BASE).hostname) ? ['--no-proxy-server'] : [] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 await context.addInitScript(() => { localStorage.setItem('caos.theme', 'dark'); localStorage.setItem('caos.lang', 'en'); });
 const page = await context.newPage();
@@ -18,6 +18,7 @@ page.on('console', message => { if (message.type() === 'error') errors.push(mess
 
 await page.goto(`${BASE}/app?case=copper_porphyry_soft&variant=nominal&view=circuit&focus=1`, { waitUntil: 'networkidle', timeout: 60000 });
 const tour = page.locator('.of-walkthrough');
+await page.locator('.caos-focus-shell').getByRole('button', { name: 'Controls' }).click();
 await tour.waitFor({ state: 'visible', timeout: 60000 });
 await page.waitForSelector('.caos-focus-stage .of-flowmap .of-flow-unit', { timeout: 60000 });
 const first = await tour.locator('.of-walkthrough-unit').innerText();
@@ -36,7 +37,7 @@ const paused = await tour.locator('.of-walkthrough-heading > span').innerText();
 check('WB-016 step/play/pause and computed ledger', first !== stepped && firstSelected !== steppedSelected && stepped === steppedSelected && initialLedger > 0 && played === paused,
   { first, firstSelected, stepped, steppedSelected, initialLedger, played, paused });
 
-await page.locator('.caos-focus-actions button').last().click();
+await page.locator('[data-focus-exit]').click();
 console.log('EXIT FOCUS', await page.evaluate(() => ({ url: location.href, main: document.querySelector('.of-main')?.getAttribute('data-state') })));
 await page.waitForSelector('.of-rail-case-selector select', { timeout: 30000 });
 const picker = page.locator('.of-rail-case-selector select');
@@ -100,6 +101,7 @@ check('VR-09 all 12 case circuits, controls and results', allCaseStates && famil
 
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${BASE}/app?case=iron_magnetite_fine&variant=nominal&view=circuit&focus=1`, { waitUntil: 'networkidle', timeout: 60000 });
+await page.locator('.caos-focus-shell').getByRole('button', { name: 'Controls' }).click();
 await page.locator('.of-walkthrough').waitFor({ state: 'visible', timeout: 60000 });
 const mobile = await page.evaluate(() => ({
   viewport: [innerWidth, innerHeight],

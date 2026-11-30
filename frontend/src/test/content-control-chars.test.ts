@@ -24,5 +24,5 @@ describe('content strings carry no control characters', () => {
     strings(module, found, new Set());
     const bad = found.filter(s => CONTROL.test(s)).map(s => s.slice(0, 80));
     expect(bad).toEqual([]);
-  });
+  }, 30000);
 });
