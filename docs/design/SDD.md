@@ -114,11 +114,11 @@ and performance on the release build.
 
 ## Technology and versions
 
-Pinned versions are read from the committed requirement files and npm lock. Shell 0.26.3 is the published package release.
+Pinned versions are read from the committed requirement files and npm lock. Shell 0.26.4 is the published package release; it carries executive schema 2.1.0, which admits explicitly unquantified cause weights with bilingual evidence.
 
 | component | package | version | use | alternative considered |
 |---|---|---|---|---|
-| web | @fasl-work/caos-app-shell | 0.26.3 | ADR-0082 story frame, measured callout geometry, linked views, reduced-motion transitions, shared 3D scene frame, long-list selection, story route containment and the disclosure-based Focus rail; exact pin is checked against the lock. | The exact pin is retained for reproducibility and checked against its manifest. |
+| web | @fasl-work/caos-app-shell | 0.26.4 | ADR-0082 story frame, measured callout geometry, linked views, reduced-motion transitions, shared 3D scene frame, long-list selection, story route containment and the disclosure-based Focus rail; executive schema 2.1.0 supports causes whose weights are explicitly unquantified; exact pin is checked against the lock. | The exact pin is retained for reproducibility and checked against its manifest. |
 | web | @types/node | 24.13.4 | Directly pinned in `frontend/package-lock.json`; see the corresponding build or research lane. | The exact pin is retained for reproducibility and checked against its manifest. |
 | web | @types/react | 19.3.0 | Directly pinned in `frontend/package-lock.json`; see the corresponding build or research lane. | The exact pin is retained for reproducibility and checked against its manifest. |
 | web | @types/react-dom | 19.3.0 | Directly pinned in `frontend/package-lock.json`; see the corresponding build or research lane. | The exact pin is retained for reproducibility and checked against its manifest. |
