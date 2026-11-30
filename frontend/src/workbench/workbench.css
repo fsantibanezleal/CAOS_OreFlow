@@ -339,6 +339,9 @@ input, select, textarea { font: inherit; }
   .of-split:not(.of-split-beside) > .of-aside > * { flex: 0 1 auto; min-width: 0; }
   .of-split:not(.of-split-beside) > .of-aside > .of-table { width: auto; }
   .of-split:not(.of-split-beside) > .of-aside > .of-status-line, .of-split:not(.of-split-beside) > .of-aside > .of-note { flex-basis: 100%; }
+  /* These explicit placements otherwise keep the uncertainty data panel beside the charts, defeating the large-screen strip layout. */
+  .of-split.of-uncertainty > .of-stack { grid-column: 1; grid-row: 1; }
+  .of-split.of-uncertainty > .of-aside { grid-column: 1; grid-row: 2; }
 }
 /* The real sources' Case views keep their two columns at every size: their side panels are long tables, and as a strip
  * a GeoMet sample left a blank band between its two tables, and an hour of the iron plant cut its forecast table to
