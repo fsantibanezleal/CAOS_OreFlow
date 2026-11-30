@@ -81,7 +81,7 @@ a title and an https link.
 
 ## 4. The data file
 
-`content/executive.json`, English and Spanish together, valid against the shell's `executive.schema.json` 2.0.0 (installed
+`content/executive.json`, English and Spanish together, valid against the shell's `executive.schema.json` 2.1.0 (installed
 by `npm ci` at `frontend/node_modules/@fasl-work/caos-app-shell/src/content/executive.schema.json`). These fields and nothing
 else; every text is `{ "en": ..., "es": ... }`.
 
@@ -197,7 +197,7 @@ It restates nothing: no part headings, no list, no table, no sentence copied fro
 
 - `content/executive.json` is missing, is not JSON, breaks the schema or has a sub-tab below its floor (each finding names
   the field path, such as `pain.bearers[1].cost`);
-- the shell's schema is not installed or is not version 2.0.0 (run `npm ci` in `frontend/`; the check fails rather than pass
+- the shell's schema is not installed or is not version 2.1.0 (run `npm ci` in `frontend/`; the check fails rather than pass
   unvalidated);
 - the 4 C's are out of order, the weights of the causes add to more than 100, an action's owner is no role of the situation;
 - a sentence is over 30 words, a one-sentence field has two, a paragraph is under 25 words, a text holds an equation, an
