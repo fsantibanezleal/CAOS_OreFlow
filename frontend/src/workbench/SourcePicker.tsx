@@ -77,12 +77,12 @@ export function SamplePicker({ record, lang }: { record: RealSamples; lang: Lang
       <label className="of-field"><span>{TEXT.search[lang]}</span>
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>
       <label className="of-field"><span>{TEXT.sample[lang]}</span>
-        <select className="of-sample-picker-select" value={current && shown.includes(current) ? current.id : ''} onChange={e => {
+        <select className="of-sample-picker-select" title={current ? `${current.id}, ${TEXT.hole[lang]} ${current.hole}: Cu ${formatFixed(current.assays_pct.Cu, lang, 2)}%` : TEXT.sample[lang]} value={current && shown.includes(current) ? current.id : ''} onChange={e => {
           const next = record.samples.find(s => s.id === e.target.value);
           if (next) setSample(next.id, next.point);
         }}>
           {current && !shown.includes(current) && <option value="" disabled>{current.id}</option>}
-          {shown.map(s => <option key={s.id} value={s.id}>{`${s.id}, ${TEXT.hole[lang]} ${s.hole}: Cu ${formatFixed(s.assays_pct.Cu, lang, 2)}%`}</option>)}
+          {shown.map(s => <option key={s.id} value={s.id} title={`${s.id}, ${TEXT.hole[lang]} ${s.hole}: Cu ${formatFixed(s.assays_pct.Cu, lang, 2)}%`}>{`${s.id} · Cu ${formatFixed(s.assays_pct.Cu, lang, 2)}%`}</option>)}
         </select></label>
       {!shown.length && <small className="of-knob-base">{TEXT.none[lang]}</small>}
     </div>
