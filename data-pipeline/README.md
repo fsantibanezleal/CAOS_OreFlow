@@ -3,11 +3,10 @@
 The offline precompute. From the repository root:
 
 ```text
-python data-pipeline/run.py [--output DIR] [--models DIR] [--workers N]
+python data-pipeline/run.py --data-root EXTERNAL_DATA_ROOT --models-root EXTERNAL_MODELS_ROOT [--output DIR] [--models DIR] [--workers N]
 ```
 
-or `scripts/precompute.ps1` (`.sh`), which runs the three measured lanes first and then this bake. Without
-`--output` and `--models` the bake writes `data/derived/` and `models/`; with them, a sandbox. `--reuse-learning
+or `scripts/precompute.ps1 -DataRoot EXTERNAL_DATA_ROOT -ModelsRoot EXTERNAL_MODELS_ROOT`, which verifies the roots, runs the three measured lanes, then bakes. Raw inputs and checkpoints stay outside the repository; explicit existing source files are read-only. Without `--output` and `--models` the bake writes `data/derived/` and `models/`; with them, a sandbox. `--reuse-learning
 FILE` (development bakes only, with a sandbox `--output`) takes the learning record from a file and marks it reused,
 so it cannot be committed.
 

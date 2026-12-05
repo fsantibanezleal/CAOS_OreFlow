@@ -132,12 +132,12 @@ const RESULTS: Array<{ key: keyof OptimumSummary | 'grade' | 'required_power_kw'
 ];
 
 
-export function Optimizer({ record: baked, contract, caseId, ore, plant, point, modified, lang, onCursor }: {
-  record: OptimizationRecord; contract: OperatingContract; caseId: string; ore: Ore; plant: Plant; point: OperatingPoint;
-  modified: boolean; lang: Lang; onCursor: (text: string | null) => void;
+export function Optimizer({ record: baked, contract, caseId, ore, plant, point, modified, lang, onCursor, screen = true }: {
+  record: OptimizationRecord | null; contract: OperatingContract; caseId: string; ore: Ore; plant: Plant; point: OperatingPoint;
+  modified: boolean; lang: Lang; onCursor: (text: string | null) => void; screen?: boolean;
 }) {
   const control = contract.controls?.optimizer_weight_pct;
-  const [weightPct, setWeightPct] = useState(Math.round(100 * baked.weights.recovered_metal));
+  const [weightPct, setWeightPct] = useState(Math.round(100 * (baked?.weights.recovered_metal ?? 1)));
   const [live, setLive] = useState<OptimizationRecord | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -153,7 +153,7 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
     if (runId.current) cancelOptimize(runId.current);
     setFailure(null);
     setProgress({ done: 0, total: 1 });
-    const { id, done } = optimizeInWorker(caseId, ore, plant, point, contract, verdict.value / 100, (d, total) => setProgress({ done: d, total }));
+    const { id, done } = optimizeInWorker(caseId, ore, plant, point, contract, verdict.value / 100, (d, total) => setProgress({ done: d, total }), screen);
     runId.current = id;
     done.then(result => {
       if (runId.current !== id) return;
@@ -167,7 +167,24 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
   };
   const stop = () => { if (runId.current) { cancelOptimize(runId.current); runId.current = 0; } setProgress(null); };
 
-  const record = live ?? baked;
+  if (!live && !baked) return (
+    <div className="of-view of-sample-optimizer of-rerun">
+      <p className="of-note">{lang === 'es'
+        ? 'Optimiza la muestra GeoMet seleccionada con su mineralogía normativa y su índice de trabajo calculado. Se ejecuta el motor exacto sin filtro sustituto; las restricciones y parámetros de planta siguen siendo los del circuito anfitrión.'
+        : 'Optimize the selected GeoMet sample using its inferred mineral allocation and calculated work index. This runs the exact process engine without a surrogate screen; plant parameters and constraints remain those of the host circuit.'}</p>
+      <label className="of-field"><span>{control?.label[lang] ?? TEXT.weight[lang]}</span>
+        <select value={weightPct} disabled={!verdict?.accepted || Boolean(progress)} onChange={e => setWeightPct(Number(e.target.value))}>
+          {weightOptions.map(value => <option key={value} value={value}>{value}%</option>)}
+        </select></label>
+      {!progress ? <button type="button" className="of-run" disabled={!verdict?.accepted} onClick={start}>
+        {lang === 'es' ? 'Optimizar esta muestra' : 'Optimize this sample'}
+      </button> : <div role="status"><span>{lang === 'es' ? 'Evaluando motor exacto' : 'Evaluating exact engine'}: {progress.done}/{progress.total}</span>
+        <button type="button" className="of-run" onClick={stop}>{lang === 'es' ? 'Cancelar' : 'Cancel'}</button></div>}
+      {failure && <p className="of-failure" role="alert">{failure}</p>}
+    </div>
+  );
+
+  const record = live ?? baked!;
   const entry = contract.cases[caseId];
   const declared = Object.fromEntries(contract.inputs.map(spec => [spec.name, spec]));
   const gradeUnit = entry.primary.unit;
@@ -316,7 +333,7 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
               <p className="of-status-line neutral">{`${TEXT.live[lang]}: ${Math.round(100 * live.weights.recovered_metal)}% ${TEXT.weight[lang]}`}</p>
               {/* back on the baked record the selector shows the weight that record answers to: it kept the live run's
                   50% under a result reading 100% (0.08 gate captures) */}
-              <button type="button" className="of-revert" onClick={() => { setLive(null); setWeightPct(Math.round(100 * baked.weights.recovered_metal)); }}>{TEXT.showBaked[lang]}</button></div>}
+              {baked && <button type="button" className="of-revert" onClick={() => { setLive(null); setWeightPct(Math.round(100 * baked.weights.recovered_metal)); }}>{TEXT.showBaked[lang]}</button>}</div>}
           </div>
         )}
         {modified && !live && <p className="of-note">{TEXT.baked[lang]}</p>}

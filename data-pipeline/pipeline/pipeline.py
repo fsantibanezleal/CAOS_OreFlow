@@ -230,6 +230,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="oreflow.pipeline", description="Bake every OreFlow artifact.")
     parser.add_argument("--output", type=Path, help="sandbox derived directory (default data/derived)")
     parser.add_argument("--models", type=Path, help="sandbox models directory (default models)")
+    parser.add_argument("--data-root", type=Path, help="external pinned raw-data cache root (or CAOS_DATA_ROOT)")
+    parser.add_argument("--models-root", type=Path, help="external training/checkpoint root (or CAOS_MODELS_ROOT)")
     parser.add_argument("--workers", type=int, help="case worker processes (default half the cores, at most 12)")
     parser.add_argument("--learning-workers", type=int, choices=range(1, 5), default=1,
                         help="independent learning worker processes (1 to 4)")
@@ -238,6 +240,11 @@ def main() -> None:
     parser.add_argument("--reuse-learning", type=Path, help="development bakes only: take learning.json from this file; "
                         "the record is marked reused and cannot be committed")
     args = parser.parse_args()
+    from .io.storage import resolve_root
+    if args.data_root is not None:
+        os.environ["CAOS_DATA_ROOT"] = str(resolve_root("CAOS_DATA_ROOT", args.data_root))
+    if args.models_root is not None:
+        os.environ["CAOS_MODELS_ROOT"] = str(resolve_root("CAOS_MODELS_ROOT", args.models_root))
     if args.reuse_learning is not None and args.output is None:
         parser.error("--reuse-learning writes a development bake and needs a sandbox --output")
     # joblib probes physical cores with a Windows tool that may be absent and falls back to logical cores

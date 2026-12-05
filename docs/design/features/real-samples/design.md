@@ -62,9 +62,11 @@ record keeps:
 
 The Case view of a sample charts every sample against its test from the record: the engine at the case's nominal
 state and the lane's out-of-fold ridge prediction, with the chosen sample at the current state, which moves with the
-controls. On a large screen the chart spans the view under the facts and the comparison; below that it has a
-sub-tab of its own, as the synthetic Case view's comparison does (0.08.000: on a large screen the view had held two
-short tables on an empty screen, and under the facts at 1280 x 800 the chart got a 60 px plot).
+controls. The Methods view also runs the bounded exact-engine optimizer for the selected sample using its inferred
+ore and assigned work index. It deliberately bypasses the learned screen because this ore is outside that model's
+training envelope. The optimizer exposes the recovered-metal/energy weight, constraints, and search trace; the host
+plant parameters remain authored and the result is a model scenario, not plant calibration or operating advice.
+On a large screen the comparison chart spans the view under the facts; below that it has a sub-tab of its own.
 
 ## Workbench
 
@@ -75,5 +77,7 @@ short tables on an empty screen, and under the facts at 1280 x 800 the chart got
     engine family;
   - every view but Case says so; the Case view shows the hour, its sensors, its two assays and the soft sensor's
     recorded forecasts, and the workbench opens on it (`Workbench.tsx`; review of 2026-10-02, S-21). The soft
-    sensor's whole record is on the Benchmark's Industrial quality tab.
+    sensor's whole record is on the Benchmark's Industrial quality tab;
+  - a GeoMet sample can run the exact-engine operating optimizer with its sample ore, without a surrogate screen;
+    the focus workspace exposes the same sample-specific run.
 - The URL carries the source, so a sample is a link.
