@@ -133,9 +133,9 @@ function stopOptimizer(reason: string): void {
   run?.reject(new Error(reason));
 }
 
-/** Runs the screened optimizer at a weight on recovered metal; a newer run supersedes this one. */
+/** Runs the exact-engine optimizer at a metal weight, optionally without the screen for out-of-envelope sample ores. */
 export function optimizeInWorker(caseId: string, ore: Ore, plant: Plant, point: OperatingPoint, contract: OperatingContract, weight: number,
-  onProgress: (done: number, total: number) => void): { id: number; done: Promise<OptimizationRecord> } {
+  onProgress: (done: number, total: number) => void, useScreen = true): { id: number; done: Promise<OptimizationRecord> } {
   if (optimizerRun) stopOptimizer('superseded');
   const id = nextId++;
   const worker = optimizerWorker ?? new Worker(new URL('./optimizer-worker.ts', import.meta.url), { type: 'module' });
@@ -152,7 +152,7 @@ export function optimizeInWorker(caseId: string, ore: Ore, plant: Plant, point: 
       else run.reject(new Error(message.message));
     };
     worker.onerror = event => { if (optimizerRun?.id === id) stopOptimizer(event.message || 'the optimizer worker failed'); };
-    const request: OptimizerInbound = { type: 'optimize', id, caseId, ore, plant, point, contract, weight };
+    const request: OptimizerInbound = { type: 'optimize', id, caseId, ore, plant, point, contract, weight, useScreen };
     worker.postMessage(request);
   });
   return { id, done };

@@ -21,6 +21,9 @@ const contract = JSON.parse(readFileSync(join(derived, 'contract', 'operating_co
 const artifact = JSON.parse(readFileSync(join(derived, 'cases', 'iron_magnetite_fine.json'), 'utf-8')) as {
   definition: { ore: Ore; plant: Plant }; variants: Array<{ point: OperatingPoint }>;
 };
+const samples = JSON.parse(readFileSync(join(derived, 'real_samples.json'), 'utf-8')) as {
+  case_id: string; plant: Plant; samples: Array<{ id: string; ore: Ore; point: OperatingPoint }>;
+};
 const { ore, plant } = artifact.definition;
 const point = artifact.variants[0].point;
 
@@ -68,6 +71,20 @@ describe('the optimizer worker', () => {
     expect(reply!.record).toEqual(expected);
     expect(reply!.record.weights).toEqual({ recovered_metal: 0.5, energy: 0.5 });
   }, 300_000);
+
+  it('optimizes a measured GeoMet ore with the exact engine and no surrogate screen', async () => {
+    const sample = samples.samples[0];
+    const before = posted.length;
+    send({ type: 'optimize', id: 72, caseId: samples.case_id, ore: sample.ore, plant: samples.plant,
+      point: sample.point, contract, weight: 0.5, useScreen: false });
+    await settle(() => posted.slice(before).some(m => m.id === 72 && m.type !== 'progress'));
+    const reply = posted.slice(before).find(m => m.id === 72 && m.type === 'record') as { record: OptimizationRecord } | undefined;
+    expect(reply, JSON.stringify(posted.slice(before).find(m => m.type === 'error'))).toBeDefined();
+    const expected = optimize(samples.case_id, sample.ore, samples.plant, sample.point, contract,
+      { weight: 0.5, screen: null });
+    expect(reply!.record).toEqual(expected);
+    expect(reply!.record.screened).toBe(false);
+  }, 300_000);
 });
 
 describe('the optimizer client', () => {
@@ -107,5 +124,11 @@ describe('the optimizer client', () => {
     cancelOptimize(third.id);
     expect(await thirdOutcome).toBe('cancelled');
     expect(worker.terminated).toBe(true);
+    const sample = optimizeInWorker('copper_porphyry_soft', ore, plant, point, contract, 0.8, () => undefined, false);
+    expect(FakeWorker.made).toHaveLength(3);
+    expect(FakeWorker.made[2].requests[0]).toMatchObject({ useScreen: false, weight: 0.8 });
+    const sampleOutcome = sample.done.then(() => 'resolved', (e: Error) => e.message);
+    cancelOptimize(sample.id);
+    expect(await sampleOutcome).toBe('cancelled');
   });
 });

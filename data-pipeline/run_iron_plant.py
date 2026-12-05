@@ -35,11 +35,15 @@ CSV_NAME = "MiningProcess_Flotation_Plant_Database.csv"
 TARGET = "% Silica Concentrate"
 EXCLUDED = ("date", "% Iron Concentrate", TARGET)
 MODEL_NAMES = ("train_mean", "previous_lab", "ar1_previous_lab", "ridge", "random_forest", "hist_gradient_boosting",
-               "ridge_with_previous_lab", "boosting_with_previous_lab")
+               "ridge_with_previous_lab", "boosting_with_previous_lab", "ridge_lagged_sensors",
+               "boosting_lagged_sensors", "ridge_lagged_with_previous_lab")
 # M-04 (review of 2026-10-02): the comparator for "do the sensors add to the last assay" is the last assay with a fitted
 # intercept and slope, an AR(1) regression, not raw persistence; the differences carry day-block bootstrap intervals
 COMPARISONS = (("ridge_with_previous_lab", "ar1_previous_lab"), ("ridge_with_previous_lab", "previous_lab"),
-               ("ar1_previous_lab", "previous_lab"), ("ridge", "train_mean"))
+               ("ar1_previous_lab", "previous_lab"), ("ridge", "train_mean"),
+               ("ridge_lagged_sensors", "ridge"),
+               ("boosting_lagged_sensors", "hist_gradient_boosting"),
+               ("ridge_lagged_with_previous_lab", "ridge_with_previous_lab"))
 BOOTSTRAP_RESAMPLES = 4000
 BOOTSTRAP_SEED = 20261002
 # S-16 (review of 2026-10-02): IS-02 removes an hour whose laboratory label changes inside the hour (an interpolated
@@ -141,6 +145,8 @@ def held_runs(hours: pd.DataFrame) -> tuple[pd.Series, dict]:
 
 def make_pairs(hours: pd.DataFrame) -> pd.DataFrame:
     """Only exact consecutive valid hours; current sensors predict next lab result."""
+    features = [column for column in hours.columns if column not in
+                ("silica_lab_pct", "iron_lab_pct", "constant_lab_label", "source_rows")]
     next_date = hours.index.to_series().shift(-1)
     next_label = hours["silica_lab_pct"].shift(-1)
     next_valid = hours["constant_lab_label"].shift(-1).eq(True)
@@ -149,6 +155,15 @@ def make_pairs(hours: pd.DataFrame) -> pd.DataFrame:
     pairs = hours.loc[valid].copy()
     pairs["target_next_hour_pct"] = next_label.loc[valid]
     pairs["target_hour"] = next_date.loc[valid]
+    # The process has inertia. For a target at t+1, include measurements at t, t-1,
+    # and t-2, but never a sensor value at/after the laboratory target hour. Require
+    # exact hourly continuity and leave gaps missing for fold-local median imputation.
+    for lag in (1, 2):
+        lagged = hours[features].shift(lag)
+        lag_dates = pd.Series(hours.index, index=hours.index).shift(lag)
+        exact = (hours.index.to_series() - lag_dates).eq(pd.Timedelta(hours=lag))
+        for column in features:
+            pairs[f"lag{lag}__{column}"] = lagged.loc[valid, column].where(exact.loc[valid])
     if pairs.empty or pairs["target_next_hour_pct"].isna().any():
         raise ValueError("no valid exact next-hour targets")
     return pairs
@@ -185,6 +200,9 @@ def evaluate(pairs: pd.DataFrame, features: list[str]) -> tuple[list[dict], dict
     # S-16: a pair whose sensor hour or laboratory hour sits in a held run
     held_pair = pairs["held_pair"].to_numpy(dtype=bool) if "held_pair" in pairs else np.zeros(len(pairs), dtype=bool)
     x_with_lab = np.column_stack((x, previous))
+    lag_features = [name for name in pairs.columns if name.startswith(("lag1__", "lag2__"))]
+    x_lagged = pairs[features + lag_features].to_numpy(dtype=float)
+    x_lagged_with_lab = np.column_stack((x_lagged, previous))
     dates = pairs.index
     n = len(pairs)
     folds = []
@@ -213,6 +231,12 @@ def evaluate(pairs: pd.DataFrame, features: list[str]) -> tuple[list[dict], dict
                                 ("boosting_with_previous_lab", make_models()["hist_gradient_boosting"])):
             fit = clone(estimator).fit(x_with_lab[train], y[train])
             predictions[name] = np.clip(fit.predict(x_with_lab[test]), 0, 100)
+        for name, estimator in (("ridge_lagged_sensors", make_models()["ridge"]),
+                                ("boosting_lagged_sensors", make_models()["hist_gradient_boosting"])):
+            fit = clone(estimator).fit(x_lagged[train], y[train])
+            predictions[name] = np.clip(fit.predict(x_lagged[test]), 0, 100)
+        fit = clone(make_models()["ridge"]).fit(x_lagged_with_lab[train], y[train])
+        predictions["ridge_lagged_with_previous_lab"] = np.clip(fit.predict(x_lagged_with_lab[test]), 0, 100)
         for name, estimate in predictions.items():
             pooled_predictions[name].extend(estimate.tolist())
         pooled_truth.extend(y[test].tolist())
@@ -306,11 +330,12 @@ def build(source_path: Path | None = None, output_path: Path = OUTPUT) -> dict:
         "quality": quality,
         "protocol": {"target": "next-hour measured % silica concentrate",
                      "features": features, "excluded_features": list(EXCLUDED),
+                     "lagged_sensor_features": [f"lag{lag}__{name}" for lag in (1, 2) for name in features],
                      "pair_rows": len(pairs),
                      "bootstrap": f"{BOOTSTRAP_RESAMPLES} resamples of whole calendar days of the pooled test pairs, seed {BOOTSTRAP_SEED}",
                      "sampling": "median of approximately 180 sensor rows per nominal hour; changing/interpolated lab-label hours excluded",
                      "splits": "three disjoint chronological future windows; expanding history; at least 24 h train/test embargo",
-                     "interpretation": "observational one-plant quality forecast; no causal control effect, recovery or transfer claim",
+                     "interpretation": "observational one-plant quality forecast; lagged sensors are past observations only; no causal control effect, recovery or transfer claim",
                      "previous_lab_caveat": "persistence and lab-conditioned models assume previous hourly lab assay is already available; reporting latency is not established"},
         "pooled_scores": pooled, **extras, "held_labels": held_labels, "folds": folds,
     }
