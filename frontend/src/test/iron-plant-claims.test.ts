@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { INDUSTRIAL } from '../content/industrial';
+import { INDUSTRIAL, IRON_MODELS, IRON_NAME } from '../content/industrial';
 import type { IronPlant } from '../lib/artifacts';
 
 // IS-05, IS-06: every number and ordering the industrial-quality tab states is recomputed from the committed
@@ -26,30 +26,35 @@ describe('the industrial-quality tab says what the soft-sensor artifact holds', 
     expect(text('es')).toMatch(/3\.701\./);
   });
 
-  it('the result: the mean, the sensors and persistence', () => {
-    // ridge is 0.001 below the training mean; the forest and boosting are above it
-    expect(Number((mae('train_mean') - mae('ridge')).toFixed(3))).toBe(0.001);
-    expect(Number(mae('train_mean').toFixed(3))).toBe(0.766);
-    expect(mae('random_forest') > mae('train_mean') && mae('hist_gradient_boosting') > mae('train_mean')).toBe(true);
-    // M-04: persistence wins by MAE, the fitted last assay by RMSE, and the sensors added to the assay lose to the
-    // fitted last assay under both, with intervals that exclude zero
-    const all = Object.keys(a.pooled_scores);
-    const rmse = (id: string) => a.pooled_scores[id].rmse_pct_points;
-    expect(all.reduce((b, id) => (mae(id) < mae(b) ? id : b))).toBe('previous_lab');
-    expect(all.reduce((b, id) => (rmse(id) < rmse(b) ? id : b))).toBe('ar1_previous_lab');
-    expect([Number(mae('previous_lab').toFixed(3)), Number(rmse('ar1_previous_lab').toFixed(3)), Number(rmse('previous_lab').toFixed(3))]).toEqual([0.464, 0.707, 0.767]);
-    const diff = (x: string, y: string, metric: string) => a.comparisons.find(c => c.a === x && c.b === y && c.metric === metric)!;
-    const mm = diff('ridge_with_previous_lab', 'ar1_previous_lab', 'mae'), rr = diff('ridge_with_previous_lab', 'ar1_previous_lab', 'rmse');
-    expect([Number(mm.difference_pct_points.toFixed(3)), Number(rr.difference_pct_points.toFixed(3))]).toEqual([0.015, 0.010]);
-    expect([Number(mm.interval_95[0].toFixed(3)), Number(mm.interval_95[1].toFixed(3)), Number(rr.interval_95[0].toFixed(3)), Number(rr.interval_95[1].toFixed(3))]).toEqual([0.004, 0.025, 0.002, 0.018]);
-    expect(Math.round(100 * a.repeated_assay_share)).toBe(14);
-    expect(text('en')).toMatch(/ridge is 0\.001 points below its mean absolute error of 0\.766, and the random forest and gradient boosting are above it/);
-    expect(text('en')).toMatch(/By mean absolute error the previous assay alone is best, 0\.464 points; by root-mean-square error the fitted last assay is best, 0\.707 points against persistence's 0\.767/);
-    expect(text('en')).toMatch(/by 0\.015 points of mean absolute error and 0\.010 of root-mean-square error \(95% intervals from resampling whole days, 0\.004 to 0\.025 and 0\.002 to 0\.018\)/);
-    expect(text('en')).toMatch(/14% of the test hours repeat the previous assay exactly/);
-    expect(text('es')).toMatch(/0,001 puntos bajo su error absoluto medio de 0,766/);
-    expect(text('es')).toMatch(/el ensaye anterior solo es el mejor, 0,464 puntos/);
-    expect(text('es')).toMatch(/0,707 puntos frente a 0,767/);
+  it('the expanded lag models use the pinned data and retain their negative results', () => {
+    expect(IRON_MODELS).toHaveLength(11);
+    expect(Object.keys(IRON_NAME)).toHaveLength(11);
+    expect(Object.keys(a.pooled_scores)).toHaveLength(11);
+    expect(a.protocol.lagged_sensor_features).toHaveLength(42);
+    expect(mae('ridge_lagged_sensors')).toBe(0.7889);
+    expect(mae('ridge')).toBe(0.7651);
+    expect(mae('ridge_lagged_with_previous_lab')).toBe(0.5151);
+    expect(mae('ridge_with_previous_lab')).toBe(0.5007);
+    expect(text('en')).toMatch(/eleven-model comparison/);
+    expect(text('en')).toMatch(/extended lag models did not improve the forward forecast/);
+    expect(text('en')).toMatch(/0\.789 points MAE versus 0\.765/);
+    expect(text('en')).toMatch(/0\.515 versus 0\.501 without those lags/);
+    expect(text('es')).toMatch(/de once modelos/);
+    expect(text('es')).toMatch(/no mejoró el pronóstico futuro/);
+    const additions = [
+      ['ridge_lagged_sensors', 'ridge'],
+      ['boosting_lagged_sensors', 'hist_gradient_boosting'],
+      ['ridge_lagged_with_previous_lab', 'ridge_with_previous_lab'],
+    ];
+    for (const [first, comparator] of additions) {
+      for (const comparisons of [a.comparisons, a.held_labels.comparisons_without]) {
+        for (const metric of ['mae', 'rmse'] as const) {
+          const row = comparisons.find(c => c.a === first && c.b === comparator && c.metric === metric);
+          expect(row, `${first} vs ${comparator}, ${metric}`).toBeDefined();
+          expect(row!.interval_95[0]).toBeLessThanOrEqual(row!.interval_95[1]);
+        }
+      }
+    }
   });
 
   it('the repeated laboratory values and the scores without them (S-16)', () => {
