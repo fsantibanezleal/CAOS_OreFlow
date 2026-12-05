@@ -72,7 +72,7 @@ describe('the optimizer worker', () => {
     expect(reply!.record.weights).toEqual({ recovered_metal: 0.5, energy: 0.5 });
   }, 300_000);
 
-  it('optimizes a measured GeoMet ore with the exact engine and no surrogate screen', async () => {
+  it('adversarial: optimizes a measured GeoMet ore with the exact engine and no surrogate screen', async () => {
     const sample = samples.samples[0];
     const before = posted.length;
     send({ type: 'optimize', id: 72, caseId: samples.case_id, ore: sample.ore, plant: samples.plant,
