@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.002] - 2026-12-05
+
+- Add lag-aware forward models to the pinned iron-flotation data lane, preserving all candidates and their negative scores under the chronological embargo protocol.
+- Add on-demand exact-engine optimization for individual GeoMet samples; disable the learned screen for sample-specific ore outside its training envelope.
+- Make full precompute accept explicit external raw-data and model roots consistently across all measured lanes and the bake.
+
+
 ## [0.11.001] - 2026-11-29
 
 ### Changed
