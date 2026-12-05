@@ -126,7 +126,7 @@ function IronPanel({ lang }: { lang: Lang }) {
           rows.find(row => row.a === pair[0] && row.b === pair[1] && row.metric === 'mae');
         const showDelta = (row: IronComparison | undefined) => row
           ? `${formatFixed(row.difference_pct_points, lang, 3)} [${formatFixed(row.interval_95[0], lang, 3)}, ${formatFixed(row.interval_95[1], lang, 3)}]`
-          : '—';
+          : (lang === 'es' ? 'No disponible' : 'Not available');
         const trace = (fold ?? a.folds[a.folds.length - 1]).trace;
         const xs = trace.map((_, i) => i);
         return (
