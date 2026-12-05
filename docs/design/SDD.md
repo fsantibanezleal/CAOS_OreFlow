@@ -1,6 +1,6 @@
 # OreFlow software design document
 
-Version: 0.11.001, 2026-11-29. This release adds the engine-backed measured gravity response workflow to the guided process workbench and preserves its limits as an authored, uncalibrated process model.
+Version: 0.11.002, 2026-12-05. This release adds sample-specific exact-engine optimization, lag-aware industrial forecast comparisons, explicit external data-root handling for the complete measured-data bake, and the engine-backed measured gravity response workflow. Gravity results remain an authored, uncalibrated process model.
 
 ## Problem and non-goals
 
@@ -105,7 +105,7 @@ the current release artifacts; any unavailable statistic is named as unavailable
 results, not plant measurements. `/story/<step>` preserves case, variant and operating state when entered from or
 returned to `/app`.
 
-The 0.11.001 workbench implements this catalog through the current circuit, grinding, response, methods and comparison
+The 0.11.002 workbench implements this catalog through the current circuit, grinding, response, methods and comparison
 views and the four-step guided story. Story controls link the selected circuit unit to its evidence panel, synchronize
 the operation cursor, expose source-backed values and units, preserve the case and operating state on exit, and honor
 reduced motion. The product gate verifies routes, artifact-backed callouts, linked selection and cursor, uncertainty

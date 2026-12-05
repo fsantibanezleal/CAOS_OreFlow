@@ -14,9 +14,9 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{5em}
 \newcommand{\doctype}{Technical report}
-\newcommand{\docversion}{v0.11.001}
-\newcommand{\docdate}{29 November 2026}
-\newcommand{\versiondoi}{10.5281/zenodo.24676727}
+\newcommand{\docversion}{v0.11.002}
+\newcommand{\docdate}{5 December 2026}
+\newcommand{\versiondoi}{10.5281/zenodo.24690915}
 \newcommand{\conceptdoi}{10.5281/zenodo.23783845}
 \newcommand{\docrepo}{https://github.com/fsantibanezleal/CAOS\_OreFlow}
 \newcommand{\headerblock}{%
@@ -2181,12 +2181,21 @@ sensors. Dropping the 310 hours whose silica label was interpolated
 leaves 3,701 pairs of consecutive hours. Scored on three future windows
 after at least 24 hours of embargo, the previous assay alone forecasts
 the next hour's silica with a mean absolute error of 0.464 points, and
-the best sensor-only model, ridge, is 0.001 points below the training
-mean's 0.766. In 461 of those pairs the laboratory value is one carried
-over unchanged for three or more consecutive hours; without them the
-previous assay's error is 0.510 points, still the lowest, and ridge is
-0.014 points above the training mean. The engine has no reverse cationic
-flotation family, so these hours are shown and never simulated.
+the current-hour sensor-only ridge model has an error of 0.7651 points,
+0.0013 below the training-mean error of 0.7664. We also evaluated 42
+lagged sensor features formed from exact observations one and two hours
+before each prediction; gaps remain missing for fold-local imputation.
+The lagged-sensor ridge error is 0.7889, and adding those histories to
+the assay-conditioned ridge raises error from 0.5007 to 0.5151. These
+features therefore do not improve the evaluated forecasts. In 461 of
+the pairs the laboratory value is carried over unchanged for three or
+more consecutive hours; without them the previous assay's error is
+0.510 points, still the lowest, and current-hour ridge is 0.014 points
+above the training mean. In the 3,240 pairs not touching those runs,
+lagged-sensor ridge has an error of 0.7996 points versus 0.7830 for
+current-hour ridge; with the previous assay, the lagged model scores
+0.5514 versus 0.5343 without lagged sensors. The engine has no reverse
+cationic flotation family, so these hours are shown and never simulated.
 
 \section{Results evidence}\label{results-evidence}
 
