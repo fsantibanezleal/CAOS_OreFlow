@@ -40,7 +40,10 @@ def bake_fingerprint(repo_root: Path, models_dir: Path, contract_digest: str) ->
     model_root = models_dir.resolve()
     sources = sorted((root / "data-pipeline" / "pipeline").rglob("*.py"))
     sources += sorted((root / "data-pipeline" / "pipeline").rglob("*.json"))
-    sources += [root / "VERSION", root / "data-pipeline" / "requirements-precompute.txt"]
+    # The precompute lock is a repository-root input (see scripts/setup.ps1).
+    # Keeping it in the bake fingerprint ensures cache invalidation tracks the
+    # exact runtime used by the offline pipeline.
+    sources += [root / "VERSION", root / "requirements-precompute.txt"]
     absent = [str(path) for path in sources if not path.is_file()]
     if absent:
         raise FileNotFoundError("Cannot fingerprint bake inputs; missing: " + ", ".join(absent))
