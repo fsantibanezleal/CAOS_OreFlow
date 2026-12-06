@@ -22,5 +22,7 @@ if ($LASTEXITCODE -ne 0) { throw "GeoMet LCT pipeline failed: $LASTEXITCODE" }
 if ($LASTEXITCODE -ne 0) { throw "Iron-plant soft-sensor pipeline failed: $LASTEXITCODE" }
 $bakeArgs = @("--data-root", $DataRoot, "--models-root", $ModelsRoot)
 if ($Workers -gt 0) { $bakeArgs += @("--workers", "$Workers") }
+$bakeArgs += @("--checkpoint-dir", (Join-Path $ModelsRoot "oreflow\learning-jobs"))
+$bakeArgs += @("--stage-checkpoint-dir", (Join-Path $ModelsRoot "oreflow\pipeline-stages"))
 & $vp data-pipeline/run.py @bakeArgs
 if ($LASTEXITCODE -ne 0) { throw "Process pipeline failed: $LASTEXITCODE" }
