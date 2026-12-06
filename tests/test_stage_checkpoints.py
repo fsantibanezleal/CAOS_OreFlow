@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from pipeline.stage_checkpoints import StageCheckpoints
+from pipeline.stage_checkpoints import StageCheckpoints, bake_fingerprint
 
 
 def validate_case(record: dict) -> None:
@@ -39,3 +39,22 @@ def test_stage_checkpoint_rejects_invalid_job_id(tmp_path):
     cache = StageCheckpoints(tmp_path / "cache", "a" * 64)
     with pytest.raises(ValueError, match="stage or job id"):
         cache.load("cases", "../case_a", validate_case)
+
+
+def test_bake_fingerprint_uses_repository_root_precompute_lock(tmp_path):
+    repository = tmp_path / "repo"
+    pipeline = repository / "data-pipeline" / "pipeline"
+    pipeline.mkdir(parents=True)
+    (pipeline / "engine.py").write_text("# pinned engine\n", encoding="utf-8")
+    (repository / "VERSION").write_text("0.11.002\n", encoding="utf-8")
+    lock = repository / "requirements-precompute.txt"
+    lock.write_text("numpy==2.2.6\n", encoding="utf-8")
+    models = tmp_path / "models"
+    models.mkdir()
+    for name in ("process_surrogate.onnx", "process_guard.onnx", "process_surrogate.json",
+                 "process_screen.json", "process_gp_cholesky.bin"):
+        (models / name).write_bytes(name.encode("ascii"))
+
+    first = bake_fingerprint(repository, models, "a" * 64)
+    lock.write_text("numpy==2.2.7\n", encoding="utf-8")
+    assert bake_fingerprint(repository, models, "a" * 64) != first
