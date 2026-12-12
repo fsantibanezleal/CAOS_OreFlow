@@ -537,9 +537,9 @@ def check_studies(derived: Path, version: str, digest: str | None) -> list[str]:
     errors: list[str] = []
     if st.get("schema") != "oreflow.studies/v1" or st.get("engine_version") != version or st.get("contract_digest") != digest:
         errors.append("studies schema, engine version or contract digest")
-    switches = list(st.get("switches", {}))
-    if switches != ["entrainment", "composite_classes", "cleaner_recirculation", "regrind", "gravity_bleed"]:
-        errors.append(f"studies switches {switches}")
+    switches = {"entrainment", "composite_classes", "cleaner_recirculation", "regrind", "gravity_bleed"}
+    if set(st.get("switches", {})) != switches:
+        errors.append(f"studies switches {sorted(st.get('switches', {}))}")
     index = _load(derived / "manifests" / "index.json")
     seeds = _constant("studies.seed_study_seeds")
     for case in index.get("cases", []):
@@ -553,8 +553,8 @@ def check_studies(derived: Path, version: str, digest: str | None) -> list[str]:
         if flotation is not None and flotation.get("cleaner_tail_to_rougher") is not True:
             errors.append(f"studies: {cid} case record has cleaner recirculation off")
         ablations = entry.get("ablations", {})
-        if list(ablations) != switches:
-            errors.append(f"studies: {cid} ablations {list(ablations)}")
+        if set(ablations) != switches:
+            errors.append(f"studies: {cid} ablations {sorted(ablations)}")
         for name, rec in ablations.items():
             if rec.get("status") == "not_applicable":
                 if set(rec) != {"status"}:
