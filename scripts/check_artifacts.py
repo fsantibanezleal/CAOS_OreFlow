@@ -653,7 +653,8 @@ def check_iron_plant(derived: Path) -> list[str]:
     q, s, protocol = a.get("quality", {}), a.get("source", {}), a.get("protocol", {})
     # M-04 (review of 2026-10-02): the AR(1) baseline on the previous laboratory hour, fitted in each window
     models = {"train_mean", "previous_lab", "ar1_previous_lab", "ridge", "random_forest", "hist_gradient_boosting",
-              "ridge_with_previous_lab", "boosting_with_previous_lab"}
+              "ridge_with_previous_lab", "boosting_with_previous_lab", "ridge_lagged_sensors",
+              "boosting_lagged_sensors", "ridge_lagged_with_previous_lab"}
     if a.get("schema") != "oreflow.iron-plant-soft-sensor/v1" or s.get("archive_sha256") != "fa1fb0c928d84366ec1bd315e0ed1380f5d5576525603458b49ea4cfe446d98e":
         errors.append("iron plant schema or archive pin")
     if (q.get("source_rows"), q.get("nominal_hours"), q.get("changing_lab_hours_excluded")) != (737453, 4097, 310):

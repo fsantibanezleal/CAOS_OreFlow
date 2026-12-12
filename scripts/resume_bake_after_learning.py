@@ -106,10 +106,12 @@ def main() -> None:
         old_cache = StageCheckpoints(stage_root, args.reuse_stage_fingerprint)
         new_fingerprint = bake_fingerprint(ROOT, models_dir, record["contract_digest"])
         new_cache = StageCheckpoints(stage_root, new_fingerprint)
-        migrated = old_cache.migrate_cases_to(
-            new_cache, [case.id for case in pipeline.CASES],
+        migrated_cases = old_cache.migrate_stage_to(
+            new_cache, "cases", [case.id for case in pipeline.CASES],
             lambda value, case_id: pipeline._validate_case_checkpoint(value, case_id, record["contract_digest"]))
-        print(f"migrated {migrated} validated case checkpoints to fingerprint {new_fingerprint}")
+        migrated_studies = old_cache.migrate_stage_to(
+            new_cache, "studies", [case.id for case in pipeline.CASES], pipeline._validate_study_checkpoint)
+        print(f"migrated {migrated_cases} case and {migrated_studies} study checkpoints to fingerprint {new_fingerprint}")
 
     original_run = learning.run
 

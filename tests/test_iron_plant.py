@@ -3,6 +3,7 @@ synthetic frames; the tests never refit the lane or read the 184 MB CSV."""
 from __future__ import annotations
 
 import json
+import importlib.util
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,17 @@ ARTIFACT = Path(__file__).resolve().parents[1] / "data" / "derived" / "source" /
 
 def _artifact() -> dict:
     return json.loads(ARTIFACT.read_text(encoding="utf-8"))
+
+
+def test_release_artifact_validator_accepts_all_persisted_models():
+    checker_path = Path(__file__).resolve().parents[1] / "scripts" / "check_artifacts.py"
+    spec = importlib.util.spec_from_file_location("oreflow_check_artifacts", checker_path)
+    assert spec is not None and spec.loader is not None
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+
+    errors = checker.check_iron_plant(ARTIFACT.parents[1])
+    assert errors == []
 
 
 def _frame(hours: int, varying: set[int] = frozenset(), rows: int = 3) -> pd.DataFrame:
