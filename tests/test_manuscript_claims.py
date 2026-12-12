@@ -289,9 +289,10 @@ def test_the_counts_and_the_verification_claims_quote_the_records():
     assert f"reproduces all {index['n_variants']} committed states within 1e-6" in flat
     assert f"All {index['n_variants']} committed states close within 1e-9" in flat
     assert f"{learning['design']['rows']:,}-state design" in flat
-    assert f"validation record reports {validation['seconds']['cases']:,.0f} s for the twelve cases on" in flat
-    assert re.search(r"for the twelve cases on (?:12|twelve) workers", flat)
-    assert f"workers, {validation['seconds']['learning']:,.0f} s for the learning stage" in flat
+    assert "validation record reports stage durations for this release finalization invocation" in flat
+    assert "verified case and learning checkpoints were reused" in flat.casefold()
+    assert "those durations are not end-to-end computation times" in flat
+    assert f"measured {learning['seconds']:,.0f}-second CUDA training stage" in flat
     assert "independent browser implementation" not in flat and "independent second implementation" not in flat
 
 
@@ -367,7 +368,7 @@ def test_the_engine_on_the_samples_and_the_plant_hours_quote_their_records():
         f"CC0; {iron['quality']['source_rows']:,} rows)",
         f"Dropping the {iron['quality']['changing_lab_hours_excluded']} hours whose silica label was interpolated leaves {iron['protocol']['pair_rows']:,} pairs",
         f"with a mean absolute error of {mae['previous_lab']:.3f} points",
-        f"ridge, is {mae['train_mean'] - mae['ridge']:.3f} points below the training mean's {mae['train_mean']:.3f}",
+        f"current-hour sensor-only ridge model has an error of {mae['ridge']:.4f} points, {mae['train_mean'] - mae['ridge']:.4f} below the training-mean error of {mae['train_mean']:.4f}",
         # S-16: the laboratory values carried over, and the scores without the pairs that touch them
         f"In {held['pairs_touching']} of those pairs the laboratory value is one carried over unchanged for three or more consecutive hours",
         f"without them the previous assay's error is {clean['previous_lab']:.3f} points, still the lowest, and ridge is {clean['ridge'] - clean['train_mean']:.3f} points above the training mean",

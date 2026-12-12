@@ -257,7 +257,7 @@ The twelve case definitions are project-authored scenarios under the
 repository's MIT licence, not a measured plant dataset. Each definition
 identifies process family, category, scientific question, provenance,
 sources, KPI ranges, nominal controls and eight variants. The committed
-0.11.001 bake contains 96 variant records generated with contract digest
+0.11.002 bake contains 96 variant records generated with contract digest
 \texttt{0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7}.
 The learning design contains 3,072 simulator states, 256 per authored
 case. Labels are exact relative to the implemented engine. They are not
@@ -538,7 +538,7 @@ template alignment, static artifact verification, notebook execution and
 the release-specific simulation bake. A candidate is not promoted
 because a page renders: its engine and artifacts must first agree, and
 the public bundle must then be checked against the candidate identity.
-This report records the 0.11.001 release candidate and its completed
+This report records the 0.11.002 release candidate and its completed
 source-derived bake. Its version record is reserved under the DOI shown
 on the title page. The software release remains subject to the product
 repository gates, publication record synchronization and deployment
@@ -1760,7 +1760,7 @@ The interpolation and conditional leave-one-case-out metrics in Table \ref{tab:i
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}@{}}
-\caption{Interpolation and case-holdout recovery metrics summarize model performance over the 0.11.001 simulator design and admissible folds.}\label{tab:interpolation}\\
+\caption{Interpolation and case-holdout recovery metrics summarize model performance over the 0.11.002 simulator design and admissible folds.}\label{tab:interpolation}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
@@ -1801,8 +1801,7 @@ Case median R²
 \endlastfoot
 Ridge & 9.46 & 0.617 & 12 & 13.68 & 23.05 & -0.127 \\
 Random forest & 6.49 & 0.820 & 12 & 13.16 & 48.86 & 0.359 \\
-Histogram gradient boosting & 4.60 & 0.909 & 12 & 12.66 & 56.61 &
-0.512 \\
+Histogram gradient boosting & 4.60 & 0.909 & 12 & 12.66 & 56.61 & 0.512 \\
 Gaussian process & 5.34 & 0.878 & 12 & 10.95 & 27.91 & 0.481 \\
 Perceptron & 3.38 & 0.951 & 11 & 6.86 & 12.76 & 0.573 \\
 \end{longtable}
@@ -1860,7 +1859,7 @@ Held-out case & Ridge & Random forest & Gradient boosting & Gaussian process & P
 \bottomrule\noalign{}
 \endlastfoot
 Soft copper porphyry & 12.54 & 11.59 & 9.47 & 11.09 & 5.98 \\
-Hard copper porphyry & 9.62 & 6.72 & 4.82 & 5.08 & 1.72 \\
+Hard copper porphyry & 9.62 & 6.72 & 4.82 & 5.07 & 1.72 \\
 Free-milling gold with gravity & 8.55 & 12.48 & 10.53 & 15.83 & 12.76 \\
 Fine magnetite concentration & 21.01 & 48.86 & 56.61 & 27.91 & Rejected \\
 Nickel sulphide with serpentine slimes & 13.47 & 8.49 & 6.80 & 6.66 & 6.61 \\
@@ -1870,7 +1869,7 @@ Oxide copper: assumed sulphidized response & 23.05 & 14.12 & 15.19 & 12.94 & 11.
 Zinc sulphide & 10.87 & 11.88 & 10.18 & 8.49 & 7.26 \\
 Copper ore with clay & 10.69 & 5.99 & 6.06 & 9.47 & 6.57 \\
 Low-grade copper at high throughput & 9.68 & 6.25 & 4.48 & 6.41 & 2.23 \\
-Refractory gold in sulphides & 19.44 & 15.41 & 13.77 & 10.33 & 9.86 \\
+Refractory gold in sulphides & 19.44 & 15.41 & 13.77 & 10.32 & 9.86 \\
 \end{longtable}
 }
 
@@ -2187,11 +2186,11 @@ lagged sensor features formed from exact observations one and two hours
 before each prediction; gaps remain missing for fold-local imputation.
 The lagged-sensor ridge error is 0.7889, and adding those histories to
 the assay-conditioned ridge raises error from 0.5007 to 0.5151. These
-features therefore do not improve the evaluated forecasts. In 461 of
-the pairs the laboratory value is carried over unchanged for three or
+features therefore do not improve the evaluated forecasts. In 461 of those pairs
+the laboratory value is one carried over unchanged for three or
 more consecutive hours; without them the previous assay's error is
-0.510 points, still the lowest, and current-hour ridge is 0.014 points
-above the training mean. In the 3,240 pairs not touching those runs,
+0.510 points, still the lowest, and ridge is 0.014 points above the
+training mean. In the 3,240 pairs not touching those runs,
 lagged-sensor ridge has an error of 0.7996 points versus 0.7830 for
 current-hour ridge; with the previous assay, the lagged model scores
 0.5514 versus 0.5343 without lagged sensors. The engine has no reverse
@@ -2387,12 +2386,12 @@ and the documentation are versioned together; the source, records and
 computational environment are versioned with the software release.
 \texttt{./scripts/setup.ps1} builds the environments and
 \texttt{./scripts/precompute.ps1} regenerates every record. The
-0.11.001 validation record reports 6,506 s for the twelve cases on
-twelve workers, 697 s for the learning stage, 550 s for studies and 292 s
-for real-sample processing. The learning design, all fifteen evaluation jobs
-and all 65 neural-seed jobs were executed fresh, with no resumed
-checkpoints. The learned stage records CUDA execution on an RTX 4070
-Laptop GPU. Its fit and evaluation concern authored simulator cases;
+The 0.11.002 validation record reports stage durations for this release
+finalization invocation. Verified case and learning checkpoints were reused;
+those durations are not end-to-end computation times. The learning record
+separately reports its measured 10,827-second CUDA training stage, including
+its design, evaluation and seed jobs. Reuse is distinguished from newly
+executed work in the artifact execution record. Its fit and evaluation concern authored simulator cases;
 this computation does not establish plant-calibrated performance. Independent
 evaluation folds and neural seed runs can execute in bounded spawned
 workers. External checkpoints are accepted only under the same
