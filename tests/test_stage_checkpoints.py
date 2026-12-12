@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -71,7 +72,8 @@ def test_bake_fingerprint_uses_repository_root_precompute_lock(tmp_path):
     pipeline = repository / "data-pipeline" / "pipeline"
     pipeline.mkdir(parents=True)
     (pipeline / "engine.py").write_text("# pinned engine\n", encoding="utf-8")
-    (repository / "VERSION").write_text("0.11.002\n", encoding="utf-8")
+    version = (Path(__file__).resolve().parents[1] / "VERSION").read_text(encoding="utf-8")
+    (repository / "VERSION").write_text(version, encoding="utf-8")
     (repository / "scripts").mkdir()
     (repository / "scripts" / "check_artifacts.py").write_text("# artifact checker\n", encoding="utf-8")
     lock = repository / "requirements-precompute.txt"
