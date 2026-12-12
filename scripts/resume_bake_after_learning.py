@@ -72,12 +72,8 @@ def _verified_learning(record_path: Path, models_dir: Path, models_root: Path) -
         if not isinstance(expected_size, int) or not artifact.is_file() or artifact.stat().st_size != expected_size:
             raise ValueError(f"learning export missing or size-mismatched: {artifact}")
 
-    record.setdefault("execution", {})["recovery"] = {
-        "mode": "verified_completed_learning_then_full_release_bake",
-        "checkpoint_fingerprint": fingerprint,
-        "checkpoint_jobs_verified": len(files),
-        "learning_record_sha256": hashlib.sha256(record_path.read_bytes()).hexdigest(),
-    }
+    # Recovery verification belongs to this runner, not to the published learning/v2 record.
+    record.get("execution", {}).pop("recovery", None)
     return record
 
 
@@ -96,7 +92,9 @@ def main() -> None:
     models_dir = ROOT / "models"
     record_path = ROOT / "data" / "derived" / "learning.json"
     record = _verified_learning(record_path, models_dir, models_root)
-    print(f"verified {record['execution']['recovery']['checkpoint_jobs_verified']} learning checkpoints; "
+    verified_jobs = sum(int(record["execution"].get(phase, {}).get("attempted", 0))
+                        for phase in ("design", "evaluation", "seeds"))
+    print(f"verified {verified_jobs} learning checkpoints; "
           f"fingerprint {record['execution']['fingerprint']}")
     if args.validate_only:
         return
