@@ -135,8 +135,7 @@ def test_current_docs_carry_no_retired_phrase():
 
 
 def test_the_bake_times_are_the_validation_records():
-    """Guide 02's stage table, architecture 02's first measurement and the manuscript quoted the 0.07 bake's times a
-    release after the bake that wrote the committed records. They are held to `validation.json` here."""
+    """The guide, architecture and report quote the committed validation record without calling resumed work a full bake."""
     v = _read(DERIVED / "validation.json")
     s, version = v["seconds"], v["engine_version"]
     guide = (ROOT / "docs" / "guides" / "02_bake-and-gpu.md").read_text(encoding="utf-8")

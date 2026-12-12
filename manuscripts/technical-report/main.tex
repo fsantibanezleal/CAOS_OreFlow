@@ -2386,9 +2386,10 @@ and the documentation are versioned together; the source, records and
 computational environment are versioned with the software release.
 \texttt{./scripts/setup.ps1} builds the environments and
 \texttt{./scripts/precompute.ps1} regenerates every record. The
-0.11.002 validation record reports stage durations for the final
-precompute invocation. Verified case and learning checkpoints were reused;
-those durations are not end-to-end computation times. The learning record
+0.11.002 validation record reports 1 s for the twelve cases on 12 workers,
+0 s for the learning stage, and the durations of the final precompute
+invocation. Verified case and learning checkpoints were reused; those stage
+durations are not end-to-end computation times. The learning record
 separately reports its measured 10,827-second CUDA training stage, including
 its design, evaluation and seed jobs. Reuse is distinguished from newly
 executed work in the artifact execution record. Its fit and evaluation concern authored simulator cases;
