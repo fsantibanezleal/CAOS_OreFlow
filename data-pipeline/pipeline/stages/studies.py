@@ -46,5 +46,8 @@ def build(cases: list[dict[str, Any]], version: str, digest: str) -> dict[str, A
     return {
         "schema": SCHEMA, "engine_version": version, "contract_digest": digest,
         "switches": {name: {"removes": {"en": removes[0], "es": removes[1]}} for name, (removes, _, _) in SWITCHES.items()},
-        "cases": {c["case_id"]: {"ablations": c["ablations"], "seed_study": c["seed_study"]} for c in cases},
+        "cases": {c["case_id"]: {
+            "ablations": {name: c["ablations"][name] for name in SWITCHES},
+            "seed_study": c["seed_study"],
+        } for c in cases},
     }

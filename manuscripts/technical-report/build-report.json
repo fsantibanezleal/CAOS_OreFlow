@@ -9,9 +9,8 @@
   "overfull": 0,
   "underfull": 0,
   "pages": 40,
-  "pdf_sha256": "d2c409f2a1871ce166b57219112c8e3a9e5e0cd05aa41b177634e7bb8239b94e",
-  "tex_sha256": "9faf83e97eda3cd9e19c3f53740d5f77e8fc708d3fde70ac5ba7b4f2f021a89f",
-  "metadata_sha256": "11811a7d581a07e890457682b6b1e34d0230021e60bbba00b71c7945571bbdf1",
-  "built_at": "2026-11-30T08:22:40Z",
-  "metadata_refreshed_at": "2026-11-30T08:27:07Z"
+  "pdf_sha256": "d9e6cc151217fccf208c1c928c8c8fb5c10d05e1204f6fe47d13f29529f50cbc",
+  "tex_sha256": "3715b04331f44dabce33b277f777abe8b592c847070e6f07cb05a4376ebbf68b",
+  "metadata_sha256": "22f7a471b43f0869dde09dfad67a803253295f4301cbad5aea02f42583f3a517",
+  "built_at": "2026-12-12T19:49:40Z"
 }

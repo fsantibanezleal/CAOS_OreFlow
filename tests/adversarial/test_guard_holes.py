@@ -42,6 +42,39 @@ def sdd(repo: Path):
     return guard(repo, "check_sdd.py")
 
 
+def test_sdd_requires_exact_shell_executive_schema_title(sdd_repo: Path) -> None:
+    path = sdd_repo / "frontend/node_modules/@fasl-work/caos-app-shell/src/content/executive.schema.json"
+    schema = json.loads(path.read_text(encoding="utf-8"))
+    schema["title"] += " with an unrecognized suffix"
+    path.write_text(json.dumps(schema), encoding="utf-8")
+    result = sdd(sdd_repo)
+    assert result.returncode == 1 and "not version 2.1.0" in result.stdout, result.stdout
+
+
+def test_sdd_null_cause_weight_requires_bilingual_evidence_note(sdd_repo: Path) -> None:
+    path = sdd_repo / "content/executive.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    cause = data["pain"]["causes"][0]
+    cause["weight"] = None
+
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    result = sdd(sdd_repo)
+    assert result.returncode == 1 and "weight_note" in result.stdout, result.stdout
+
+    cause["weight_note"] = {"en": "Unknown.", "es": "Desconocido."}
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    result = sdd(sdd_repo)
+    assert result.returncode == 1 and "weight_note.en" in result.stdout, result.stdout
+
+    cause["weight_note"] = {
+        "en": "No defensible percentage can be assigned from the available evidence at present.",
+        "es": "La evidencia disponible no permite asignar actualmente un porcentaje defendible.",
+    }
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    result = sdd(sdd_repo)
+    assert result.returncode == 0, result.stdout
+
+
 def test_the_slim_tree_passes_the_guard_it_stands_for(sdd_repo: Path) -> None:
     r = guard(sdd_repo, "check_sdd.py", ok_marker="check_sdd: OK")
     assert r.returncode == 0, r.stdout

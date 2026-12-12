@@ -27,18 +27,18 @@ at most twelve); `--output` and `--models` redirect the output (see the sandbox 
 first, so the bake reads the fresh GeoMet record and its validation checks all three. The process bake runs eight
 stages and stops with an error if the last one, the artifact checks, finds anything:
 
-| Stage | Writes | Time in the committed bake |
+| Stage | Writes | Time recorded in the committed validation record |
 |---|---|---|
-| contract | `contract/operating_contract.json`, `contract/contract_probes.json` | 3.5 s |
-| learning | `learning.json`, `models/process_surrogate.onnx`, `process_guard.onnx`, `process_surrogate.json`, the screen's `process_screen.json` and `process_gp_cholesky.bin` | 697.4 s in the committed 0.11.001 bake |
-| cases | `cases/<case>.json`: every variant's trace, optimization (screened and unscreened, with the weight path) and uncertainty records, the nominal Sobol record | 6506.4 s on 12 workers in the committed 0.11.001 bake |
-| benchmark | `benchmark.json` | 2.0 s |
-| studies | `studies.json`: the ablations and the uncertainty seed study | 567.8 s |
-| real_samples | `real_samples.json`: the GeoMet samples in the soft porphyry's circuit | 355.5 s |
-| manifests | `manifests/<case>.json`, `manifests/index.json` | 0.3 s |
-| validation | `validation.json` (the checks of `scripts/check_artifacts.py`, run in process) | 1.9 s |
+| contract | `contract/operating_contract.json`, `contract/contract_probes.json` | 1.1 s |
+| learning | `learning.json`, `models/process_surrogate.onnx`, `process_guard.onnx`, `process_surrogate.json`, the screen's `process_screen.json` and `process_gp_cholesky.bin` | under 1 s in the committed 0.11.002 bake finalization; verified learning outputs reused |
+| cases | `cases/<case>.json`: every variant's trace, optimization (screened and unscreened, with the weight path) and uncertainty records, the nominal Sobol record | under 1 s on 12 workers in the committed 0.11.002 bake finalization; verified case outputs reused |
+| benchmark | `benchmark.json` | 1.0 s |
+| studies | `studies.json`: the ablations and the uncertainty seed study | 4.9 s |
+| real_samples | `real_samples.json`: the GeoMet samples in the soft porphyry's circuit | 163.5 s |
+| manifests | `manifests/<case>.json`, `manifests/index.json` | under 1 s |
+| validation | `validation.json` (the checks of `scripts/check_artifacts.py`, run in process) | 1.1 s |
 
-The times are recorded in the 0.11.001 `validation.json` (development machine with an RTX 4070 Laptop GPU). The final MLP fit used CUDA. The learning record shows 15 evaluation jobs resumed from matching verified checkpoints and 10 of 65 neural-seed jobs executed fresh, using four learning workers. Case simulation used 12 CPU workers. Stage timings are run-specific; they are not hardware-independent performance targets.
+These stage times are the 0.11.002 finalization invocation recorded in `validation.json`, on the development machine with an RTX 4070 Laptop GPU. Verified case and learning outputs were reused, so those two stage durations are not end-to-end case-generation or model-training times. The learning record separately reports 10,827 seconds of measured CUDA training and evaluation. Stage timings are run-specific; they are not hardware-independent performance targets.
 
 ## The GPU lane
 

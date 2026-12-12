@@ -73,8 +73,8 @@ All models retain 12/12 case folds and 7/7 groups for log upgrade and energy; lo
 | GP coverage target | Interpolation coverage (%) | Pooled LOCO coverage (%) | Scored LOCO rows |
 |---|---|---|---|
 | recovery_pct | 90.7 | 82.9 | 3072 |
-| log_upgrade | 91.3 | 67.8 | 3072 |
-| specific_energy_total_kwh_t | 93.6 | 86.8 | 3072 |
+| log_upgrade | 91.3 | 68.1 | 3072 |
+| specific_energy_total_kwh_t | 93.8 | 86.9 | 3072 |
 
 The intervals are centred on GP means, not MLP predictions. Coverage is empirical and uses 612 interpolation rows and all 3072 held-out-case rows; these intervals remain below nominal 95% coverage and do not establish plant calibration.
 

@@ -150,8 +150,8 @@ gives every variant). `tests/test_docs_claims.py` holds each number here to the 
   specification at 31; the water capacity at 20.
 - **What the screen cost (OP-06, OP-11).** Over the 72 screened variants the search spent 26,367 engine evaluations,
   and the same starts and weight without the screen 22,487: 17.3% more with the screen. It took fewer evaluations in 0
-  variants, more in 68 and the same in 4. Of the 79,034 candidates screened, the guard rejected 19 and the interval
-  48,268; the engine evaluated the best passing candidate 5,811 times, and 901 of those became an incumbent. Both
+  variants, more in 68 and the same in 4. Of the 79,035 candidates screened, the guard rejected 19 and the interval
+  48,266; the engine evaluated the best passing candidate 5,811 times, and 901 of those became an incumbent. Both
   searches return feasible endpoints in 70 variants and infeasible outcomes in two. Their terminal outcomes
   match in 65 of the 72 variants: 63 identical feasible decisions and two matching infeasible outcomes. The seven differing
   feasible decisions differ by at most 0.017% in recovered metal and one to five of the finest mesh steps. The measurement

@@ -59,12 +59,12 @@ The CSV has 737,453 rows and 24 columns, with a comma as the decimal separator.
 | `quality` | `source_rows`, `nominal_hours`, `rows_per_hour_min` and `_max`, `constant_lab_hours`, `changing_lab_hours_excluded`, `changing_lab_rows_excluded`, `changing_lab_first_hour` (null when none), `gap_hours` |
 | `protocol` | the target, the 21 `features`, `excluded_features`, `pair_rows`, the bootstrap, the sampling, the splits, the interpretation and the caveat that the previous assay's reporting latency is not established |
 | `pooled_scores` | per model, over the three test windows: `mae_pct_points`, `rmse_pct_points`, `bias_pct_points`, `r2` |
-| `comparisons` | eight paired differences (`a` minus `b`, MAE and RMSE) with a 95% interval from 4,000 resamples of whole calendar days (seed 20261002): ridge with the previous assay against the fitted last assay and against persistence, the fitted last assay against persistence, and ridge against the training mean |
+| `comparisons` | 14 paired differences (`a` minus `b`, MAE and RMSE) with a 95% interval from 4,000 resamples of whole calendar days (seed 20261002): ridge with the previous assay against the fitted last assay and against persistence, the fitted last assay against persistence, and ridge against the training mean |
 | `repeated_assay_share` | the share of test pairs whose next assay equals the current one, which persistence scores as zero error |
 | `held_labels` | the held-run rule and counts (`run_hours_min`, `repeated_label_hours`, `repeated_both_assays_hours`, `held_runs`, `held_hours`, `longest_run_hours`, `longest_run_first_hour`, `longest_run_silica_pct`), `pairs_touching`, `pairs_without`, and `pooled_scores_without`, `comparisons_without` and `repeated_assay_share_without` on the pairs that touch none |
 | `folds[]` | per forward window: `id`, the training and test row counts and boundaries, `embargo_hours_min`, the fitted last assay's `ar1` slope and intercept, `scores` per model, and a `trace` of up to 180 test hours, each with its sensor and laboratory hours, the observed silica, every model's prediction, the 21 sensor medians, both assays of the hour and whether it touches a held run |
 
-The eight models are `train_mean`, `previous_lab`, `ar1_previous_lab`, `ridge`, `random_forest`,
+The eleven scored model variants are `train_mean`, `previous_lab`, `ar1_previous_lab`, `ridge`, `random_forest`,
 `hist_gradient_boosting`, `ridge_with_previous_lab` and `boosting_with_previous_lab`. No model file is kept: the
 lane's models are refitted on each window by `scripts/precompute.ps1` and only their predictions are recorded.
 

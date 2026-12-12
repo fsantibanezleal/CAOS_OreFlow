@@ -178,6 +178,21 @@ def test_adversarial_is_05():
 def test_adversarial_is_06():
     _check("iron")
 
+def test_adversarial_is_07():
+    record = _json("data/derived/source/iron_plant_soft_sensor.json")
+    expected = {
+        ("ridge_lagged_sensors", "ridge"),
+        ("boosting_lagged_sensors", "hist_gradient_boosting"),
+        ("ridge_lagged_with_previous_lab", "ridge_with_previous_lab"),
+    }
+    for comparisons in (record["comparisons"], record["held_labels"]["comparisons_without"]):
+        rows = {(row["a"], row["b"], row["metric"]): row for row in comparisons}
+        for a, b in expected:
+            for metric in ("mae", "rmse"):
+                row = rows[(a, b, metric)]
+                low, high = row["interval_95"]
+                assert low <= high and isinstance(row["difference_pct_points"], (int, float))
+
 def test_adversarial_op_01():
     _check("optimization")
 
