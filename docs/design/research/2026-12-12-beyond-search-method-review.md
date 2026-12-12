@@ -1,0 +1,31 @@
+# Constrained search method decision review, 2026-12-12
+
+## Decision under test
+
+BS-1 is not accepted as an accelerator. Its paired 72-variant experiment records 26,367 exact-engine evaluations with screening versus 22,487 for GPS without screening (17.25% more); all reported process values remain exact-engine outputs. The CAOS method rule requires continued proposed-method work while the proposal is refuted or partial.
+
+The next candidate is **confidence-gated surrogate-ranked opportunistic polling** (working name BS-2). At each GPS iteration it uses the existing learned screen only to order the already-required positive-spanning coordinate poll. It introduces no extra candidate and no model-reported process result. Every point remains bounded and is evaluated by the exact simulator. If the screen's local rank/feasibility diagnostics fail a predeclared calibration gate, the canonical poll order is retained. Opportunistic acceptance may stop a poll after an exact point dominates the incumbent; an unsuccessful poll must visit the complete direction set before the mesh can shrink. This is a proposed integration, not a novelty or performance claim: surrogate-ranked poll ordering and opportunistic MADS are established ideas.
+
+## Evidence and alternatives
+
+| Alternative | Evidence and fit | Decision |
+|---|---|---|
+| Retain GPS progressive barrier | Already implemented in Python and TypeScript; finite deterministic baseline, exact constraints and full accepted-point re-simulation. | Required baseline and fallback. |
+| Retain separate surrogate search plus GPS poll (BS-1) | Direct product evidence is negative on 72 variants; it spends extra exact calls on a separate search proposal. | Preserve as a negative research arm; do not select as accelerator. |
+| Surrogate-ranked opportunistic MADS poll | Existing MADS literature already describes surrogate ordering of poll candidates; NOMAD 4 exposes candidate ordering and opportunistic evaluation. This is the closest state-of-the-art comparator, not a novelty claim. | Benchmark an installed, licensed NOMAD/OMADS implementation if it can be run reproducibly on the release workload; otherwise explain the specific blocker and use the official source implementation. |
+| COBYQA | SciPy's COBYQA is a derivative-free trust-region SQP method with quadratic models and bound/nonlinear constraints; installed SciPy 1.17.1 is available for a pilot. It is a distinct current solver, but smooth local models may be a poor fit for the engine's piecewise and refused states. | Include as an independent comparator with the same exact engine, bounds, starts and evaluation budget. Do not treat SciPy version alone as proof of state-of-the-art ranking. |
+| Confidence-gated ordered poll (BS-2 candidate) | Reuses a model already trained from product records to reorder (not replace) exact positive-spanning poll points; the gate may avoid harmful rankings when local data do not support them. | Implement as an isolated measured candidate. Promote only if preregistered held-out grouped evidence beats the strongest comparator. |
+
+Primary references: Audet and Dennis, “Mesh Adaptive Direct Search Algorithms for Constrained Optimization,” SIAM Journal on Optimization 17(1), 188–217 (2006), [doi:10.1137/040603371](https://doi.org/10.1137/040603371); Audet et al., “Algorithm 1027: NOMAD version 4,” ACM TOMS 48(3), 35 (2022), [doi:10.1145/3544489](https://doi.org/10.1145/3544489), with [authoritative NOMAD documentation](https://github.com/bbopt/nomad); Larson, Menickelly and Wild, “Derivative-free optimization methods,” Acta Numerica 28 (2019), [author manuscript](https://www.math.ucdavis.edu/~saito/data/ZerothOrderOptim/larson-etal_derivative-free-optimization-methods.pdf); Ragonneau and Zhang, [COBYQA manual](https://www.cobyqa.com/stable/) and [SciPy COBYQA interface](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-cobyqa.html). Audet and Dennis establish MADS poll-direction requirements and convergence hypotheses; the research literature explicitly describes surrogate-based candidate ordering in an opportunistic poll. Therefore the BS-2 candidate is framed as a product-specific hypothesis, not an invented new optimization family.
+
+## Predeclared acceptance experiment
+
+- Use all 12 authored ores, the 72 already committed screened variants, and any applicable measured-data operating points kept separate from authored-case results. Group uncertainty by ore/case, never by randomly splitting variants from the same case into train and test.
+- Pair all arms on the same exact simulator, base state, bounds, constraints, metal/energy weights, feasibility tolerance and starting points. Include unscreened GPS, BS-1, COBYQA and the strongest reproducible MADS/NOMAD option; include at least five deterministic seeds only for arms that randomize directions or initialization.
+- Primary metric: exact simulator evaluations to reach a feasible objective within the frozen endpoint tolerance of the best feasible exact-engine result found by any arm under a common evaluation budget. Secondary metrics: feasibility rate, recovered metal, specific energy, grade/power/water slack, unique evaluations, wall time, initialization/training time, p50/p95 and case-group paired bootstrap intervals.
+- A candidate passes only if it reduces the primary measure versus the strongest comparator under a prespecified grouped interval and does not violate the endpoint quality/non-inferiority or feasibility criterion. A lower surrogate error, fewer steps, or wins on one selected case alone is insufficient. If it does not pass, retain the negative result and continue method exploration; do not call the product's beyond-method requirement complete.
+- Resource accounting includes CPU/model inference cost, Python/TypeScript parity where adopted, model loads, cache behavior and end-to-end wall time. There is no GPU requirement for this low-dimensional exact-engine search unless measured training/inference work benefits from it.
+
+## Status
+
+The evidence, proposed mechanism, alternatives and falsifying experiment are recorded before implementation. COBYQA has been piloted only as an installed dependency check; no comparative result, accepted BS-2, novelty, superiority, or plant-transfer claim exists yet.
