@@ -279,6 +279,28 @@ def test_screen_accepts_only_inside_envelope():
         screen.guard_threshold = original
 
 
+def test_screen_batch_matches_scalar_judgements():
+    from pipeline.methods.learning import _ore_factors, features
+
+    case = CASE_BY_ID["copper_porphyry_soft"]
+    screen = _screen()
+    factors = {name: 1.0 for name in _ore_factors(case)}
+    points = [case.nominal.with_values(target_p80_um=case.nominal.target_p80_um * scale,
+                                       collector_gpt=case.nominal.collector_gpt * dose,
+                                       jg_cm_s=case.nominal.jg_cm_s * air)
+              for scale, dose, air in ((0.92, 0.9, 0.85), (1.0, 1.0, 1.0), (1.08, 1.1, 1.15))]
+    rows = [features(case, point, factors) for point in points]
+    scalar = [screen.judge(row) for row in rows]
+    batched = screen.judge_many(rows)
+    assert len(batched) == len(scalar)
+    for expected, actual in zip(scalar, batched):
+        assert actual["guard_error"] == pytest.approx(expected["guard_error"], rel=1e-12, abs=1e-14)
+        assert actual["half_width"] == pytest.approx(expected["half_width"], rel=1e-12, abs=1e-12)
+        for name, value in expected["prediction"].items():
+            assert actual["prediction"][name] == pytest.approx(value, rel=1e-12, abs=1e-12)
+    assert screen.judge_many([]) == []
+
+
 def test_optimum_is_an_engine_result():
     case = CASE_BY_ID["copper_porphyry_soft"]
     record = _screened("copper_porphyry_soft")

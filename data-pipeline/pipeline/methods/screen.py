@@ -179,6 +179,19 @@ class Screen:
                 h = np.tanh(h)
         return h
 
+    def forward_many(self, name: str, xs: np.ndarray) -> np.ndarray:
+        """Run the same exported dense network over a row-major batch of states."""
+        h = np.asarray(xs, dtype=float)
+        if h.ndim != 2:
+            raise ValueError(f"screen batch must be a 2D array, got shape {h.shape}")
+        for weight, bias, activation in self.networks[name]:
+            h = h @ weight.T + bias
+            if activation == "silu":
+                h = h / (1.0 + np.exp(-h))
+            elif activation == "tanh":
+                h = np.tanh(h)
+        return h
+
     def gp(self, xs: np.ndarray) -> tuple[float, float]:
         """Mean and standard deviation of the GP's target at one standardized state."""
         from scipy.linalg import solve_triangular
@@ -200,3 +213,25 @@ class Screen:
         _, std = self.gp(standardized)
         return {"prediction": dict(zip(self.targets, (float(v) for v in prediction))), "guard_error": guard_error,
                 "half_width": self.z * std}
+
+    def judge_many(self, xs: list[list[float]] | np.ndarray) -> list[dict[str, Any]]:
+        """Batch the same learned prediction, reconstruction guard, and GP interval used by ``judge``."""
+        from scipy.linalg import solve_triangular
+
+        rows = np.asarray(xs, dtype=float)
+        if rows.size == 0:
+            return []
+        if rows.ndim != 2:
+            raise ValueError(f"screen batch must be a 2D array, got shape {rows.shape}")
+        standardized = (rows - self.feature_mean) / self.feature_scale
+        predicted = self.forward_many("surrogate", standardized) * self.target_scale + self.target_mean
+        guard = (rows - self.guard_mean) / self.guard_scale
+        guard_error = np.mean((self.forward_many("guard", guard) - guard) ** 2, axis=1)
+        distances = ((standardized[:, None, :] / self.length - self.scaled[None, :, :]) ** 2).sum(axis=2)
+        kernels = self.amplitude * np.exp(-0.5 * distances)
+        triangular = solve_triangular(self.lower, kernels.T, lower=True, check_finite=False)
+        variances = np.maximum(0.0, self.amplitude + self.noise - np.sum(triangular * triangular, axis=0))
+        half_widths = self.z * np.sqrt(variances) * self.y_std
+        return [{"prediction": dict(zip(self.targets, (float(v) for v in prediction))),
+                 "guard_error": float(error), "half_width": float(width)}
+                for prediction, error, width in zip(predicted, guard_error, half_widths)]

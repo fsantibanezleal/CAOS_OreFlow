@@ -231,14 +231,18 @@ def _ranked_poll(problem: Problem, weight: float, log: list[dict[str, Any]]):
     def order(state: SearchState, poll: list[tuple[float, ...]] | tuple[tuple[float, ...], ...]):
         inside = [(i, x) for i, x in enumerate(poll) if all(0.0 <= value <= 1.0 for value in x)]
         judged: list[tuple[int, tuple[float, ...], float]] = []
-        fallback = None
+        pending: list[tuple[int, tuple[float, ...]]] = []
         for index, x in inside:
             cached = problem.cache.get(x)
             if cached is not None and cached["valid"]:
                 score = problem.objective(cached, weight)
                 judged.append((index, x, score))
-                continue
-            verdict = problem.screen.judge(features(problem.case, problem.from_unit(x), problem.factors))
+            else:
+                pending.append((index, x))
+        feature_rows = [features(problem.case, problem.from_unit(x), problem.factors) for _, x in pending]
+        verdicts = problem.screen.judge_many(feature_rows)
+        fallback = None
+        for (index, x), verdict in zip(pending, verdicts):
             if verdict["guard_error"] > guard_bound:
                 fallback = "guard"
                 break

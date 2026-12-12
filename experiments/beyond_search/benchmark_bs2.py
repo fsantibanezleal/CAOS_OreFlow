@@ -2,7 +2,7 @@
 """Paired exact-engine pilot for confidence-gated poll ordering.
 
 Run from the repository root with an external output path, for example:
-python experiments/beyond_search/benchmark_bs2.py --out D:/_Temp/oreflow-bs2-pilot.json
+python experiments/beyond_search/benchmark_bs2.py --out <external-output-path>
 """
 from __future__ import annotations
 
