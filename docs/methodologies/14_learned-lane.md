@@ -142,7 +142,7 @@ one.
 
 ## Findings
 
-The 0.10.008 learning/v2 evaluation generated 3,072 engine states (256 per case). Numerical claims are bound to the record by `tests/test_docs_claims.py::test_the_framework_pages_quote_the_learning_record` and the findings checks in `tests/test_learning_findings.py`. These are authored simulator evaluations, not measured plant validation.
+The 0.11.002 learning/v2 evaluation generated 3,072 engine states (256 per case). Numerical claims are bound to the record by `tests/test_docs_claims.py::test_the_framework_pages_quote_the_learning_record` and the findings checks in `tests/test_learning_findings.py`. These are authored simulator evaluations, not measured plant validation.
 
 ### Conditional scores
 
@@ -165,7 +165,7 @@ For log upgrade and energy, every model retains 12/12/0 case folds and 7/7/0 tra
 | Ridge | 0.617 | -0.127 | 13.68 | 0.761 | -7.092 | 0.83 | 0.794 | 0.652 | 2.19 |
 | Random forest | 0.820 | 0.359 | 13.16 | 0.995 | -4.047 | 0.28 | 0.964 | 0.900 | 1.13 |
 | Gradient boosting | 0.909 | 0.512 | 12.66 | 0.996 | -1.116 | 0.27 | 0.978 | 0.952 | 0.92 |
-| Gaussian process | 0.878 | 0.481 | 10.95 | 0.998 | -0.769 | 0.30 | 0.982 | 0.933 | 1.36 |
+| Gaussian process | 0.878 | 0.481 | 10.95 | 0.998 | -0.769 | 0.30 | 0.982 | 0.933 | 1.35 |
 | MLP | 0.951 | 0.573 | 6.86 | 0.997 | 0.243 | 0.43 | 0.992 | 0.943 | 0.85 |
 
 | Model, within case and one group out | Recovery: within-case R² | Recovery: group median R² | Recovery: group mean RMSE (pts) | Log upgrade: within-case R² | Log upgrade: group median R² | Log upgrade: group mean RMSE | Energy: within-case R² | Energy: group median R² | Energy: group mean RMSE (kWh/t) |
@@ -194,7 +194,7 @@ All algorithms below are evaluated on identical fold IDs for each target. Recove
 | Ridge | 13.01 | 0.013 | 0.83 | -7.092 | 2.19 | 0.652 |
 | Random forest | 9.92 | 0.430 | 0.28 | -4.047 | 1.13 | 0.900 |
 | Gradient boosting | 8.67 | 0.581 | 0.27 | -1.116 | 0.92 | 0.952 |
-| Gaussian process | 9.40 | 0.498 | 0.30 | -0.769 | 1.36 | 0.933 |
+| Gaussian process | 9.40 | 0.498 | 0.30 | -0.769 | 1.35 | 0.933 |
 | MLP | 6.86 | 0.573 | 0.43 | 0.243 | 0.85 | 0.943 |
 
 | Matched transfer model | Recovery mean RMSE (pp) | Recovery median R² | Log-upgrade mean RMSE | Log-upgrade median R² | Energy mean RMSE (kWh/t) | Energy median R² |
@@ -247,8 +247,8 @@ Interpolation recovery RMSE spans 3.00 to 3.54 percentage points on the same int
 | GP coverage target | Interpolation coverage (%) | Pooled LOCO coverage (%) | Scored LOCO rows |
 |---|---|---|---|
 | recovery_pct | 90.7 | 82.9 | 3072 |
-| log_upgrade | 91.3 | 67.8 | 3072 |
-| specific_energy_total_kwh_t | 93.6 | 86.8 | 3072 |
+| log_upgrade | 91.3 | 68.1 | 3072 |
+| specific_energy_total_kwh_t | 93.8 | 86.9 | 3072 |
 
 The intervals are centred on GP means, not MLP predictions. Coverage is empirical and uses 612 interpolation rows and all 3072 held-out-case rows; these intervals remain below nominal 95% coverage and do not establish plant calibration.
 
@@ -281,7 +281,7 @@ The final surrogate uses the 3072-state design (2611 fitting and 461 validation 
 
 | Gaussian process, interpolation split | Recovery | Log upgrade | Energy |
 |---|---|---|---|
-| Coverage of the nominal 95% interval | 90.7% | 91.3% | 93.6% |
+| Coverage of the nominal 95% interval | 90.7% | 91.3% | 93.8% |
 
 | Feature (gradient boosting, recovery) | Permutation importance |
 |---|---|

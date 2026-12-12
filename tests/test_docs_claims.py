@@ -427,10 +427,11 @@ def test_contract_06_and_03_quote_their_records():
         f"{q['changing_lab_hours_excluded']} of the {q['nominal_hours']:,} nominal hours ({q['changing_lab_rows_excluded']:,} rows)",
         f"({a['protocol']['pair_rows']:,} pairs)", f"({h['held_runs']} runs, {h['held_hours']} hours)",
         f"a `trace` of up to {traced} test hours", "the 21 `features`", a["source"]["archive_sha256"],
-        f"{({8: 'eight'})[len(a['comparisons'])]} paired differences",
+        f"{len(a['comparisons'])} paired differences",
     ])
     assert not missing, missing
-    assert len(a["protocol"]["features"]) == 21 and len(a["pooled_scores"]) == 8
+    assert len(a["protocol"]["features"]) == 21 and len(a["pooled_scores"]) == 11
+    assert len(a["comparisons"]) == 14
     st = _read(DERIVED / "studies.json")
     off = sum(1 for c in st["cases"].values() for rec in c["ablations"].values() if rec["status"] == "not_applicable")
     pairs = sum(len(c["ablations"]) for c in st["cases"].values())

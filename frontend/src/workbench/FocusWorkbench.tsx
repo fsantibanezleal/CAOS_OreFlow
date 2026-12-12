@@ -22,11 +22,12 @@ import { SourceStatement } from './views/SourceViews';
 import type { Loaded, useCaseState } from './Workbench';
 import { GRINDING_CHARTS, grindingCharts, type GrindingChart } from './views/GrindingView';
 import { ResponseView } from './views/ResponseView';
+import { Optimizer } from './views/methods/Optimizer';
 import { SEPARATION_CHARTS, separationCharts, type SeparationChart } from './views/SeparationView';
 import { FocusWalkthrough } from './FocusWalkthrough';
 import { GravityResponseEditor } from './GravityResponseEditor';
 
-type Stage = 'flowsheet' | GrindingChart | SeparationChart | 'response';
+type Stage = 'flowsheet' | GrindingChart | SeparationChart | 'response' | 'sample-optimizer';
 
 /** The inputs a first look needs; the advanced set is every input the case's contract declares. */
 const BASIC: Array<keyof OperatingPoint> = ['throughput_tph', 'target_p80_um', 'collector_gpt', 'gravity_bleed', 'deslime_cut_um'];
@@ -40,6 +41,7 @@ const TEXT = {
   stage: { en: 'On the stage', es: 'En el escenario' },
   flowsheet: { en: 'Flowsheet', es: 'Diagrama de flujo' },
   response: { en: 'Response sweep', es: 'Barrido de respuesta' },
+  sampleOptimizer: { en: 'Sample optimization', es: 'Optimización de muestra' },
   instrument: { en: 'Instrument', es: 'Instrumento' },
   controls: { en: 'Controls', es: 'Controles' },
   flowsheetSummary: { en: 'Flowsheet of the circuit with the solids flow and payable grade of every stream.', es: 'Diagrama del circuito con el flujo de sólidos y la ley del pagable de cada corriente.' },
@@ -104,6 +106,10 @@ export default function FocusWorkbench({ focusMode, loaded, failure, state }: {
     if (source === 'case') {
       choices.push({ id: 'response', label: TEXT.response[lang],
         node: <ResponseView contract={contract} artifact={artifact} optimization={variant.methods.optimization} point={accepted} lang={lang} onCursor={setCursor} /> });
+    } else if (source === 'sample' && sample) {
+      choices.push({ id: 'sample-optimizer', label: TEXT.sampleOptimizer[lang],
+        node: <Optimizer key={`focus-sample:${sample.id}`} record={null} contract={contract} caseId={artifact.case_id} ore={sample.ore}
+          plant={artifact.definition.plant} point={accepted} modified={Object.keys(changedInputs(base, point)).length > 0} lang={lang} onCursor={setCursor} screen={false} /> });
     }
   }
   const current = choices.find(c => c.id === stage) ?? choices[0];

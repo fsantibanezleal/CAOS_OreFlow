@@ -3,6 +3,7 @@ synthetic frames; the tests never refit the lane or read the 184 MB CSV."""
 from __future__ import annotations
 
 import json
+import importlib.util
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,17 @@ ARTIFACT = Path(__file__).resolve().parents[1] / "data" / "derived" / "source" /
 
 def _artifact() -> dict:
     return json.loads(ARTIFACT.read_text(encoding="utf-8"))
+
+
+def test_release_artifact_validator_accepts_all_persisted_models():
+    checker_path = Path(__file__).resolve().parents[1] / "scripts" / "check_artifacts.py"
+    spec = importlib.util.spec_from_file_location("oreflow_check_artifacts", checker_path)
+    assert spec is not None and spec.loader is not None
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+
+    errors = checker.check_iron_plant(ARTIFACT.parents[1])
+    assert errors == []
 
 
 def _frame(hours: int, varying: set[int] = frozenset(), rows: int = 3) -> pd.DataFrame:
@@ -62,6 +74,11 @@ def test_features_and_pairs():
     assert [d.hour for d in pairs.index] == [1, 4]
     assert pairs["target_next_hour_pct"].tolist() == pytest.approx([2.1, 2.4])
     assert protocol["pair_rows"] == 3_701
+    # The t+1 label may use t and prior sensor hours, never t+1 or future observations.
+    assert pd.isna(pairs.iloc[0]["lag1__sensor 0"])
+    assert pairs.iloc[0]["sensor 0"] == pytest.approx(0.0)  # current hour, not the next-hour target
+    assert pairs.iloc[1]["lag1__sensor 0"] == pytest.approx(2.0)
+    assert pairs.iloc[1]["lag2__sensor 0"] == pytest.approx(1.0)
 
 
 def test_held_labels_are_named_and_scored_apart():
@@ -137,6 +154,23 @@ def test_the_fitted_last_assay_is_the_comparator():
     assert diff[("ar1_previous_lab", "previous_lab", "mae")]["interval_95"][0] > 0.0
     low, high = clean[("ar1_previous_lab", "previous_lab", "mae")]["interval_95"]
     assert low < 0.0 < high
+
+
+def test_lagged_model_differences_keep_day_block_intervals():
+    artifact = _artifact()
+    expected = {
+        ("ridge_lagged_sensors", "ridge"),
+        ("boosting_lagged_sensors", "hist_gradient_boosting"),
+        ("ridge_lagged_with_previous_lab", "ridge_with_previous_lab"),
+    }
+    for comparisons in (artifact["comparisons"], artifact["held_labels"]["comparisons_without"]):
+        rows = {(row["a"], row["b"], row["metric"]): row for row in comparisons}
+        for a, b in expected:
+            for metric in ("mae", "rmse"):
+                row = rows[(a, b, metric)]
+                assert np.isfinite(row["difference_pct_points"])
+                low, high = row["interval_95"]
+                assert np.isfinite(low) and np.isfinite(high) and low <= high
 
 
 def test_no_set_point_advice():

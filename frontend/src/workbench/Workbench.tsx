@@ -27,6 +27,7 @@ import { CircuitView } from './views/CircuitView';
 import { CaseView } from './views/CaseView';
 import { GrindingView } from './views/GrindingView';
 import { MethodsView } from './views/MethodsView';
+import { Optimizer } from './views/methods/Optimizer';
 import { ResponseView } from './views/ResponseView';
 import { SeparationView } from './views/SeparationView';
 import { HourReadout, HourView, SampleView, SourceStatement } from './views/SourceViews';
@@ -298,7 +299,8 @@ export default function Workbench() {
     else if (view === 'grinding') body = <GrindingView trace={trace} ore={sample.ore} lang={lang} onCursor={setCursor} />;
     else if (view === 'separation') body = <SeparationView trace={trace} primary={primary} lang={lang} onCursor={setCursor} />;
     else if (view === 'response') body = <SourceStatement kind="sample-response" lang={lang} />;
-    else if (view === 'methods') body = <SourceStatement kind="sample-methods" lang={lang} />;
+    else if (view === 'methods') body = <Optimizer key={`sample:${sample.id}`} record={null} contract={contract} caseId={artifact.case_id} ore={sample.ore}
+      plant={artifact.definition.plant} point={accepted} modified={modified} lang={lang} onCursor={setCursor} screen={false} />;
     else body = <SampleView record={samples} sample={sample} recovery={trace.metrics.recovery_pct ?? null} p80={trace.metrics.p80_um ?? null}
       powerLimited={trace.metrics.power_limited === 1} lang={lang} onCursor={setCursor} />;
   } else if (source === 'case' && trace && accepted) {
