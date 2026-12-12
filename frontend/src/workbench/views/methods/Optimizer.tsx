@@ -168,7 +168,7 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
   const stop = () => { if (runId.current) { cancelOptimize(runId.current); runId.current = 0; } setProgress(null); };
 
   if (!live && !baked) return (
-    <div className="of-view of-sample-optimizer of-rerun">
+    <div className="of-view of-rerun">
       <p className="of-note">{lang === 'es'
         ? 'Optimiza la muestra GeoMet seleccionada con su mineralogía normativa y su índice de trabajo calculado. Se ejecuta el motor exacto sin filtro sustituto; las restricciones y parámetros de planta siguen siendo los del circuito anfitrión.'
         : 'Optimize the selected GeoMet sample using its inferred mineral allocation and calculated work index. This runs the exact process engine without a surrogate screen; plant parameters and constraints remain those of the host circuit.'}</p>
