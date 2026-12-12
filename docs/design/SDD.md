@@ -1,6 +1,6 @@
 # OreFlow software design document
 
-Version: 0.11.001, 2026-11-29. This release adds the engine-backed measured gravity response workflow to the guided process workbench and preserves its limits as an authored, uncalibrated process model.
+Version: 0.11.002, 2026-12-05. This release adds sample-specific exact-engine optimization, lag-aware industrial forecast comparisons, explicit external data-root handling for the complete measured-data bake, and the engine-backed measured gravity response workflow. Gravity results remain an authored, uncalibrated process model.
 
 ## Problem and non-goals
 
@@ -105,7 +105,7 @@ the current release artifacts; any unavailable statistic is named as unavailable
 results, not plant measurements. `/story/<step>` preserves case, variant and operating state when entered from or
 returned to `/app`.
 
-The 0.11.001 workbench implements this catalog through the current circuit, grinding, response, methods and comparison
+The 0.11.002 workbench implements this catalog through the current circuit, grinding, response, methods and comparison
 views and the four-step guided story. Story controls link the selected circuit unit to its evidence panel, synchronize
 the operation cursor, expose source-backed values and units, preserve the case and operating state on exit, and honor
 reduced motion. The product gate verifies routes, artifact-backed callouts, linked selection and cursor, uncertainty
@@ -169,6 +169,39 @@ Pinned versions are read from the committed requirement files and npm lock. Shel
 | build | bounded by Node/Vite; recorded by the build log | `frontend/dist/` | recorded by the build log | workstation and CI |
 | deploy | bounded by release payload; recorded in deployment record | versioned VPS release payload | recorded by deployment workflow | ML VPS |
 
+
+### Restartable offline bake decision (2026-12-05)
+
+**Problem and workload.** A release bake computes 12 authored cases (96 operating variants), followed by 12
+mechanism-ablation and uncertainty-seed studies. Case optimization and study simulations are expensive CPU work;
+the learned lane uses the declared CUDA training lane. An interruption after these stages previously left derived
+files at mixed timestamps and forced completed work to be repeated. That partial output is not a release artifact.
+
+**Selected implementation.** Keep the numerical methods and CPU/GPU assignment unchanged. Preserve learning-job
+checkpoints already supported by the learning runner and enable them under the external CAOS model root. Persist each
+completed case and study as canonical JSON in the external CAOS model/checkpoint root, one record per case. The stage-cache identity
+is SHA-256 over current pipeline sources and constants, engine version, operating-contract digest, learned model
+exports used by the optimizer screen, and Python/platform plus numerical-runtime versions. Each envelope also stores
+stage/case identity and a SHA-256 digest of the result. Writes use a same-directory temporary file, flush/fsync, and
+replace; see Python's [`os.fsync` and `os.replace`](https://docs.python.org/3/library/os.html) and
+[`hashlib.sha256`](https://docs.python.org/3/library/hashlib.html). Resume validates identity, content hash and the
+stage contract before accepting a cache hit. Missing records are computed; malformed or mismatched records fail
+closed. Final release JSON is assembled from this run's records and passes the independent artifact checker.
+
+**Alternatives.** Recomputing everything after interruption discards hours of work. Reusing arbitrary JSON in
+`data/derived/` is unsafe because source identity, model lineage and completeness are unproven. A database or
+GPU-resident checkpoint adds operational and transfer complexity without benefit for twelve independent records.
+External content-addressed JSON fits the workload, remains inspectable, and avoids shipping temporary state. GPU
+remains for neural fitting; NumPy/SciPy process solves remain on CPU, where small sequential solves and control flow
+do not justify GPU transfers.
+
+**Acceptance requirements (declared before implementation; measurements follow).** (1) Fresh outputs satisfy the
+existing case/study contracts, balances remain at or below `1e-9`, and the complete artifact validator passes. (2)
+Resuming identical jobs reproduces canonical JSON byte-for-byte. (3) A changed source, model, contract, runtime,
+stage, case ID or result digest cannot yield a cache hit; corrupt/truncated envelopes fail closed. (4) An injected
+interruption after any completed case leaves that case recoverable and reruns incomplete jobs. (5) Measure fresh-run
+wall time, checkpoint read/write time and bytes on the named workstation; make no speedup claim before the complete
+measurement. Checkpoints add temporary external disk use and do not change final repository payload.
 
 ## Lanes
 

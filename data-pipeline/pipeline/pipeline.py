@@ -23,9 +23,11 @@ from typing import Any
 from . import __version__
 from .cases.catalog import CASES
 from .io.contract import export_contract
+from .stage_checkpoints import StageCheckpoints, bake_fingerprint
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DERIVED = REPO_ROOT / "data" / "derived"
+MANIFESTS = DERIVED / "manifests"
 MODELS = REPO_ROOT / "models"
 # learning runs before the cases: the optimizer's screen reads the models this bake exports (OP-05)
 STAGES = ("contract", "learning", "cases", "benchmark", "studies", "real_samples", "manifests", "validation")
@@ -55,6 +57,65 @@ def _study(case_id: str) -> dict[str, Any]:
     return study_case(case_id)
 
 
+def _validate_case_checkpoint(record: dict[str, Any], case_id: str, digest: str) -> None:
+    case = next(case for case in CASES if case.id == case_id)
+    expected = [variant["id"] for variant in case.variants]
+    if (record.get("schema") != "oreflow.case/v2" or record.get("case_id") != case_id
+            or record.get("engine_version") != __version__ or record.get("contract_digest") != digest
+            or [variant.get("id") for variant in record.get("variants", [])] != expected):
+        raise ValueError(f"case checkpoint does not satisfy the current case contract: {case_id}")
+    checker = _checker()
+    errors = [error for variant in record["variants"]
+              for error in checker.check_variant(case_id, record["family"], variant)]
+    if errors:
+        raise ValueError(f"case checkpoint failed scientific artifact checks: {case_id}: {errors[:5]}")
+
+
+def _validate_study_checkpoint(record: dict[str, Any], case_id: str) -> None:
+    from .engine.constants import constant
+    study = record.get("seed_study", {})
+    expected_seeds = [int(seed) for seed in constant("studies.seed_study_seeds")]
+    if (record.get("case_id") != case_id or set(record.get("ablations", {})) !=
+            {"entrainment", "composite_classes", "cleaner_recirculation", "regrind", "gravity_bleed"}
+            or study.get("seeds") != expected_seeds or len(study.get("per_seed", [])) != len(expected_seeds)):
+        raise ValueError(f"study checkpoint does not satisfy the current study contract: {case_id}")
+    switches = ("entrainment", "composite_classes", "cleaner_recirculation", "regrind", "gravity_bleed")
+    for name in switches:
+        result = record["ablations"][name]
+        if result.get("status") == "not_applicable":
+            if set(result) != {"status"}:
+                raise ValueError(f"invalid not-applicable ablation checkpoint: {case_id}:{name}")
+            continue
+        if result.get("status") != "computed" or result.get("balance", 1.0) > 1e-9:
+            raise ValueError(f"invalid ablation checkpoint: {case_id}:{name}")
+        metrics = {"recovery_pct", "concentrate_grade", "specific_energy_total_kwh_t", "recovered_primary_tph"}
+        if any(set(result.get(section, {})) != metrics for section in ("on", "off", "delta")):
+            raise ValueError(f"ablation checkpoint metric set mismatch: {case_id}:{name}")
+        for metric, delta in result.get("delta", {}).items():
+            if metric not in result.get("on", {}) or metric not in result.get("off", {}) or abs(
+                    delta - (result["off"][metric] - result["on"][metric])) > 1e-9 * max(
+                        1.0, abs(result["on"][metric])):
+                raise ValueError(f"invalid ablation delta checkpoint: {case_id}:{name}:{metric}")
+    rows = study["per_seed"]
+    if [row.get("seed") for row in rows] != expected_seeds or study.get("samples") != int(constant("uncertainty.samples")):
+        raise ValueError(f"invalid uncertainty seed checkpoint design: {case_id}")
+    for output in ("recovery_pct", "concentrate_grade"):
+        for quantile in ("p05", "p50", "p95"):
+            values = [row.get(output, {}).get(quantile) for row in rows]
+            if not all(isinstance(value, (int, float)) and value == value for value in values):
+                raise ValueError(f"non-finite uncertainty seed checkpoint: {case_id}:{output}:{quantile}")
+            if abs(study["spread"][output][quantile] - (max(values) - min(values))) > 1e-12:
+                raise ValueError(f"uncertainty spread mismatch in checkpoint: {case_id}:{output}:{quantile}")
+            if not values[0] <= values[1] <= values[2]:
+                raise ValueError(f"uncertainty quantiles are unordered in checkpoint: {case_id}:{output}")
+    probabilities = [row.get("all_constraints") for row in rows]
+    if (study.get("design") != "Latin hypercube" or study.get("generator") != "SplitMix64"
+            or not all(isinstance(value, (int, float)) and 0.0 <= value <= 1.0 for value in probabilities)
+            or abs(study.get("spread", {}).get("all_constraints", float("nan"))
+                   - (max(probabilities) - min(probabilities))) > 1e-12):
+        raise ValueError(f"invalid uncertainty seed study checkpoint: {case_id}")
+
+
 def _checker():
     spec = importlib.util.spec_from_file_location("check_artifacts", REPO_ROOT / "scripts" / "check_artifacts.py")
     module = importlib.util.module_from_spec(spec)
@@ -82,7 +143,7 @@ def _stage_release_inputs(derived: Path, models_dir: Path) -> None:
 
 def run_all(output: Path | None = None, models: Path | None = None, workers: int | None = None,
             reuse_learning: Path | None = None, *, learning_workers: int = 1,
-            checkpoint_dir: Path | None = None) -> dict[str, Any]:
+            checkpoint_dir: Path | None = None, stage_checkpoint_dir: Path | None = None) -> dict[str, Any]:
     from .methods import learning, oracles
     from .stages import benchmark
 
@@ -126,6 +187,12 @@ def run_all(output: Path | None = None, models: Path | None = None, workers: int
 
     _log(f"learning done ({time.perf_counter() - t:.0f}s)")
 
+    stage_cache = None
+    if stage_checkpoint_dir is not None:
+        fingerprint = bake_fingerprint(REPO_ROOT, models_dir, digest)
+        stage_cache = StageCheckpoints(stage_checkpoint_dir, fingerprint)
+        _log(f"stage checkpoints enabled: {fingerprint[:12]}")
+
     t = time.perf_counter()
     ids = [case.id for case in CASES]
     workers = workers or min(len(ids), max(1, (os.cpu_count() or 2) // 2))
@@ -134,16 +201,38 @@ def run_all(output: Path | None = None, models: Path | None = None, workers: int
     jobs = [(case_id, contract, __version__, str(models_dir)) for case_id in ids]
     _log(f"cases: {len(jobs)} cases on {workers} worker(s)")
     by_id: dict[str, dict[str, Any]] = {}
-    if workers > 1:
+    pending_jobs = []
+    for job in jobs:
+        case_id = job[0]
+        cached = stage_cache.load("cases", case_id,
+                                  lambda record, case_id=case_id: _validate_case_checkpoint(record, case_id, digest)) if stage_cache else None
+        if cached is None:
+            pending_jobs.append(job)
+        else:
+            by_id[case_id] = cached
+            _log(f"  case {case_id} resumed ({len(by_id)}/{len(jobs)})")
+    if workers > 1 and pending_jobs:
         with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn")) as pool:
-            futures = {pool.submit(_bake, job): job[0] for job in jobs}
+            futures = {pool.submit(_bake, job): job[0] for job in pending_jobs}
             for future in as_completed(futures):
-                by_id[futures[future]] = future.result()
-                _log(f"  case {futures[future]} baked ({len(by_id)}/{len(jobs)}, {time.perf_counter() - t:.0f}s)")
-    else:
-        for job in jobs:
-            by_id[job[0]] = _bake(job)
-            _log(f"  case {job[0]} baked ({len(by_id)}/{len(jobs)}, {time.perf_counter() - t:.0f}s)")
+                case_id = futures[future]
+                record = future.result()
+                _validate_case_checkpoint(record, case_id, digest)
+                if stage_cache:
+                    stage_cache.save("cases", case_id, record,
+                                     lambda value, case_id=case_id: _validate_case_checkpoint(value, case_id, digest))
+                by_id[case_id] = record
+                _log(f"  case {case_id} baked ({len(by_id)}/{len(jobs)}, {time.perf_counter() - t:.0f}s)")
+    elif pending_jobs:
+        for job in pending_jobs:
+            case_id = job[0]
+            record = _bake(job)
+            _validate_case_checkpoint(record, case_id, digest)
+            if stage_cache:
+                stage_cache.save("cases", case_id, record,
+                                 lambda value, case_id=case_id: _validate_case_checkpoint(value, case_id, digest))
+            by_id[case_id] = record
+            _log(f"  case {case_id} baked ({len(by_id)}/{len(jobs)}, {time.perf_counter() - t:.0f}s)")
     artifacts = [by_id[case_id] for case_id in ids]     # catalog order, whatever the completion order
     timings["cases"] = time.perf_counter() - t
 
@@ -156,14 +245,36 @@ def run_all(output: Path | None = None, models: Path | None = None, workers: int
     from .stages import studies
     _log(f"studies: ablations and the uncertainty seed study on {workers} worker(s)")
     studied: dict[str, dict[str, Any]] = {}
-    if workers > 1:
+    pending_studies = []
+    for case_id in ids:
+        cached = stage_cache.load("studies", case_id,
+                                  lambda record, case_id=case_id: _validate_study_checkpoint(record, case_id)) if stage_cache else None
+        if cached is None:
+            pending_studies.append(case_id)
+        else:
+            studied[case_id] = cached
+            _log(f"  study {case_id} resumed ({len(studied)}/{len(ids)})")
+    if workers > 1 and pending_studies:
         with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn")) as pool:
-            futures = {pool.submit(_study, case_id): case_id for case_id in ids}
+            futures = {pool.submit(_study, case_id): case_id for case_id in pending_studies}
             for future in as_completed(futures):
-                studied[futures[future]] = future.result()
-    else:
-        for case_id in ids:
-            studied[case_id] = _study(case_id)
+                case_id = futures[future]
+                record = future.result()
+                _validate_study_checkpoint(record, case_id)
+                if stage_cache:
+                    stage_cache.save("studies", case_id, record,
+                                     lambda value, case_id=case_id: _validate_study_checkpoint(value, case_id))
+                studied[case_id] = record
+                _log(f"  study {case_id} computed ({len(studied)}/{len(ids)})")
+    elif pending_studies:
+        for case_id in pending_studies:
+            record = _study(case_id)
+            _validate_study_checkpoint(record, case_id)
+            if stage_cache:
+                stage_cache.save("studies", case_id, record,
+                                 lambda value, case_id=case_id: _validate_study_checkpoint(value, case_id))
+            studied[case_id] = record
+            _log(f"  study {case_id} computed ({len(studied)}/{len(ids)})")
     write_json(derived / "studies.json", studies.build([studied[case_id] for case_id in ids], __version__, digest))
     timings["studies"] = time.perf_counter() - t
     _log(f"studies done ({timings['studies']:.0f}s)")
@@ -230,14 +341,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="oreflow.pipeline", description="Bake every OreFlow artifact.")
     parser.add_argument("--output", type=Path, help="sandbox derived directory (default data/derived)")
     parser.add_argument("--models", type=Path, help="sandbox models directory (default models)")
+    parser.add_argument("--data-root", type=Path, help="external pinned raw-data cache root (or CAOS_DATA_ROOT)")
+    parser.add_argument("--models-root", type=Path, help="external training/checkpoint root (or CAOS_MODELS_ROOT)")
     parser.add_argument("--workers", type=int, help="case worker processes (default half the cores, at most 12)")
     parser.add_argument("--learning-workers", type=int, choices=range(1, 5), default=1,
                         help="independent learning worker processes (1 to 4)")
     parser.add_argument("--checkpoint-dir", type=Path,
                         help="external checkpoints, accepted only for the identical source, contract and runtime")
+    parser.add_argument("--stage-checkpoint-dir", type=Path,
+                        help="external per-case/per-study checkpoints; identity- and hash-validated on resume")
     parser.add_argument("--reuse-learning", type=Path, help="development bakes only: take learning.json from this file; "
                         "the record is marked reused and cannot be committed")
     args = parser.parse_args()
+    from .io.storage import resolve_root
+    if args.data_root is not None:
+        os.environ["CAOS_DATA_ROOT"] = str(resolve_root("CAOS_DATA_ROOT", args.data_root))
+    if args.models_root is not None:
+        os.environ["CAOS_MODELS_ROOT"] = str(resolve_root("CAOS_MODELS_ROOT", args.models_root))
     if args.reuse_learning is not None and args.output is None:
         parser.error("--reuse-learning writes a development bake and needs a sandbox --output")
     # joblib probes physical cores with a Windows tool that may be absent and falls back to logical cores
@@ -246,7 +366,8 @@ def main() -> None:
     # once, so a stall shows its place; at 45 minutes it fired in every normal bake
     faulthandler.dump_traceback_later(4 * 60 * 60, exit=False)
     result = run_all(args.output, args.models, args.workers, args.reuse_learning,
-                     learning_workers=args.learning_workers, checkpoint_dir=args.checkpoint_dir)
+                     learning_workers=args.learning_workers, checkpoint_dir=args.checkpoint_dir,
+                     stage_checkpoint_dir=args.stage_checkpoint_dir)
     faulthandler.cancel_dump_traceback_later()
     print(f"oreflow bake {__version__}: stages {' -> '.join(STAGES)}; "
           + ", ".join(f"{k} {v:.0f}s" for k, v in result["seconds"].items()) + "; validation passed")
