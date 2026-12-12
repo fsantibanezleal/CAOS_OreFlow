@@ -35,6 +35,7 @@ from typing import Any
 Point = tuple[float, ...]
 Evaluator = Callable[[Point], tuple[float, float]]
 Search = Callable[["SearchState"], Sequence[Point]]
+PollOrder = Callable[["SearchState", Sequence[Point]], Sequence[Point]]
 
 
 @dataclass
@@ -64,7 +65,7 @@ def _inside(x: Point) -> bool:
 
 
 def pattern_search(evaluate: Evaluator, start: Point, *, mesh_initial: float, mesh_minimum: float, max_evaluations: int,
-                   search: Search | None = None, decrease: float = 0.0) -> Result:
+                   search: Search | None = None, poll_order: PollOrder | None = None, decrease: float = 0.0) -> Result:
     if not _inside(start):
         raise ValueError(f"the start must lie in the unit cube, got {start}")
     if not 0.0 < mesh_minimum <= mesh_initial:
@@ -120,12 +121,20 @@ def pattern_search(evaluate: Evaluator, start: Point, *, mesh_initial: float, me
         trials: list[tuple[Point, str]] = []
         if search is not None:
             trials += [(tuple(float(v) for v in x), "search") for x in search(SearchState(xf, xi, delta, h_max))]
+        poll: list[Point] = []
         for center in (c for c in (xf, xi) if c is not None):
             for i in range(len(center)):
                 for sign in (1.0, -1.0):
                     x = list(center)
                     x[i] = center[i] + sign * delta
-                    trials.append((tuple(x), "poll"))
+                    poll.append(tuple(x))
+        if poll_order is not None:
+            state = SearchState(xf, xi, delta, h_max)
+            ordered = list(poll_order(state, tuple(poll)))
+            # An ordering strategy may permute the poll, but may not add, omit or duplicate a direction.
+            if len(ordered) == len(poll) and sorted(ordered) == sorted(poll):
+                poll = ordered
+        trials.extend((x, "poll") for x in poll)
         for x, source in trials:
             if not _inside(x) or len(cache) >= max_evaluations:
                 continue
