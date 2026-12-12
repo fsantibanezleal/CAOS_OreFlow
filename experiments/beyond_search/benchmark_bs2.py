@@ -7,19 +7,28 @@ python experiments/beyond_search/benchmark_bs2.py --out D:/_Temp/oreflow-bs2-pil
 from __future__ import annotations
 
 import argparse
+import contextlib
+import importlib.metadata
+import io
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
+import scipy
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "data-pipeline"))
 
 from pipeline.cases.catalog import CASES  # noqa: E402
+from pipeline.engine.constants import constant  # noqa: E402
 from pipeline.io.contract import build_contract  # noqa: E402
-from pipeline.methods.optimization import optimize  # noqa: E402
+from pipeline.methods.optimization import Problem, _feasible, _starts, _summary, optimize  # noqa: E402
 from pipeline.methods.screen import Screen  # noqa: E402
 
 
@@ -39,26 +48,125 @@ def grouped_interval(rows: list[dict], field: str, seed: int = 20261212) -> dict
             "p025": float(np.quantile(boots, 0.025)), "p975": float(np.quantile(boots, 0.975))}
 
 
+def cobyqa_arm(case, base, contract, budget: int) -> dict:
+    """Run the installed SciPy COBYQA solver on the same exact Problem and GPS starts."""
+    from scipy.optimize import Bounds, NonlinearConstraint, minimize
+
+    problem = Problem(case, base, contract)
+    tolerance = float(constant("optimization.feasibility_tolerance"))
+    ids = problem.constraint_ids()
+
+    def constraints(x):
+        evaluation = problem.evaluate(x)
+        return [-1.0e6] * len(ids) if not evaluation["valid"] else [evaluation["relative"][key] for key in ids]
+
+    def objective(x):
+        evaluation = problem.evaluate(x)
+        return 1.0e6 if not evaluation["valid"] else -problem.objective(evaluation, 1.0)
+
+    scipy_constraint = [NonlinearConstraint(constraints, -tolerance, np.inf)]
+    starts = _starts(problem)
+    calls_per_start = max(4, budget // len(starts))
+    outcomes = []
+    for start in starts:
+        solved = minimize(objective, start, method="COBYQA", bounds=Bounds(0.0, 1.0), constraints=scipy_constraint,
+                          options={"maxfev": calls_per_start, "initial_tr_radius": 0.1,
+                                   "final_tr_radius": 1.0e-5, "feasibility_tol": tolerance})
+        end = problem.evaluate(solved.x)
+        outcomes.append({"summary": _summary(problem, end), "feasible": _feasible(end, tolerance),
+                         "success": bool(solved.success), "message": str(solved.message),
+                         "nfev": int(solved.nfev)})
+    feasible = [row["summary"] for row in outcomes if row["feasible"]]
+    best = max(feasible, key=lambda item: item["recovered_tph"]) if feasible else None
+    return {"version": __import__("scipy").__version__, "budget": budget, "evaluations": len(problem.cache),
+            "feasible": best is not None, "recovered_tph": best["recovered_tph"] if best else None,
+            "runs": outcomes}
+
+
+def omads_arm(case, base, contract, budget: int, omads, version: str, post_root: Path) -> dict:
+    """Use an isolated OMADS install as an external MADS comparator; never ship this GPL package."""
+    tolerance = float(constant("optimization.feasibility_tolerance"))
+    replicates = []
+    for seed in range(5):
+        problem = Problem(case, base, contract)
+        ids = problem.constraint_ids()
+        starts = _starts(problem)
+        calls_per_start = max(4, budget // len(starts))
+        outcomes = []
+        for index, start in enumerate(starts):
+            def blackbox(x):
+                evaluation = problem.evaluate(x)
+                if not evaluation["valid"]:
+                    return [1.0e6, [1.0] * len(ids)]
+                return [-problem.objective(evaluation, 1.0),
+                        [-evaluation["relative"][key] - tolerance for key in ids]]
+
+            run_dir = post_root / str(seed) / str(index)
+            run_dir.mkdir(parents=True, exist_ok=True)
+            data = {
+                "evaluator": {"blackbox": blackbox},
+                "param": {"name": f"oreflow-{case.id}-{seed}-{index}", "baseline": list(start),
+                          "lb": [0.0] * len(start), "ub": [1.0] * len(start),
+                          "scaling": [1.0] * len(start), "constraints_type": ["PB"] * len(ids),
+                          "post_dir": str(run_dir)},
+                "options": {"seed": 20261212 + seed, "budget": calls_per_start, "tol": 1.0e-5,
+                            "rich_direction": True, "opportunistic": True,
+                            "store_cache": True, "check_cache": True},
+                "search": {"type": "sampling", "s_method": "ACTIVE", "ns": 10},
+            }
+            with contextlib.redirect_stdout(io.StringIO()):
+                output, *_ = omads.main(data)
+            end = problem.evaluate(output["xmin"])
+            outcomes.append({"summary": _summary(problem, end), "feasible": _feasible(end, tolerance),
+                             "reported_evaluations": output.get("nbb_evals"), "fmin": output.get("fmin")})
+        feasible = [row["summary"] for row in outcomes if row["feasible"]]
+        best = max(feasible, key=lambda item: item["recovered_tph"]) if feasible else None
+        replicates.append({"seed": 20261212 + seed, "evaluations": len(problem.cache),
+                           "feasible": best is not None, "recovered_tph": best["recovered_tph"] if best else None,
+                           "runs": outcomes})
+    values = [row["recovered_tph"] for row in replicates if row["recovered_tph"] is not None]
+    return {"version": version, "budget_per_seed": budget,
+            "evaluations_median": float(np.median([row["evaluations"] for row in replicates])),
+            "feasibility_rate": sum(row["feasible"] for row in replicates) / len(replicates),
+            "recovered_tph_median": float(np.median(values)) if values else None,
+            "replicates": replicates}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--case", action="append", default=[])
+    parser.add_argument("--variant", action="append", default=[],
+                        help="optional variant ID filter for pilots; omit for every committed variant")
+    parser.add_argument("--omads-path", type=Path, default=None,
+                        help="isolated OMADS installation path (GPL-3.0-or-later; never a product dependency)")
     args = parser.parse_args()
     output = args.out.resolve()
     if output.exists():
         raise SystemExit(f"refusing to overwrite existing experiment output: {output}")
     contract = build_contract()
-    models = Path(__import__("os").environ.get("OF_MODELS", ROOT / "models")).resolve()
+    models = Path(os.environ.get("OF_MODELS", ROOT / "models")).resolve()
     screen = Screen(models)
+    omads_path = args.omads_path or (Path(os.environ["OMADS_PATH"]) if os.environ.get("OMADS_PATH") else None)
+    if omads_path:
+        sys.path.insert(0, str(omads_path.resolve()))
+        from OMADS import mads as omads
+        omads_version = importlib.metadata.version("OMADS")
+    else:
+        omads, omads_version = None, None
     selected = [case for case in CASES if not args.case or case.id in set(args.case)]
     if args.case and {case.id for case in selected} != set(args.case):
         raise SystemExit("one or more requested case IDs are unknown")
+    known_variants = {variant["id"] for case in selected for variant in case.variants}
+    if args.variant and not set(args.variant) <= known_variants:
+        raise SystemExit("one or more requested variant IDs are unknown for the selected cases")
     rows: list[dict] = []
     for case in selected:
         record_path = ROOT / "data" / "derived" / "cases" / f"{case.id}.json"
         artifact = json.loads(record_path.read_text(encoding="utf-8"))
         variants = {item["id"]: item for item in artifact["variants"]}
-        for variant in case.variants:
+        selected_variants = [variant for variant in case.variants if not args.variant or variant["id"] in set(args.variant)]
+        for variant in selected_variants:
             stored = variants[variant["id"]]
             base = case.nominal.with_values(**stored["point"])
             old = stored["methods"]["optimization"]
@@ -72,9 +180,27 @@ def main() -> int:
             started = time.perf_counter()
             result = optimize(case, base, contract, path=False, screen=screen, candidate_method="bs2-ranked-poll")
             elapsed = time.perf_counter() - started
+            cobyqa_started = time.perf_counter()
+            cobyqa = cobyqa_arm(case, base, contract, int(gps["evaluations"]))
+            cobyqa["wall_seconds"] = time.perf_counter() - cobyqa_started
+            omads_record = None
+            if omads is not None:
+                omads_started = time.perf_counter()
+                omads_record = omads_arm(case, base, contract, int(gps["evaluations"]), omads, omads_version,
+                                         output.parent / "omads-post" / case.id / variant["id"])
+                omads_record["wall_seconds"] = time.perf_counter() - omads_started
             candidate_recovery = result.get("optimum", {}).get("recovered_tph")
             gps_recovery = gps.get("optimum", {}).get("recovered_tph")
             difference = (result["evaluations"] - gps["evaluations"]) / max(1, gps["evaluations"])
+            cobyqa_difference = (cobyqa["evaluations"] - gps["evaluations"]) / max(1, gps["evaluations"])
+            cobyqa_recovery = cobyqa["recovered_tph"]
+            cobyqa_loss = ((cobyqa_recovery - candidate_recovery) / max(abs(cobyqa_recovery), 1.0e-12)
+                            if candidate_recovery is not None and cobyqa_recovery is not None else None)
+            omads_difference = ((omads_record["evaluations_median"] - gps["evaluations"]) / max(1, gps["evaluations"])
+                                if omads_record else None)
+            omads_recovery = omads_record["recovered_tph_median"] if omads_record else None
+            omads_loss = ((omads_recovery - candidate_recovery) / max(abs(omads_recovery), 1.0e-12)
+                          if candidate_recovery is not None and omads_recovery is not None else None)
             relative_loss = None
             if candidate_recovery is not None and gps_recovery is not None:
                 relative_loss = (gps_recovery - candidate_recovery) / max(abs(gps_recovery), 1e-12)
@@ -95,11 +221,17 @@ def main() -> int:
                 "relative_recovery_loss_vs_gps": relative_loss,
                 "candidate_wall_seconds": elapsed,
                 "gps_wall_seconds": gps_elapsed,
+                "evaluation_difference_fraction_vs_cobyqa": cobyqa_difference,
+                "candidate_recovery_loss_vs_cobyqa": cobyqa_loss,
+                "evaluation_difference_fraction_vs_omads": omads_difference,
+                "candidate_recovery_loss_vs_omads": omads_loss,
+                "cobyqa": cobyqa,
+                "omads": omads_record,
                 "historical_gps_evaluations": baseline.get("evaluations", old["evaluations"]),
                 "historical_gps_recovered_tph": baseline.get("recovered_tph"),
                 "poll_order_disabled": result.get("poll_order_disabled"),
             })
-        print(f"completed {case.id}: {len(rows)}/{len(selected) * len(case.variants)} variants", flush=True)
+        print(f"completed {case.id}: {len(rows)} variants", flush=True)
     summary = {
         "schema": "oreflow.bs2-poll-pilot/v1",
         "claim_status": "pilot; no acceptance decision",
@@ -107,8 +239,13 @@ def main() -> int:
         "case_ids": [case.id for case in selected],
         "variant_count": len(rows),
         "screen_applicable": sum(row["screen_applicable"] for row in rows),
+        "comparator_versions": {"scipy": scipy.__version__, "omads": omads_version},
         "paired_evaluation_difference_fraction_by_case": grouped_interval(rows, "evaluation_difference_fraction_vs_gps"),
         "paired_relative_recovery_loss_by_case": grouped_interval(rows, "relative_recovery_loss_vs_gps"),
+        "paired_evaluation_difference_vs_cobyqa_by_case": grouped_interval(rows, "evaluation_difference_fraction_vs_cobyqa"),
+        "paired_recovery_loss_vs_cobyqa_by_case": grouped_interval(rows, "candidate_recovery_loss_vs_cobyqa"),
+        "paired_evaluation_difference_vs_omads_by_case": grouped_interval(rows, "evaluation_difference_fraction_vs_omads"),
+        "paired_recovery_loss_vs_omads_by_case": grouped_interval(rows, "candidate_recovery_loss_vs_omads"),
         "rows": rows,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
