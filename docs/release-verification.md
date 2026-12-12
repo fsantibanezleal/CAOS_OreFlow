@@ -3,6 +3,24 @@
 This file is the release gate for OreFlow. It separates reproducibility evidence from serving evidence so a green local build is not mistaken for a live deployment. The newest release is first; each section records what was checked, where and when.
 
 
+## 0.11.002, release candidate, 2026-12-12
+
+### Scientific and reproducibility record
+
+- `VERSION` is 0.11.002 and `.template-version` records CAOS Product Template 0.15.017 (`v0.15.017`). The release remains on the ML VPS deployment class; its product domain is `oreflow.ml.fasl-work.com`.
+- The release contains 12 process cases and 96 controlled case/variant runs. The updated pipeline supports restartable, fingerprint-checked checkpoints for expensive stages; the measured iron-plant lane evaluates lag-aware forward forecasts under its chronological embargo; sample-specific GeoMet optimization uses the exact engine and keeps the learned screen disabled outside its training envelope. Negative candidates and split rules remain represented in the records and report.
+- The technical report was published to Zenodo as record 24690915, version DOI [10.5281/zenodo.24690915](https://doi.org/10.5281/zenodo.24690915), concept DOI [10.5281/zenodo.23783845](https://doi.org/10.5281/zenodo.23783845). The frozen PDF is 366,361 bytes, MD5 `30a314800dc0ef82db0396cb1cbbd73e`, SHA-256 `d9e6cc151217fccf208c1c928c8c8fb5c10d05e1204f6fe47d13f29529f50cbc`. The publication workflow passed 42 gates; a fresh unauthenticated download matched the frozen file hash.
+
+### Local verification
+
+- Develop commit `14b81a50c40188ed177261d0aafde6a14d07742a` passed GitHub CI run [49029741349](https://github.com/fsantibanezleal/CAOS_OreFlow/actions/runs/49029741349): checks, web, product-plants and guards.
+- The full local Python test suite, framework examples, API examples, Ruff, contract/artifact/release guards, TypeScript, production build and 653 frontend tests passed. Four bilingual notebook outputs were refreshed against current committed records; all 32 EN/ES notebooks then executed in fresh kernels with no source edits required.
+- The production-built app served by the local FastAPI service passed the full browser gate: **1,346/1,346 checks**, zero failures. It covered 1280×800, 1600×900, 1920×1080, 2560×1440 and four phone/tablet states, both themes and languages, the workbench/Focus controls, all content routes, accessibility and layout probes, state transitions, mathematical render checks, and browser console. Captures were reviewed. `gate.json` and screenshots remain in the external validation directory `D:\_Temp\oreflow-release-gate-20261212` and are not committed as product content.
+- The production build emits the existing advisory that the main JavaScript chunk exceeds 500 kB; typecheck, build and tests pass. This is recorded as a bundle-size advisory, not a failed build.
+
+### Remote release gates
+
+- Release PR #151 (`develop` → `main`) is open. Exact-main CI, tag `v0.11.002`, VPS deployment, and public HTTPS/API/direct-route/browser verification remain pending. This section does not claim a live 0.11.002 deployment; update it with the exact main SHA and public evidence after those checks complete.
 ## 0.11.001, maintenance verification, 2026-11-30
 
 ### Maintained behavior
