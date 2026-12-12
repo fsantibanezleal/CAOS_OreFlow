@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "data-pipeline"))
 from pipeline import pipeline  # noqa: E402
 from pipeline.io.storage import checkpoint_directory, resolve_root  # noqa: E402
 from pipeline.methods import learning  # noqa: E402
+from pipeline.stage_checkpoints import StageCheckpoints, bake_fingerprint  # noqa: E402
 
 
 def _canonical(value: Any) -> bytes:
@@ -85,6 +86,7 @@ def main() -> None:
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--models-root", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--reuse-stage-fingerprint", help="migrate validated case checkpoints from a prior bake fingerprint")
     parser.add_argument("--validate-only", action="store_true",
                         help="verify learning checkpoints and exports without running the remaining bake")
     args = parser.parse_args()
@@ -99,6 +101,16 @@ def main() -> None:
     if args.validate_only:
         return
 
+    stage_root = models_root / "oreflow" / "pipeline-stages"
+    if args.reuse_stage_fingerprint:
+        old_cache = StageCheckpoints(stage_root, args.reuse_stage_fingerprint)
+        new_fingerprint = bake_fingerprint(ROOT, models_dir, record["contract_digest"])
+        new_cache = StageCheckpoints(stage_root, new_fingerprint)
+        migrated = old_cache.migrate_cases_to(
+            new_cache, [case.id for case in pipeline.CASES],
+            lambda value, case_id: pipeline._validate_case_checkpoint(value, case_id, record["contract_digest"]))
+        print(f"migrated {migrated} validated case checkpoints to fingerprint {new_fingerprint}")
+
     original_run = learning.run
 
     def verified_completed_run(contract: dict[str, Any], destination: Path, **_: Any) -> dict[str, Any]:
@@ -112,7 +124,7 @@ def main() -> None:
     try:
         result = pipeline.run_all(workers=args.workers,
                                   checkpoint_dir=checkpoint_directory(models_root),
-                                  stage_checkpoint_dir=models_root / "oreflow" / "pipeline-stages")
+                                  stage_checkpoint_dir=stage_root)
     finally:
         learning.run = original_run
     print(f"full release bake validated: {result['passed']}; stages: {', '.join(result['stages'])}")

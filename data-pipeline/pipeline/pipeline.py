@@ -183,13 +183,13 @@ def run_all(output: Path | None = None, models: Path | None = None, workers: int
         # not on the method records, so it is taken from an earlier bake (with the models directory it exported)
         # and marked. check_artifacts.py fails any committed record so marked: release records come from a full bake
         _log(f"learning: reused from {reuse_learning} (development bake)")
-        record = json.loads(Path(reuse_learning).read_text(encoding="utf-8"))
-        record["reused"] = {"from_contract_digest": record.get("contract_digest"), "from_engine_version": record.get("engine_version")}
+        learning_record = json.loads(Path(reuse_learning).read_text(encoding="utf-8"))
+        learning_record["reused"] = {"from_contract_digest": learning_record.get("contract_digest"), "from_engine_version": learning_record.get("engine_version")}
     else:
         _log("learning: design, protocols and exports")
-        record = learning.run(contract, models_dir, learning_workers=learning_workers, checkpoint_dir=checkpoint_dir)
-    record["engine_version"], record["contract_digest"] = __version__, digest
-    write_json(derived / "learning.json", record)
+        learning_record = learning.run(contract, models_dir, learning_workers=learning_workers, checkpoint_dir=checkpoint_dir)
+    learning_record["engine_version"], learning_record["contract_digest"] = __version__, digest
+    write_json(derived / "learning.json", learning_record)
     timings["learning"] = time.perf_counter() - t
 
     _log(f"learning done ({time.perf_counter() - t:.0f}s)")
@@ -244,7 +244,7 @@ def run_all(output: Path | None = None, models: Path | None = None, workers: int
     timings["cases"] = time.perf_counter() - t
 
     t = time.perf_counter()
-    bench = benchmark.build(artifacts, oracles.all_oracles(), record, derived, __version__, digest)
+    bench = benchmark.build(artifacts, oracles.all_oracles(), learning_record, derived, __version__, digest)
     write_json(derived / "benchmark.json", bench)
     timings["benchmark"] = time.perf_counter() - t
 

@@ -41,6 +41,25 @@ def test_stage_checkpoint_rejects_invalid_job_id(tmp_path):
         cache.load("cases", "../case_a", validate_case)
 
 
+def test_migrate_cases_to_new_bake_identity(tmp_path):
+    source = StageCheckpoints(tmp_path / "cache", "a" * 64)
+    target = StageCheckpoints(tmp_path / "cache", "b" * 64)
+    expected = {"case_id": "case_a", "metrics": {"recovery": 81.25}}
+    source.save("cases", "case_a", expected, validate_case)
+
+    assert source.migrate_cases_to(target, ["case_a"], lambda value, _: validate_case(value)) == 1
+    assert target.load("cases", "case_a", validate_case) == expected
+
+
+def test_migrate_cases_to_requires_complete_source(tmp_path):
+    source = StageCheckpoints(tmp_path / "cache", "a" * 64)
+    target = StageCheckpoints(tmp_path / "cache", "b" * 64)
+    source.save("cases", "case_a", {"case_id": "case_a"}, validate_case)
+
+    with pytest.raises(ValueError, match="cannot migrate incomplete prior case bake"):
+        source.migrate_cases_to(target, ["case_a", "case_b"], lambda value, _: validate_case(value))
+
+
 def test_bake_fingerprint_uses_repository_root_precompute_lock(tmp_path):
     repository = tmp_path / "repo"
     pipeline = repository / "data-pipeline" / "pipeline"

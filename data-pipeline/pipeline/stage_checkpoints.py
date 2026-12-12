@@ -116,3 +116,17 @@ class StageCheckpoints:
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
+
+    def migrate_cases_to(self, target: "StageCheckpoints", case_ids: list[str],
+                         validate: Callable[[dict[str, Any], str], None]) -> int:
+        """Copy validated case results to a new bake identity after an orchestration-only fix."""
+        if self.root == target.root:
+            raise ValueError("source and destination checkpoint identities must differ")
+        for case_id in case_ids:
+            def check(value: dict[str, Any], current_case_id: str = case_id) -> None:
+                validate(value, current_case_id)
+            result = self.load("cases", case_id, check)
+            if result is None:
+                raise ValueError(f"cannot migrate incomplete prior case bake: {case_id}")
+            target.save("cases", case_id, result, check)
+        return len(case_ids)
