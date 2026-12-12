@@ -43,7 +43,7 @@ def bake_fingerprint(repo_root: Path, models_dir: Path, contract_digest: str) ->
     # The precompute lock is a repository-root input (see scripts/setup.ps1).
     # Keeping it in the bake fingerprint ensures cache invalidation tracks the
     # exact runtime used by the offline pipeline.
-    sources += [root / "VERSION", root / "requirements-precompute.txt"]
+    sources += [root / "VERSION", root / "requirements-precompute.txt", root / "scripts" / "check_artifacts.py"]
     absent = [str(path) for path in sources if not path.is_file()]
     if absent:
         raise FileNotFoundError("Cannot fingerprint bake inputs; missing: " + ", ".join(absent))

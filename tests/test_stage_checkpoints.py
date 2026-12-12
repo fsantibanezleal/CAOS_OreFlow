@@ -47,6 +47,8 @@ def test_bake_fingerprint_uses_repository_root_precompute_lock(tmp_path):
     pipeline.mkdir(parents=True)
     (pipeline / "engine.py").write_text("# pinned engine\n", encoding="utf-8")
     (repository / "VERSION").write_text("0.11.002\n", encoding="utf-8")
+    (repository / "scripts").mkdir()
+    (repository / "scripts" / "check_artifacts.py").write_text("# artifact checker\n", encoding="utf-8")
     lock = repository / "requirements-precompute.txt"
     lock.write_text("numpy==2.2.6\n", encoding="utf-8")
     models = tmp_path / "models"
@@ -58,3 +60,22 @@ def test_bake_fingerprint_uses_repository_root_precompute_lock(tmp_path):
     first = bake_fingerprint(repository, models, "a" * 64)
     lock.write_text("numpy==2.2.7\n", encoding="utf-8")
     assert bake_fingerprint(repository, models, "a" * 64) != first
+    lock.write_text("numpy==2.2.6\n", encoding="utf-8")
+    checker = repository / "scripts" / "check_artifacts.py"
+    checker.write_text("# stricter artifact checker\n", encoding="utf-8")
+    assert bake_fingerprint(repository, models, "a" * 64) != first
+
+
+def test_study_quantiles_are_ordered_within_each_seed_not_across_seeds():
+    from pipeline.pipeline import _validate_seed_quantile_order
+
+    rows = [
+        {"recovery_pct": {"p05": 20.0, "p50": 40.0, "p95": 60.0},
+         "concentrate_grade": {"p05": 2.0, "p50": 4.0, "p95": 6.0}},
+        {"recovery_pct": {"p05": 10.0, "p50": 30.0, "p95": 50.0},
+         "concentrate_grade": {"p05": 1.0, "p50": 3.0, "p95": 5.0}},
+    ]
+    _validate_seed_quantile_order(rows, "test_case")
+    rows[1]["recovery_pct"]["p50"] = 5.0
+    with pytest.raises(ValueError, match="quantiles are unordered"):
+        _validate_seed_quantile_order(rows, "test_case")

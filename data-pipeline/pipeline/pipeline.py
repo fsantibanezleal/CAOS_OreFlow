@@ -71,6 +71,14 @@ def _validate_case_checkpoint(record: dict[str, Any], case_id: str, digest: str)
         raise ValueError(f"case checkpoint failed scientific artifact checks: {case_id}: {errors[:5]}")
 
 
+def _validate_seed_quantile_order(rows: list[dict[str, Any]], case_id: str) -> None:
+    for output in ("recovery_pct", "concentrate_grade"):
+        for row in rows:
+            quantiles = row.get(output, {})
+            if not quantiles.get("p05", float("nan")) <= quantiles.get("p50", float("nan")) <= quantiles.get("p95", float("nan")):
+                raise ValueError(f"uncertainty quantiles are unordered in checkpoint: {case_id}:{output}")
+
+
 def _validate_study_checkpoint(record: dict[str, Any], case_id: str) -> None:
     from .engine.constants import constant
     study = record.get("seed_study", {})
@@ -106,8 +114,7 @@ def _validate_study_checkpoint(record: dict[str, Any], case_id: str) -> None:
                 raise ValueError(f"non-finite uncertainty seed checkpoint: {case_id}:{output}:{quantile}")
             if abs(study["spread"][output][quantile] - (max(values) - min(values))) > 1e-12:
                 raise ValueError(f"uncertainty spread mismatch in checkpoint: {case_id}:{output}:{quantile}")
-            if not values[0] <= values[1] <= values[2]:
-                raise ValueError(f"uncertainty quantiles are unordered in checkpoint: {case_id}:{output}")
+    _validate_seed_quantile_order(rows, case_id)
     probabilities = [row.get("all_constraints") for row in rows]
     if (study.get("design") != "Latin hypercube" or study.get("generator") != "SplitMix64"
             or not all(isinstance(value, (int, float)) and 0.0 <= value <= 1.0 for value in probabilities)
