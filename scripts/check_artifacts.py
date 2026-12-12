@@ -25,6 +25,7 @@ N_CASES, N_VARIANTS = 12, 96
 BALANCE_TOLERANCE = 1e-9          # PE-02
 KINETIC_MODELS = ["first_order", "kelsall", "klimpel", "gamma", "stretched_exponential"]
 LEARNING_MODELS = ["ridge", "random_forest", "hist_gradient_boosting", "gaussian_process", "mlp"]
+UNCERTAINTY_INPUT_ORDER = ("work_index", "head_grade", "liberation_size", "floatability")
 BENCHMARK_METRICS = ("recovery_pct", "concentrate_grade", "head_grade", "recovered_primary_tph",
                      "specific_energy_total_kwh_t", "mill_power_kw", "p80_um", "water_intensity_m3_t")
 
@@ -50,6 +51,31 @@ def _constant(key: str):
 def _relative(a: float, b: float) -> float:
     scale = max(abs(a), abs(b))
     return abs(a - b) / scale if scale > 0.0 else 0.0
+
+
+def check_uncertainty_design(unc: dict) -> list[str]:
+    """Check LHS columns by their declared semantic order, independent of JSON object key order.
+
+    Stage checkpoint envelopes use canonical sorted-key JSON for stable hashes. That serialization
+    reorders ``inputs`` while the factor matrix columns retain ``inputs_for`` order. The input names
+    are a contract, so sorting dictionary values silently compares different columns.
+    """
+    errors: list[str] = []
+    if unc.get("samples") != _constant("uncertainty.samples"):
+        return ["uncertainty sample count"]
+    if (unc.get("design") != "Latin hypercube" or unc.get("generator") != "SplitMix64"
+            or unc.get("seed") != _constant("uncertainty.seed")):
+        return ["uncertainty design, generator or seed"]
+    inputs = unc.get("inputs", {})
+    names = [name for name in UNCERTAINTY_INPUT_ORDER if name in inputs]
+    if set(names) != set(inputs):
+        return ["uncertainty input names"]
+    widths = [float(inputs[name]["half_width"]) for name in names]
+    unit = _sampling().latin_hypercube(int(unc["samples"]), len(widths), int(unc["seed"]))
+    expected = [[(1.0 - w) + (2.0 * w) * u for w, u in zip(widths, row)] for row in unit]
+    if expected != unc.get("factors"):
+        errors.append("uncertainty factors are not the declared design")
+    return errors
 
 
 def _finite(value) -> bool:
@@ -183,17 +209,8 @@ def check_variant(case_id: str, family: str, variant: dict) -> list[str]:
                 or sum(s.get("evaluations", 0) for s in opt.get("starts", [])) != opt.get("evaluations")):
             errors.append(f"{where}: evaluation counts with and without the screen")
     unc = methods.get("uncertainty", {})
-    if unc.get("samples") != _constant("uncertainty.samples"):
-        errors.append(f"{where}: uncertainty sample count")
-    # UQ-04: the factors are the SplitMix64 Latin hypercube of the declared seed, reproduced bit for bit
-    if unc.get("design") != "Latin hypercube" or unc.get("generator") != "SplitMix64" or unc.get("seed") != _constant("uncertainty.seed"):
-        errors.append(f"{where}: uncertainty design, generator or seed")
-    else:
-        widths = [float(v["half_width"]) for v in unc["inputs"].values()]
-        unit = _sampling().latin_hypercube(int(unc["samples"]), len(widths), int(unc["seed"]))
-        expected = [[(1.0 - w) + (2.0 * w) * u for w, u in zip(widths, row)] for row in unit]
-        if expected != unc.get("factors"):
-            errors.append(f"{where}: uncertainty factors are not the declared design")
+    # UQ-04: factor columns follow the declared semantic input order, not serialized JSON key order.
+    errors.extend(f"{where}: {error}" for error in check_uncertainty_design(unc))
     # E-01: draws with no steady state are counted by code, and the outputs hold exactly the solved draws
     refused = unc.get("refused")
     solved = int(unc.get("samples", 0)) - sum((refused or {}).values())

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -98,6 +99,30 @@ def test_splitmix64_vector():
 
     rng = SplitMix64(1234567)
     assert [rng.next_int() for _ in range(5)] == SPLITMIX64_1234567  # Vigna's splitmix64.c; Rosetta Code's task
+
+
+def test_artifact_gate_uses_uncertainty_input_names_not_json_key_order():
+    import runpy
+    from pipeline.methods.sampling import latin_hypercube
+
+    names = inputs_for(CASE_BY_ID["copper_porphyry_soft"])
+    widths = {name: float(constant("uncertainty.half_widths")[name]) for name in names}
+    unit = latin_hypercube(int(constant("uncertainty.samples")), len(names), int(constant("uncertainty.seed")))
+    factors = [[(1.0 - widths[name]) + 2.0 * widths[name] * row[index]
+                for index, name in enumerate(names)] for row in unit]
+    record = {
+        "samples": int(constant("uncertainty.samples")),
+        "seed": int(constant("uncertainty.seed")),
+        "design": "Latin hypercube",
+        "generator": "SplitMix64",
+        "inputs": {name: {"half_width": widths[name]} for name in names},
+        "factors": factors,
+    }
+    # The external checkpoint envelope uses canonical sorted-key JSON; the actual factor columns
+    # remain in the input contract order and must still validate after a round trip.
+    canonical = json.loads(json.dumps(record, sort_keys=True))
+    gate = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/check_artifacts.py"))
+    assert gate["check_uncertainty_design"](canonical) == []
 
 
 def test_uniform_bits():
