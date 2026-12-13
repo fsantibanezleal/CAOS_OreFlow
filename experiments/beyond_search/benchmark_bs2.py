@@ -51,6 +51,13 @@ def grouped_interval(rows: list[dict], field: str, seed: int = 20261212) -> dict
             "p025": float(np.quantile(boots, 0.025)), "p975": float(np.quantile(boots, 0.975))}
 
 
+def recovered_tph(record: dict[str, Any]) -> float | None:
+    """Return a feasible optimizer endpoint when one exists."""
+    optimum = record.get("optimum") or {}
+    value = optimum.get("recovered_tph")
+    return float(value) if value is not None else None
+
+
 def cobyqa_arm(case, base, contract, budget: int) -> dict:
     """Run the installed SciPy COBYQA solver on the same exact Problem and GPS starts."""
     from scipy.optimize import Bounds, NonlinearConstraint, minimize
@@ -231,8 +238,8 @@ def main() -> int:
                 omads_record = omads_arm(case, base, contract, int(gps["evaluations"]), omads, omads_version,
                                          output.parent / "omads-post" / case.id / variant["id"])
                 omads_record["wall_seconds"] = time.perf_counter() - omads_started
-            candidate_recovery = result.get("optimum", {}).get("recovered_tph")
-            gps_recovery = gps.get("optimum", {}).get("recovered_tph")
+            candidate_recovery = recovered_tph(result)
+            gps_recovery = recovered_tph(gps)
             difference = (result["evaluations"] - gps["evaluations"]) / max(1, gps["evaluations"])
             cobyqa_difference = (cobyqa["evaluations"] - gps["evaluations"]) / max(1, gps["evaluations"])
             cobyqa_recovery = cobyqa["recovered_tph"]
