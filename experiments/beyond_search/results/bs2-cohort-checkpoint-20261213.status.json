@@ -2,7 +2,7 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 44,
+  "completed_variants": 46,
   "planned_variants": 72,
   "case_groups_with_rows": 9,
   "fully_completed_cases": 4,
@@ -197,6 +197,14 @@
     {
       "case_id": "zinc_sulfide",
       "variant_id": "nominal"
+    },
+    {
+      "case_id": "zinc_sulfide",
+      "variant_id": "harder_ore"
+    },
+    {
+      "case_id": "zinc_sulfide",
+      "variant_id": "coarser_grind"
     }
   ],
   "descriptive_case_summaries": {
@@ -281,15 +289,15 @@
       "exact_recovery_matches": 5
     },
     "zinc_sulfide": {
-      "variants": 1,
+      "variants": 3,
       "candidate_fewer_call_variants": 0,
       "candidate_more_call_variants": 0,
-      "candidate_equal_call_variants": 1,
-      "gps_evaluations_total": 425,
-      "candidate_evaluations_total": 425,
+      "candidate_equal_call_variants": 3,
+      "gps_evaluations_total": 1257,
+      "candidate_evaluations_total": 1257,
       "candidate_minus_gps_calls_total": 0,
-      "exact_recovery_matches": 1
+      "exact_recovery_matches": 3
     }
   },
-  "next_action": "continue zinc_sulfide from 1/6 variants; 3 ores untouched and 28 variants remain; no grouped acceptance decision"
+  "next_action": "continue zinc_sulfide from 3/6 variants; 3 ores untouched and 26 variants remain; no grouped acceptance decision"
 }
