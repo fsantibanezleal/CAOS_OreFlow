@@ -2,10 +2,10 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 1,
+  "completed_variants": 2,
   "planned_variants": 72,
-  "completed_cases": 1,
-  "planned_cases": 12,
+  "case_groups_with_rows": 1,
+  "fully_completed_cases": 0,
   "source_revision": "7735f68443c1d42c58fc5d807e9d940af53367f7",
   "variant_ids": [
     "nominal",
@@ -21,5 +21,15 @@
     "SciPy COBYQA",
     "OMADS 2612.1 direct poll, five seeds"
   ],
-  "next_action": "continue the same paired run; do not interpret this single row as acceptance evidence"
+  "checkpoint_rows": [
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "nominal"
+    },
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "harder_ore"
+    }
+  ],
+  "next_action": "continue the same paired run; do not interpret this incomplete cohort as acceptance evidence"
 }
