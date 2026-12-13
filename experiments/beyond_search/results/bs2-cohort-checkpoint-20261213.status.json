@@ -2,10 +2,10 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 42,
+  "completed_variants": 43,
   "planned_variants": 72,
   "case_groups_with_rows": 8,
-  "fully_completed_cases": 3,
+  "fully_completed_cases": 4,
   "source_revision": "7735f68443c1d42c58fc5d807e9d940af53367f7",
   "variant_ids": [
     "nominal",
@@ -189,6 +189,10 @@
     {
       "case_id": "copper_oxide",
       "variant_id": "more_collector"
+    },
+    {
+      "case_id": "copper_oxide",
+      "variant_id": "more_air"
     }
   ],
   "descriptive_case_summaries": {
@@ -203,14 +207,14 @@
       "exact_recovery_matches": 6
     },
     "copper_oxide": {
-      "variants": 5,
-      "candidate_fewer_call_variants": 2,
+      "variants": 6,
+      "candidate_fewer_call_variants": 3,
       "candidate_more_call_variants": 2,
       "candidate_equal_call_variants": 1,
-      "gps_evaluations_total": 1925,
-      "candidate_evaluations_total": 1920,
-      "candidate_minus_gps_calls_total": -5,
-      "exact_recovery_matches": 5
+      "gps_evaluations_total": 2357,
+      "candidate_evaluations_total": 2350,
+      "candidate_minus_gps_calls_total": -7,
+      "exact_recovery_matches": 6
     },
     "copper_porphyry_hard": {
       "variants": 6,
@@ -273,5 +277,5 @@
       "exact_recovery_matches": 5
     }
   },
-  "next_action": "continue copper_oxide from 5/6 variants; 4 ores untouched and 30 variants remain; no grouped acceptance decision"
+  "next_action": "continue zinc_sulfide from 0/6 variants; 4 ores have no rows, 29 variants remain; no grouped acceptance decision"
 }
