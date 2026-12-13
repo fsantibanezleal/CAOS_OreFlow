@@ -1,0 +1,25 @@
+{
+  "schema": "oreflow.bs2-cohort-checkpoint/v1",
+  "status": "incomplete",
+  "claim_status": "no acceptance decision",
+  "completed_variants": 1,
+  "planned_variants": 72,
+  "completed_cases": 1,
+  "planned_cases": 12,
+  "source_revision": "7735f68443c1d42c58fc5d807e9d940af53367f7",
+  "variant_ids": [
+    "nominal",
+    "harder_ore",
+    "coarser_grind",
+    "higher_throughput",
+    "more_collector",
+    "more_air"
+  ],
+  "arms": [
+    "GPS progressive barrier",
+    "confidence-gated ranked poll",
+    "SciPy COBYQA",
+    "OMADS 2612.1 direct poll, five seeds"
+  ],
+  "next_action": "continue the same paired run; do not interpret this single row as acceptance evidence"
+}
