@@ -2,10 +2,10 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 5,
+  "completed_variants": 6,
   "planned_variants": 72,
   "case_groups_with_rows": 1,
-  "fully_completed_cases": 0,
+  "fully_completed_cases": 1,
   "source_revision": "7735f68443c1d42c58fc5d807e9d940af53367f7",
   "variant_ids": [
     "nominal",
@@ -41,7 +41,23 @@
     {
       "case_id": "copper_porphyry_soft",
       "variant_id": "more_collector"
+    },
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "more_air"
     }
   ],
-  "next_action": "continue the same paired run; do not interpret this incomplete cohort as acceptance evidence"
+  "descriptive_case_summaries": {
+    "copper_porphyry_soft": {
+      "variants": 6,
+      "candidate_fewer_call_variants": 3,
+      "candidate_more_call_variants": 3,
+      "candidate_equal_call_variants": 0,
+      "gps_evaluations_total": 1609,
+      "candidate_evaluations_total": 1592,
+      "candidate_minus_gps_calls_total": -17,
+      "exact_recovery_matches": 6
+    }
+  },
+  "next_action": "continue the same paired run; one ore is not a grouped acceptance cohort"
 }
