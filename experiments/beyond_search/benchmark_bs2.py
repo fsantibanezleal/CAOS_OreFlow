@@ -91,6 +91,7 @@ def omads_arm(case, base, contract, budget: int, omads, version: str, post_root:
     tolerance = float(constant("optimization.feasibility_tolerance"))
     replicates = []
     for seed in range(5):
+        seed_started = time.perf_counter()
         problem = Problem(case, base, contract)
         ids = problem.constraint_ids()
         starts = _starts(problem)
@@ -121,10 +122,13 @@ def omads_arm(case, base, contract, budget: int, omads, version: str, post_root:
         end = problem.evaluate(output["xmin"])
         replicates.append({"seed": 20261212 + seed, "evaluations": len(problem.cache),
                            "feasible": _feasible(end, tolerance), "recovered_tph": _summary(problem, end)["recovered_tph"],
-                           "reported_evaluations": output.get("nbb_evals"), "status": output.get("stop_reason")})
+                           "reported_evaluations": output.get("nbb_evals"), "status": output.get("stop_reason"),
+                           "wall_seconds": time.perf_counter() - seed_started})
     values = [row["recovered_tph"] for row in replicates if row["recovered_tph"] is not None]
     return {"version": version, "budget_per_seed": budget,
             "evaluations_median": float(np.median([row["evaluations"] for row in replicates])),
+            "wall_seconds_median": float(np.median([row["wall_seconds"] for row in replicates])),
+            "wall_seconds_total": sum(row["wall_seconds"] for row in replicates),
             "feasibility_rate": sum(row["feasible"] for row in replicates) / len(replicates),
             "recovered_tph_median": float(np.median(values)) if values else None,
             "replicates": replicates}
