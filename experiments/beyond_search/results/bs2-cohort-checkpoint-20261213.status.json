@@ -2,7 +2,7 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 4,
+  "completed_variants": 5,
   "planned_variants": 72,
   "case_groups_with_rows": 1,
   "fully_completed_cases": 0,
@@ -37,6 +37,10 @@
     {
       "case_id": "copper_porphyry_soft",
       "variant_id": "higher_throughput"
+    },
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "more_collector"
     }
   ],
   "next_action": "continue the same paired run; do not interpret this incomplete cohort as acceptance evidence"
