@@ -312,7 +312,7 @@ L_{M,i}=\frac{M_{GPS,i}-M_{rank,i}}{\max(|M_{GPS,i}|,\varepsilon)}.
 
 Negative $\Delta N$ denotes fewer distinct cached engine states; positive $L_M$ denotes lower recovered metal for the ranked arm. The call count is not a time proxy. Wall time is measured end to end and includes the search loop and screen inference; model loading and unrelated notebook work are recorded separately where available. A candidate passes only if grouped case evidence shows lower exact-engine cost than the strongest matched comparator while satisfying the frozen non-inferiority margin for recovery and feasibility. A favorable mean over one selected case, a surrogate residual, a lower step count, or a faster model forward pass cannot pass this gate.
 
-The recorded single-case pilot uses the nominal variant of the authored copper-porphyry soft case. The GPS arm made 266 exact evaluations and recovered 5.195311 t/h in 61.29 seconds. Confidence-ranked polling made 267 evaluations, returned the same recovered metal, and took 123.54 seconds. The screen therefore added one exact state and approximately doubled elapsed time in this run. The paired difference is
+The recorded single-case pilot uses the nominal variant of the authored copper-porphyry soft case. The GPS arm made 266 exact evaluations and recovered 5.195311 t/h in 90.67 seconds. Confidence-ranked polling made 267 evaluations, returned the same recovered metal, and took 158.59 seconds. The screen therefore added one exact state and took 1.75 times the elapsed time in this run. The host had substantial concurrent Python CPU load, so these wall times are descriptive and not an acceptance comparison. The paired difference is
 
 \begin{equation}
 \Delta N_{pilot}=267-266=1,\qquad L_{M,pilot}=0.
@@ -321,12 +321,12 @@ The recorded single-case pilot uses the nominal variant of the authored copper-p
 The wall-time ratio, descriptive for one machine and one run, is
 
 \begin{equation}
-R_{time}=\frac{123.54}{61.29}=2.02.
+R_{time}=\frac{158.59}{90.67}=1.75.
 \end{equation}
 
 This is a negative result for the candidate's cost hypothesis on the tested variant, even though its endpoint matches GPS. It is not a grouped acceptance experiment and cannot identify whether overhead comes mostly from feature construction, the reconstruction network, Gaussian-process triangular solves, Python dispatch or cache lookup. Profiling and grouped repeats are required before selecting a different implementation strategy.
 
-Independent comparators expose the quality-cost tradeoff rather than supplying an automatic winner. COBYQA used 272 exact evaluations, recovered 5.195407 t/h, and took 62.55 seconds. Its endpoint was marginally above the GPS value in this case, but the small difference is not a universal quality ordering. OMADS 2612.1's direct poll API was run from each of the six production starts, with five fixed seeds and equal per-start shares of the 266-call GPS budget. All five replicate searches found feasible endpoints. Median aggregate use was 264 exact evaluations and median recovery was 5.167853 t/h; median wall time was 43.30 seconds. Relative to the confidence-ranked endpoint, the OMADS median recovery is lower by about 0.53\%, despite using fewer calls and less time. It cannot be declared the strongest comparator without a prespecified recovery tolerance and the full ore-group study.
+Independent comparators expose the quality-cost tradeoff rather than supplying an automatic winner. COBYQA used 272 exact evaluations, recovered 5.195407 t/h, and took 79.61 seconds. Its endpoint was marginally above the GPS value in this case, but the small difference is not a universal quality ordering. OMADS 2612.1's direct poll API was run from each of the six production starts, with five fixed seeds and equal per-start shares of the 266-call GPS budget. All five replicate searches found feasible endpoints. Median aggregate use was 264 exact evaluations and median recovery was 5.167853 t/h; median per-seed wall time was 72.75 seconds (354.17 seconds for all five seeds). Relative to the confidence-ranked endpoint, the OMADS median recovery is lower by about 0.53\%, despite using fewer calls and less time. It cannot be declared the strongest comparator without a prespecified recovery tolerance and the full ore-group study.
 
 \begin{table}[ht]
 \centering
@@ -338,7 +338,7 @@ Method & Exact evaluations & Recovered metal (t/h) & Wall time (s)\\
 GPS progressive barrier & 266 & 5.195311 & 61.29\\
 Confidence-ranked poll & 267 & 5.195311 & 123.54\\
 COBYQA & 272 & 5.195407 & 62.55\\
-OMADS poll, five-seed median & 264 & 5.167853 & 43.30\\
+OMADS direct poll, five-seed median & 264 & 5.167853 & 72.75\\
 \bottomrule
 \end{tabular}
 \caption{Exact-engine pilot on one authored case variant. Values compare cost and endpoint together; no arm is accepted from this selected point.}
