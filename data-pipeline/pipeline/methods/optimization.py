@@ -53,6 +53,7 @@ METHOD = "gps-progressive-barrier"
 # the columns of a start's screen proposals
 PROPOSAL_COLUMNS = ("iteration", "surrogate_recovery_pct", "engine_recovery_pct", "surrogate_objective", "engine_objective",
                     "runner_up_margin", "improved")
+RANK_MESH_MINIMUM = 0.125   # rank only while the GPS mesh is at least half its initial 0.25 size
 
 
 def decisions_for(family: str, cut_mode: bool = False) -> tuple[str, ...]:
@@ -73,6 +74,7 @@ class Problem:
         self.spec = case.plant.grade_spec
         self.water_limit = case.plant.water_limit_m3_t
         self.cache: dict[tuple[float, ...], dict[str, Any]] = {}
+        self.screen_cache: dict[tuple[float, ...], dict[str, Any]] = {}
         base_eval = self.evaluate_point(base)
         # a base the engine refuses has no scales: the objective would mix t/h with kWh/t (M-05)
         self.base_refused = [] if base_eval["valid"] else sorted(base_eval["relative"])
@@ -230,6 +232,9 @@ def _ranked_poll(problem: Problem, weight: float, log: list[dict[str, Any]]):
 
     def order(state: SearchState, poll: list[tuple[float, ...]] | tuple[tuple[float, ...], ...]):
         inside = [(i, x) for i, x in enumerate(poll) if all(0.0 <= value <= 1.0 for value in x)]
+        if state.delta < RANK_MESH_MINIMUM:
+            log.append({"ranked": 0, "fallback": "fine_mesh", "candidates": len(inside)})
+            return poll
         judged: list[tuple[int, tuple[float, ...], float]] = []
         pending: list[tuple[int, tuple[float, ...]]] = []
         for index, x in inside:
@@ -237,10 +242,16 @@ def _ranked_poll(problem: Problem, weight: float, log: list[dict[str, Any]]):
             if cached is not None and cached["valid"]:
                 score = problem.objective(cached, weight)
                 judged.append((index, x, score))
+            elif x in problem.screen_cache:
+                pending_score = problem.screen_cache[x]
+                if pending_score["fallback"]:
+                    log.append({"ranked": 0, "fallback": pending_score["fallback"], "candidates": len(inside)})
+                    return poll
+                judged.append((index, x, pending_score["score"]))
             else:
                 pending.append((index, x))
         feature_rows = [features(problem.case, problem.from_unit(x), problem.factors) for _, x in pending]
-        verdicts = problem.screen.judge_many(feature_rows)
+        verdicts = problem.screen.judge_many(feature_rows) if pending else []
         fallback = None
         for (index, x), verdict in zip(pending, verdicts):
             if verdict["guard_error"] > guard_bound:
@@ -253,7 +264,10 @@ def _ranked_poll(problem: Problem, weight: float, log: list[dict[str, Any]]):
             score = (weight * prediction["recovery_pct"] / problem.recovery_scale
                      - (1.0 - weight) * prediction["specific_energy_total_kwh_t"] / problem.energy_scale)
             judged.append((index, x, score))
+            problem.screen_cache[x] = {"score": score, "fallback": None}
         if fallback is not None:
+            for _, x in pending:
+                problem.screen_cache[x] = {"score": 0.0, "fallback": fallback}
             log.append({"ranked": 0, "fallback": fallback, "candidates": len(inside)})
             return poll
         # Stable ranking preserves the established coordinate/sign order for ties.
@@ -310,7 +324,7 @@ def _search(problem: Problem, start: list[float], weight: float, tolerance: floa
     if ranked_poll:
         run["poll_order"] = {"iterations": len(poll_log), "ranked_iterations": sum(bool(e["ranked"]) for e in poll_log),
                               "fallbacks": {reason: sum(e["fallback"] == reason for e in poll_log)
-                                            for reason in ("guard", "uncertain")},
+                                            for reason in ("guard", "uncertain", "fine_mesh")},
                               "ranked_candidates": sum(e["ranked"] for e in poll_log)}
     # the incumbent's path, for the view: outcome, mesh size, barrier, feasible objective, engine evaluations so far
     run["trace"] = [[it["outcome"][0], it["delta"], it["h_max"] if it["h_max"] != float("inf") else None,

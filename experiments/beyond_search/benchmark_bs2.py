@@ -91,39 +91,34 @@ def omads_arm(case, base, contract, budget: int, omads, version: str, post_root:
         problem = Problem(case, base, contract)
         ids = problem.constraint_ids()
         starts = _starts(problem)
-        calls_per_start = max(4, budget // len(starts))
-        outcomes = []
-        for index, start in enumerate(starts):
-            def blackbox(x):
-                evaluation = problem.evaluate(x)
-                if not evaluation["valid"]:
-                    return [1.0e6, [1.0] * len(ids)]
-                return [-problem.objective(evaluation, 1.0),
-                        [-evaluation["relative"][key] - tolerance for key in ids]]
+        def blackbox(x):
+            evaluation = problem.evaluate(x)
+            if not evaluation["valid"]:
+                return [1.0e6, [1.0] * len(ids)]
+            return [-problem.objective(evaluation, 1.0),
+                    [-evaluation["relative"][key] - tolerance for key in ids]]
 
-            run_dir = post_root / str(seed) / str(index)
-            run_dir.mkdir(parents=True, exist_ok=True)
-            data = {
-                "evaluator": {"blackbox": blackbox},
-                "param": {"name": f"oreflow-{case.id}-{seed}-{index}", "baseline": list(start),
-                          "lb": [0.0] * len(start), "ub": [1.0] * len(start),
-                          "scaling": [1.0] * len(start), "constraints_type": ["PB"] * len(ids),
-                          "post_dir": str(run_dir)},
-                "options": {"seed": 20261212 + seed, "budget": calls_per_start, "tol": 1.0e-5,
-                            "rich_direction": True, "opportunistic": True,
-                            "store_cache": True, "check_cache": True},
-                "search": {"type": "sampling", "s_method": "ACTIVE", "ns": 10},
-            }
-            with contextlib.redirect_stdout(io.StringIO()):
-                output, *_ = omads.main(data)
-            end = problem.evaluate(output["xmin"])
-            outcomes.append({"summary": _summary(problem, end), "feasible": _feasible(end, tolerance),
-                             "reported_evaluations": output.get("nbb_evals"), "fmin": output.get("fmin")})
-        feasible = [row["summary"] for row in outcomes if row["feasible"]]
-        best = max(feasible, key=lambda item: item["recovered_tph"]) if feasible else None
+        run_dir = post_root / str(seed)
+        run_dir.mkdir(parents=True, exist_ok=True)
+        data = {
+            "evaluator": {"blackbox": blackbox},
+            # OMADS documents a list of starting points; it evaluates them and
+            # chooses the best before its single budgeted MADS run.
+            "param": {"name": f"oreflow-{case.id}-{seed}", "baseline": [list(start) for start in starts],
+                      "lb": [0.0] * len(starts[0]), "ub": [1.0] * len(starts[0]),
+                      "scaling": [1.0] * len(starts[0]), "constraints_type": ["PB"] * len(ids),
+                      "post_dir": str(run_dir)},
+            "options": {"seed": 20261212 + seed, "budget": budget, "tol": 1.0e-5,
+                        "rich_direction": True, "opportunistic": True,
+                        "store_cache": True, "check_cache": True},
+            "search": {"type": "sampling", "s_method": "ACTIVE", "ns": 10},
+        }
+        with contextlib.redirect_stdout(io.StringIO()):
+            output, *_ = omads.main(data)
+        end = problem.evaluate(output["xmin"])
         replicates.append({"seed": 20261212 + seed, "evaluations": len(problem.cache),
-                           "feasible": best is not None, "recovered_tph": best["recovered_tph"] if best else None,
-                           "runs": outcomes})
+                           "feasible": _feasible(end, tolerance), "recovered_tph": _summary(problem, end)["recovered_tph"],
+                           "reported_evaluations": output.get("nbb_evals"), "status": output.get("stop_reason")})
     values = [row["recovered_tph"] for row in replicates if row["recovered_tph"] is not None]
     return {"version": version, "budget_per_seed": budget,
             "evaluations_median": float(np.median([row["evaluations"] for row in replicates])),
@@ -142,8 +137,11 @@ def main() -> int:
                         help="isolated OMADS installation path (GPL-3.0-or-later; never a product dependency)")
     args = parser.parse_args()
     output = args.out.resolve()
+    checkpoint = output.with_name(f"{output.stem}.partial.jsonl")
     if output.exists():
         raise SystemExit(f"refusing to overwrite existing experiment output: {output}")
+    if checkpoint.exists():
+        raise SystemExit(f"refusing to overwrite incomplete experiment checkpoint: {checkpoint}")
     contract = build_contract()
     models = Path(os.environ.get("OF_MODELS", ROOT / "models")).resolve()
     screen = Screen(models)
@@ -174,17 +172,21 @@ def main() -> int:
             # Run both arms in this process with the same engine, starts, bounds,
             # constraints, objective, and tolerances. Stored artifacts are only
             # retained as a cross-check and for the historical BS-1 result.
+            print(f"{case.id}/{variant['id']}: GPS", flush=True)
             gps_started = time.perf_counter()
             gps = optimize(case, base, contract, path=False)
             gps_elapsed = time.perf_counter() - gps_started
+            print(f"{case.id}/{variant['id']}: BS-2 candidate", flush=True)
             started = time.perf_counter()
             result = optimize(case, base, contract, path=False, screen=screen, candidate_method="bs2-ranked-poll")
             elapsed = time.perf_counter() - started
+            print(f"{case.id}/{variant['id']}: COBYQA", flush=True)
             cobyqa_started = time.perf_counter()
             cobyqa = cobyqa_arm(case, base, contract, int(gps["evaluations"]))
             cobyqa["wall_seconds"] = time.perf_counter() - cobyqa_started
             omads_record = None
             if omads is not None:
+                print(f"{case.id}/{variant['id']}: OMADS 5-seed arm", flush=True)
                 omads_started = time.perf_counter()
                 omads_record = omads_arm(case, base, contract, int(gps["evaluations"]), omads, omads_version,
                                          output.parent / "omads-post" / case.id / variant["id"])
@@ -204,7 +206,7 @@ def main() -> int:
             relative_loss = None
             if candidate_recovery is not None and gps_recovery is not None:
                 relative_loss = (gps_recovery - candidate_recovery) / max(abs(gps_recovery), 1e-12)
-            rows.append({
+            row = {
                 "case_id": case.id,
                 "variant_id": variant["id"],
                 "candidate_method": result["method"],
@@ -230,7 +232,15 @@ def main() -> int:
                 "historical_gps_evaluations": baseline.get("evaluations", old["evaluations"]),
                 "historical_gps_recovered_tph": baseline.get("recovered_tph"),
                 "poll_order_disabled": result.get("poll_order_disabled"),
-            })
+            }
+            rows.append(row)
+            checkpoint.parent.mkdir(parents=True, exist_ok=True)
+            with checkpoint.open("a", encoding="utf-8", newline="\n") as stream:
+                stream.write(json.dumps(row, sort_keys=True) + "\n")
+                stream.flush()
+            print(f"completed {case.id}/{variant['id']}: GPS {gps['evaluations']}, candidate {result['evaluations']}, "
+                  f"COBYQA {cobyqa['evaluations']}, OMADS {omads_record['evaluations_median'] if omads_record else 'not run'}",
+                  flush=True)
         print(f"completed {case.id}: {len(rows)} variants", flush=True)
     summary = {
         "schema": "oreflow.bs2-poll-pilot/v1",
@@ -250,6 +260,7 @@ def main() -> int:
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    checkpoint.unlink()
     print(json.dumps({key: value for key, value in summary.items() if key != "rows"}, indent=2))
     print(f"wrote {output}")
     return 0
