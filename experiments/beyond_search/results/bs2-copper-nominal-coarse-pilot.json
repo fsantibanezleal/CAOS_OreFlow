@@ -1,0 +1,329 @@
+{
+  "case_ids": [
+    "copper_porphyry_soft"
+  ],
+  "claim_status": "pilot; no acceptance decision",
+  "comparator_versions": {
+    "omads": null,
+    "scipy": "1.17.1"
+  },
+  "paired_evaluation_difference_fraction_by_case": {
+    "cases": 1,
+    "median": 0.0037593984962406013,
+    "p025": 0.0037593984962406013,
+    "p975": 0.0037593984962406013
+  },
+  "paired_evaluation_difference_vs_cobyqa_by_case": {
+    "cases": 1,
+    "median": 0.022556390977443608,
+    "p025": 0.022556390977443608,
+    "p975": 0.022556390977443608
+  },
+  "paired_evaluation_difference_vs_omads_by_case": {
+    "cases": 0,
+    "median": null,
+    "p025": null,
+    "p975": null
+  },
+  "paired_recovery_loss_vs_cobyqa_by_case": {
+    "cases": 1,
+    "median": 1.848474884834721e-05,
+    "p025": 1.848474884834721e-05,
+    "p975": 1.848474884834721e-05
+  },
+  "paired_recovery_loss_vs_omads_by_case": {
+    "cases": 0,
+    "median": null,
+    "p025": null,
+    "p975": null
+  },
+  "paired_relative_recovery_loss_by_case": {
+    "cases": 1,
+    "median": 0.0,
+    "p025": 0.0,
+    "p975": 0.0
+  },
+  "rows": [
+    {
+      "bs1_evaluations": 309,
+      "candidate_evaluations": 267,
+      "candidate_method": "bs2-confidence-gated-ranked-poll",
+      "candidate_recovered_tph": 5.195311232474909,
+      "candidate_recovery_loss_vs_cobyqa": 1.848474884834721e-05,
+      "candidate_recovery_loss_vs_omads": null,
+      "candidate_status": "optimal",
+      "candidate_wall_seconds": 123.54368960000284,
+      "case_id": "copper_porphyry_soft",
+      "cobyqa": {
+        "budget": 266,
+        "evaluations": 272,
+        "feasible": true,
+        "recovered_tph": 5.195407268273428,
+        "runs": [
+          {
+            "feasible": false,
+            "message": "The lower bound for the trust-region radius has been reached",
+            "nfev": 40,
+            "success": true,
+            "summary": {
+              "active": [
+                "power"
+              ],
+              "decisions": {
+                "collector_gpt": 75.0,
+                "jg_cm_s": 2.5,
+                "target_p80_um": 124.27296065292543
+              },
+              "feasible": false,
+              "recovered_tph": 5.195407268273427,
+              "recovery_pct": 97.51139767780454,
+              "slacks": {
+                "grade": 1.0707102197732468,
+                "power": -0.007281064656126546,
+                "water": 0.07948472980636723
+              },
+              "values": {
+                "energy_kwh_t": 11.869169765099501,
+                "grade": 25.070710219773247,
+                "required_power_kw": 7270.007281064656,
+                "water_m3_t": 2.2005152701936326
+              }
+            }
+          },
+          {
+            "feasible": false,
+            "message": "The maximum number of function evaluations has been exceeded",
+            "nfev": 44,
+            "success": false,
+            "summary": {
+              "active": [
+                "power"
+              ],
+              "decisions": {
+                "collector_gpt": 75.0,
+                "jg_cm_s": 2.5,
+                "target_p80_um": 124.27295602359385
+              },
+              "feasible": false,
+              "recovered_tph": 5.195407268273428,
+              "recovery_pct": 97.51139767780454,
+              "slacks": {
+                "grade": 1.0707102197732397,
+                "power": -0.007446561613505764,
+                "water": 0.07948472980636678
+              },
+              "values": {
+                "energy_kwh_t": 11.86916976509949,
+                "grade": 25.07071021977324,
+                "required_power_kw": 7270.0074465616135,
+                "water_m3_t": 2.200515270193633
+              }
+            }
+          },
+          {
+            "feasible": true,
+            "message": "The maximum number of function evaluations has been exceeded",
+            "nfev": 44,
+            "success": false,
+            "summary": {
+              "active": [
+                "power"
+              ],
+              "decisions": {
+                "collector_gpt": 55.735028972968365,
+                "jg_cm_s": 2.5,
+                "target_p80_um": 124.27296284537096
+              },
+              "feasible": true,
+              "recovered_tph": 5.18698732236203,
+              "recovery_pct": 97.35336565994798,
+              "slacks": {
+                "grade": 1.6094723832736477,
+                "power": -0.0072026855168587645,
+                "water": 0.08609235217567912
+              },
+              "values": {
+                "energy_kwh_t": 11.827277319191385,
+                "grade": 25.609472383273648,
+                "required_power_kw": 7270.007202685517,
+                "water_m3_t": 2.1939076478243207
+              }
+            }
+          },
+          {
+            "feasible": true,
+            "message": "The lower bound for the trust-region radius has been reached",
+            "nfev": 36,
+            "success": true,
+            "summary": {
+              "active": [
+                "power"
+              ],
+              "decisions": {
+                "collector_gpt": 75.0,
+                "jg_cm_s": 2.5,
+                "target_p80_um": 124.27313950063055
+              },
+              "feasible": true,
+              "recovered_tph": 5.195407268273428,
+              "recovery_pct": 97.51139767780454,
+              "slacks": {
+                "grade": 1.0707102197732468,
+                "power": -0.00088732722633722,
+                "water": 0.07948472980636678
+              },
+              "values": {
+                "energy_kwh_t": 11.869169765099508,
+                "grade": 25.070710219773247,
+                "required_power_kw": 7270.000887327226,
+                "water_m3_t": 2.200515270193633
+              }
+            }
+          },
+          {
+            "feasible": false,
+            "message": "The maximum number of function evaluations has been exceeded",
+            "nfev": 44,
+            "success": false,
+            "summary": {
+              "active": [
+                "power"
+              ],
+              "decisions": {
+                "collector_gpt": 44.514912105759485,
+                "jg_cm_s": 2.5,
+                "target_p80_um": 124.27283586511717
+              },
+              "feasible": false,
+              "recovered_tph": 5.178533152662252,
+              "recovery_pct": 97.19469130372093,
+              "slacks": {
+                "grade": 2.029560176657256,
+                "power": -0.011742186214178219,
+                "water": 0.09101766523694765
+              },
+              "values": {
+                "energy_kwh_t": 11.796664319849256,
+                "grade": 26.029560176657256,
+                "required_power_kw": 7270.011742186214,
+                "water_m3_t": 2.188982334763052
+              }
+            }
+          },
+          {
+            "feasible": false,
+            "message": "The maximum number of function evaluations has been exceeded",
+            "nfev": 44,
+            "success": false,
+            "summary": {
+              "active": [
+                "power"
+              ],
+              "decisions": {
+                "collector_gpt": 75.0,
+                "jg_cm_s": 2.5,
+                "target_p80_um": 124.27296073456395
+              },
+              "feasible": false,
+              "recovered_tph": 5.195407268273432,
+              "recovery_pct": 97.51139767780462,
+              "slacks": {
+                "grade": 1.0707102197732468,
+                "power": -0.007278146115822892,
+                "water": 0.07948472980636678
+              },
+              "values": {
+                "energy_kwh_t": 11.869169765099498,
+                "grade": 25.070710219773247,
+                "required_power_kw": 7270.007278146116,
+                "water_m3_t": 2.200515270193633
+              }
+            }
+          }
+        ],
+        "version": "1.17.1",
+        "wall_seconds": 62.545172899990575
+      },
+      "evaluation_difference_fraction_vs_cobyqa": 0.022556390977443608,
+      "evaluation_difference_fraction_vs_gps": 0.0037593984962406013,
+      "evaluation_difference_fraction_vs_omads": null,
+      "gps_evaluations": 266,
+      "gps_recovered_tph": 5.195311232474909,
+      "gps_status": "optimal",
+      "gps_wall_seconds": 61.28990469999553,
+      "historical_gps_evaluations": 266,
+      "historical_gps_recovered_tph": 5.195311232474909,
+      "omads": null,
+      "poll_order": [
+        {
+          "fallbacks": {
+            "fine_mesh": 48,
+            "guard": 0,
+            "uncertain": 12
+          },
+          "iterations": 65,
+          "ranked_candidates": 38,
+          "ranked_iterations": 5
+        },
+        {
+          "fallbacks": {
+            "fine_mesh": 20,
+            "guard": 0,
+            "uncertain": 16
+          },
+          "iterations": 37,
+          "ranked_candidates": 7,
+          "ranked_iterations": 1
+        },
+        {
+          "fallbacks": {
+            "fine_mesh": 20,
+            "guard": 0,
+            "uncertain": 3
+          },
+          "iterations": 31,
+          "ranked_candidates": 59,
+          "ranked_iterations": 8
+        },
+        {
+          "fallbacks": {
+            "fine_mesh": 20,
+            "guard": 0,
+            "uncertain": 2
+          },
+          "iterations": 29,
+          "ranked_candidates": 53,
+          "ranked_iterations": 7
+        },
+        {
+          "fallbacks": {
+            "fine_mesh": 20,
+            "guard": 0,
+            "uncertain": 13
+          },
+          "iterations": 39,
+          "ranked_candidates": 47,
+          "ranked_iterations": 6
+        },
+        {
+          "fallbacks": {
+            "fine_mesh": 20,
+            "guard": 0,
+            "uncertain": 4
+          },
+          "iterations": 32,
+          "ranked_candidates": 71,
+          "ranked_iterations": 8
+        }
+      ],
+      "poll_order_disabled": null,
+      "relative_recovery_loss_vs_gps": 0.0,
+      "screen_applicable": true,
+      "variant_id": "nominal"
+    }
+  ],
+  "schema": "oreflow.bs2-poll-pilot/v1",
+  "screen_applicable": 1,
+  "seed": 20261212,
+  "variant_count": 1
+}
