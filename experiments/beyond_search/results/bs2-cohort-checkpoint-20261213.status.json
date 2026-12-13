@@ -2,7 +2,7 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 40,
+  "completed_variants": 42,
   "planned_variants": 72,
   "case_groups_with_rows": 8,
   "fully_completed_cases": 3,
@@ -181,6 +181,14 @@
     {
       "case_id": "copper_oxide",
       "variant_id": "coarser_grind"
+    },
+    {
+      "case_id": "copper_oxide",
+      "variant_id": "higher_throughput"
+    },
+    {
+      "case_id": "copper_oxide",
+      "variant_id": "more_collector"
     }
   ],
   "descriptive_case_summaries": {
@@ -195,14 +203,14 @@
       "exact_recovery_matches": 6
     },
     "copper_oxide": {
-      "variants": 3,
+      "variants": 5,
       "candidate_fewer_call_variants": 2,
-      "candidate_more_call_variants": 0,
+      "candidate_more_call_variants": 2,
       "candidate_equal_call_variants": 1,
-      "gps_evaluations_total": 1149,
-      "candidate_evaluations_total": 1132,
-      "candidate_minus_gps_calls_total": -17,
-      "exact_recovery_matches": 3
+      "gps_evaluations_total": 1925,
+      "candidate_evaluations_total": 1920,
+      "candidate_minus_gps_calls_total": -5,
+      "exact_recovery_matches": 5
     },
     "copper_porphyry_hard": {
       "variants": 6,
@@ -265,5 +273,5 @@
       "exact_recovery_matches": 5
     }
   },
-  "next_action": "continue copper_oxide from 3/6 variants; 4 ores untouched and 32 variants remain; no grouped acceptance decision"
+  "next_action": "continue copper_oxide from 5/6 variants; 4 ores untouched and 30 variants remain; no grouped acceptance decision"
 }
