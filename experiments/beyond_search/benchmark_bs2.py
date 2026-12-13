@@ -8,10 +8,13 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import importlib.metadata
 import io
 import json
 import os
+import platform
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -140,9 +143,21 @@ def main() -> int:
     checkpoint = output.with_name(f"{output.stem}.partial.jsonl")
     if output.exists():
         raise SystemExit(f"refusing to overwrite existing experiment output: {output}")
+    rows: list[dict] = []
     if checkpoint.exists():
-        raise SystemExit(f"refusing to overwrite incomplete experiment checkpoint: {checkpoint}")
+        for line_number, line in enumerate(checkpoint.read_text(encoding="utf-8").splitlines(), start=1):
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError as error:
+                raise SystemExit(f"invalid checkpoint line {line_number}: {error}") from error
+        keys = [(row.get("case_id"), row.get("variant_id")) for row in rows]
+        if len(keys) != len(set(keys)) or any(not all(key) for key in keys):
+            raise SystemExit("checkpoint contains duplicate or incomplete case/variant keys")
+        print(f"resuming from {len(rows)} completed variant checkpoint rows", flush=True)
+    completed = {(row["case_id"], row["variant_id"]) for row in rows}
     contract = build_contract()
+    contract_digest = json.loads((ROOT / "data/derived/contract/operating_contract.json").read_text(encoding="utf-8"))["digest"]
+    source_revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     models = Path(os.environ.get("OF_MODELS", ROOT / "models")).resolve()
     screen = Screen(models)
     omads_path = args.omads_path or (Path(os.environ["OMADS_PATH"]) if os.environ.get("OMADS_PATH") else None)
@@ -158,13 +173,15 @@ def main() -> int:
     known_variants = {variant["id"] for case in selected for variant in case.variants}
     if args.variant and not set(args.variant) <= known_variants:
         raise SystemExit("one or more requested variant IDs are unknown for the selected cases")
-    rows: list[dict] = []
     for case in selected:
         record_path = ROOT / "data" / "derived" / "cases" / f"{case.id}.json"
-        artifact = json.loads(record_path.read_text(encoding="utf-8"))
+        artifact_bytes = record_path.read_bytes()
+        artifact = json.loads(artifact_bytes.decode("utf-8"))
         variants = {item["id"]: item for item in artifact["variants"]}
         selected_variants = [variant for variant in case.variants if not args.variant or variant["id"] in set(args.variant)]
         for variant in selected_variants:
+            if (case.id, variant["id"]) in completed:
+                continue
             stored = variants[variant["id"]]
             base = case.nominal.with_values(**stored["point"])
             old = stored["methods"]["optimization"]
@@ -209,6 +226,8 @@ def main() -> int:
             row = {
                 "case_id": case.id,
                 "variant_id": variant["id"],
+                "case_artifact_sha256": hashlib.sha256(artifact_bytes).hexdigest(),
+                "contract_digest": contract_digest,
                 "candidate_method": result["method"],
                 "screen_applicable": result.get("poll_order_disabled") is None,
                 "poll_order": [run.get("poll_order") for run in result.get("starts", [])],
@@ -246,6 +265,11 @@ def main() -> int:
         "schema": "oreflow.bs2-poll-pilot/v1",
         "claim_status": "pilot; no acceptance decision",
         "seed": 20261212,
+        "source_revision": source_revision,
+        "python": platform.python_version(),
+        "contract_digest": contract_digest,
+        "model_sha256": {name: hashlib.sha256((models / name).read_bytes()).hexdigest()
+                         for name in ("process_screen.json", "process_gp_cholesky.bin", "process_surrogate.onnx", "process_guard.onnx")},
         "case_ids": [case.id for case in selected],
         "variant_count": len(rows),
         "screen_applicable": sum(row["screen_applicable"] for row in rows),
