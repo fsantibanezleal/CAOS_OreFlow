@@ -2,7 +2,7 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 9,
+  "completed_variants": 10,
   "planned_variants": 72,
   "case_groups_with_rows": 2,
   "fully_completed_cases": 1,
@@ -57,6 +57,10 @@
     {
       "case_id": "copper_porphyry_hard",
       "variant_id": "coarser_grind"
+    },
+    {
+      "case_id": "copper_porphyry_hard",
+      "variant_id": "higher_throughput"
     }
   ],
   "descriptive_case_summaries": {
@@ -71,5 +75,5 @@
       "exact_recovery_matches": 6
     }
   },
-  "next_action": "continue the same paired run; second ore has three of six variants complete; no grouped acceptance decision"
+  "next_action": "continue the same paired run; second ore has four of six variants complete; no grouped acceptance decision"
 }
