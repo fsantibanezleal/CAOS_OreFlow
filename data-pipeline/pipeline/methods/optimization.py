@@ -44,7 +44,7 @@ from ..engine.constants import constant
 from ..engine.model import InfeasibleState, OperatingPoint
 from ..io.contract import validate
 from .learning import _ore_factors, features
-from .pattern_search import pattern_search
+from .pattern_search import SearchState, pattern_search
 from .screen import Screen
 
 FLOTATION_DECISIONS = ("target_p80_um", "collector_gpt", "jg_cm_s")
@@ -53,6 +53,7 @@ METHOD = "gps-progressive-barrier"
 # the columns of a start's screen proposals
 PROPOSAL_COLUMNS = ("iteration", "surrogate_recovery_pct", "engine_recovery_pct", "surrogate_objective", "engine_objective",
                     "runner_up_margin", "improved")
+RANK_MESH_MINIMUM = float(constant("optimization.mesh_initial")) / 2.0  # rank only at coarse meshes
 
 
 def decisions_for(family: str, cut_mode: bool = False) -> tuple[str, ...]:
@@ -73,6 +74,7 @@ class Problem:
         self.spec = case.plant.grade_spec
         self.water_limit = case.plant.water_limit_m3_t
         self.cache: dict[tuple[float, ...], dict[str, Any]] = {}
+        self.screen_cache: dict[tuple[float, ...], dict[str, Any]] = {}
         base_eval = self.evaluate_point(base)
         # a base the engine refuses has no scales: the objective would mix t/h with kWh/t (M-05)
         self.base_refused = [] if base_eval["valid"] else sorted(base_eval["relative"])
@@ -221,6 +223,64 @@ def _screen_step(problem: Problem, weight: float, log: list[dict[str, Any]]):
     return search
 
 
+def _ranked_poll(problem: Problem, weight: float, log: list[dict[str, Any]]):
+    """Order the existing exact GPS poll by a trusted screen prediction; add no candidates or engine calls."""
+    if problem.screen is None or weight != 1.0:
+        return None
+    bound = float(constant("optimization.screen_half_width_pct"))
+    guard_bound = problem.screen.guard_threshold
+
+    def order(state: SearchState, poll: list[tuple[float, ...]] | tuple[tuple[float, ...], ...]):
+        inside = [(i, x) for i, x in enumerate(poll) if all(0.0 <= value <= 1.0 for value in x)]
+        if state.delta < RANK_MESH_MINIMUM:
+            log.append({"ranked": 0, "fallback": "fine_mesh", "candidates": len(inside)})
+            return poll
+        judged: list[tuple[int, tuple[float, ...], float]] = []
+        pending: list[tuple[int, tuple[float, ...]]] = []
+        for index, x in inside:
+            cached = problem.cache.get(x)
+            if cached is not None and cached["valid"]:
+                score = problem.objective(cached, weight)
+                judged.append((index, x, score))
+            elif x in problem.screen_cache:
+                pending_score = problem.screen_cache[x]
+                if pending_score["fallback"]:
+                    log.append({"ranked": 0, "fallback": pending_score["fallback"], "candidates": len(inside)})
+                    return poll
+                judged.append((index, x, pending_score["score"]))
+            else:
+                pending.append((index, x))
+        feature_rows = [features(problem.case, problem.from_unit(x), problem.factors) for _, x in pending]
+        verdicts = problem.screen.judge_many(feature_rows) if pending else []
+        fallback = None
+        for (index, x), verdict in zip(pending, verdicts):
+            if verdict["guard_error"] > guard_bound:
+                fallback = "guard"
+                break
+            if verdict["half_width"] > bound:
+                fallback = "uncertain"
+                break
+            prediction = verdict["prediction"]
+            score = (weight * prediction["recovery_pct"] / problem.recovery_scale
+                     - (1.0 - weight) * prediction["specific_energy_total_kwh_t"] / problem.energy_scale)
+            judged.append((index, x, score))
+            problem.screen_cache[x] = {"score": score, "fallback": None}
+        if fallback is not None:
+            for _, x in pending:
+                problem.screen_cache[x] = {"score": 0.0, "fallback": fallback}
+            log.append({"ranked": 0, "fallback": fallback, "candidates": len(inside)})
+            return poll
+        # Stable ranking preserves the established coordinate/sign order for ties.
+        ranked = sorted(judged, key=lambda row: (-row[2], row[0]))
+        ranked_points = [row[1] for row in ranked]
+        iterator = iter(ranked_points)
+        output = [next(iterator) if all(0.0 <= value <= 1.0 for value in x) else x for x in poll]
+        log.append({"ranked": len(ranked), "fallback": None, "candidates": len(inside),
+                    "predicted_scores": [row[2] for row in ranked]})
+        return output
+    return order
+
+
 def _proposals(problem: Problem, log: list[dict[str, Any]], iterations: list[dict[str, Any]], weight: float) -> dict[str, Any]:
     """A start's screen record: the counts, and every proposal with the surrogate's and the engine's values."""
     rows = []
@@ -241,16 +301,19 @@ def _proposals(problem: Problem, log: list[dict[str, Any]], iterations: list[dic
             "proposed": len(rows), "improved": sum(1 for r in rows if r[-1]), "proposals": rows}
 
 
-def _search(problem: Problem, start: list[float], weight: float, tolerance: float) -> tuple[dict[str, Any], dict[str, Any]]:
+def _search(problem: Problem, start: list[float], weight: float, tolerance: float,
+            ranked_poll: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
     """One pattern search from ``start``, screened when the problem has a screen; returns its end (the feasible
     incumbent, else the infeasible one, else the start) and its run summary."""
     before = len(problem.cache)
     log: list[dict[str, Any]] = []
+    poll_log: list[dict[str, Any]] = []
     result = pattern_search(problem.scored(weight, tolerance), tuple(min(1.0, max(0.0, v)) for v in start),
                             mesh_initial=float(constant("optimization.mesh_initial")),
                             mesh_minimum=float(constant("optimization.mesh_minimum")),
                             max_evaluations=int(constant("optimization.max_evaluations")),
-                            search=_screen_step(problem, weight, log) if problem.screen is not None else None,
+                            search=_screen_step(problem, weight, log) if problem.screen is not None and not ranked_poll else None,
+                            poll_order=_ranked_poll(problem, weight, poll_log) if ranked_poll else None,
                             decrease=float(constant("optimization.decrease_tolerance")))
     x = result.feasible if result.feasible is not None else result.infeasible if result.infeasible is not None else tuple(start)
     end = problem.evaluate(x)
@@ -258,16 +321,21 @@ def _search(problem: Problem, start: list[float], weight: float, tolerance: floa
                            "message": f"{result.stop}: {'feasible' if result.feasible is not None else 'no feasible point'}"}
     if problem.screen is not None:
         run["screen"] = _proposals(problem, log, result.iterations, weight)
+    if ranked_poll:
+        run["poll_order"] = {"iterations": len(poll_log), "ranked_iterations": sum(bool(e["ranked"]) for e in poll_log),
+                              "fallbacks": {reason: sum(e["fallback"] == reason for e in poll_log)
+                                            for reason in ("guard", "uncertain", "fine_mesh")},
+                              "ranked_candidates": sum(e["ranked"] for e in poll_log)}
     # the incumbent's path, for the view: outcome, mesh size, barrier, feasible objective, engine evaluations so far
     run["trace"] = [[it["outcome"][0], it["delta"], it["h_max"] if it["h_max"] != float("inf") else None,
                      -it["feasible_f"] if it["feasible_f"] is not None else None, it["evaluations"]] for it in result.iterations]
     return end, run
 
 
-def _multistart(problem: Problem, weight: float, tolerance: float) -> list[dict[str, Any]]:
+def _multistart(problem: Problem, weight: float, tolerance: float, ranked_poll: bool = False) -> list[dict[str, Any]]:
     runs = []
     for start in _starts(problem):
-        end, run = _search(problem, start, weight, tolerance)
+        end, run = _search(problem, start, weight, tolerance, ranked_poll=ranked_poll)
         runs.append({"start": {n: getattr(problem.from_unit(start), n) for n in problem.names},
                      "end": _summary(problem, end), "violation": _violation(end), **run})
     return runs
@@ -287,28 +355,34 @@ def _best(problem: Problem, runs: list[dict[str, Any]], weight: float) -> dict[s
 
 
 def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weight: float | None = None,
-             path: bool = True, screen: Screen | None = None) -> dict[str, Any]:
+             path: bool = True, screen: Screen | None = None, candidate_method: str = "gps") -> dict[str, Any]:
     # the learned lane describes the target mode: its features are the grind target and the design load, which
     # the cut mode turns into results, so a cut-mode search runs without the screen and says so
     unscreened_reason = "cut_mode" if screen is not None and base.d50c_um > 0.0 else None
     if unscreened_reason:
         screen = None
+    if candidate_method not in {"gps", "bs2-ranked-poll"}:
+        raise ValueError(f"unknown optimization candidate method: {candidate_method}")
+    ranked_poll = candidate_method == "bs2-ranked-poll" and screen is not None
+    poll_disabled_reason = unscreened_reason if candidate_method == "bs2-ranked-poll" and screen is None else None
     problem = Problem(case, base, contract, screen)
     tolerance = float(constant("optimization.feasibility_tolerance"))
     weight = float(constant("optimization.weight_default")) if weight is None else float(weight)
     if problem.base_refused:
         # nothing to optimize from: the engine refuses the base state, so no objective is defined (M-05)
-        return {"method": METHOD, "weights": {"recovered_metal": weight, "energy": 1.0 - weight},
+        return {"method": "bs2-confidence-gated-ranked-poll" if ranked_poll else METHOD,
+                "weights": {"recovered_metal": weight, "energy": 1.0 - weight},
                 "decisions": list(problem.names), "bounds": {n: [lo, hi] for n, (lo, hi) in zip(problem.names, problem.bounds)},
                 "constraints": {"grade": {"minimum": problem.spec.minimum, "species": problem.spec.species},
                                 "power": {"maximum_kw": case.plant.mill.installed_power_kw},
                                 **({"water": {"maximum_m3_t": problem.water_limit}} if problem.water_limit > 0.0 else {})},
                 "screened": False, "base": _summary(problem, problem.evaluate_point(base)), "starts": [],
-                "evaluations": len(problem.cache), "status": "base_refused", "refused": problem.base_refused, "optimum": None}
-    runs = _multistart(problem, weight, tolerance)
+                "evaluations": len(problem.cache), "status": "base_refused", "refused": problem.base_refused, "optimum": None,
+                **({"poll_order_disabled": poll_disabled_reason} if poll_disabled_reason else {})}
+    runs = _multistart(problem, weight, tolerance, ranked_poll=ranked_poll)
     base_summary = _summary(problem, problem.evaluate_point(base))
     record: dict[str, Any] = {
-        "method": METHOD,
+        "method": "bs2-confidence-gated-ranked-poll" if ranked_poll else METHOD,
         "weights": {"recovered_metal": weight, "energy": 1.0 - weight},
         "decisions": list(problem.names),
         "bounds": {n: [lo, hi] for n, (lo, hi) in zip(problem.names, problem.bounds)},
@@ -317,6 +391,7 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
                         **({"water": {"maximum_m3_t": problem.water_limit}} if problem.water_limit > 0.0 else {})},
         "screened": screen is not None,
         **({"unscreened_reason": unscreened_reason} if unscreened_reason else {}),
+        **({"poll_order_disabled": poll_disabled_reason} if poll_disabled_reason else {}),
         "base": base_summary,
         "starts": [{k: v for k, v in r.items() if k != "trace"} for r in runs],
         "evaluations": len(problem.cache),
