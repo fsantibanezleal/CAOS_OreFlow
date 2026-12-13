@@ -218,6 +218,43 @@ def _screened(case_id: str) -> dict:
     return optimize(case, case.nominal, build_contract(), screen=_screen())
 
 
+def test_cohort_candidate_skips_duplicate_unscreened_arm(monkeypatch):
+    from types import SimpleNamespace
+
+    from pipeline.methods import optimization
+
+    calls = []
+
+    class FakeProblem:
+        def __init__(self, case, base, contract, screen=None):
+            self.base_refused = None
+            self.names = ("decision",)
+            self.bounds = ((0.0, 1.0),)
+            self.spec = SimpleNamespace(minimum=1.0, species="valuable")
+            self.water_limit = 0.0
+            self.cache = {}
+
+        def evaluate_point(self, point):
+            return {"recovered_tph": 1.0}
+
+    def multistart(problem, weight, tolerance, ranked_poll=False):
+        calls.append(ranked_poll)
+        return [{"end": {"recovered_tph": 1.0}, "trace": [], "violation": 0.0,
+                 "evaluations": 1, "stop": "mesh"}]
+
+    monkeypatch.setattr(optimization, "Problem", FakeProblem)
+    monkeypatch.setattr(optimization, "_multistart", multistart)
+    monkeypatch.setattr(optimization, "_best", lambda *args: None)
+    monkeypatch.setattr(optimization, "_summary", lambda problem, row: {"recovered_tph": 1.0})
+
+    case = CASE_BY_ID["copper_porphyry_soft"]
+    record = optimization.optimize(case, case.nominal, {}, path=False, screen=object(),
+                                   candidate_method="bs2-ranked-poll", measure_unscreened=False)
+
+    assert calls == [True]
+    assert "without_screen" not in record
+
+
 def test_objective_and_decisions():
     from pipeline.methods.optimization import Problem
 

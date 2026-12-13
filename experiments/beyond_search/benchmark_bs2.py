@@ -216,7 +216,9 @@ def main() -> int:
             gps_elapsed = time.perf_counter() - gps_started
             print(f"{case.id}/{variant['id']}: BS-2 candidate", flush=True)
             started = time.perf_counter()
-            result = optimize(case, base, contract, path=False, screen=screen, candidate_method="bs2-ranked-poll")
+            # The paired GPS arm above is the unscreened comparator; skip optimize()'s optional internal rerun.
+            result = optimize(case, base, contract, path=False, screen=screen,
+                              candidate_method="bs2-ranked-poll", measure_unscreened=False)
             elapsed = time.perf_counter() - started
             print(f"{case.id}/{variant['id']}: COBYQA", flush=True)
             cobyqa_started = time.perf_counter()
