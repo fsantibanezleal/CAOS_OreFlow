@@ -2,7 +2,7 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 7,
+  "completed_variants": 8,
   "planned_variants": 72,
   "case_groups_with_rows": 2,
   "fully_completed_cases": 1,
@@ -49,6 +49,10 @@
     {
       "case_id": "copper_porphyry_hard",
       "variant_id": "nominal"
+    },
+    {
+      "case_id": "copper_porphyry_hard",
+      "variant_id": "harder_ore"
     }
   ],
   "descriptive_case_summaries": {
@@ -63,5 +67,5 @@
       "exact_recovery_matches": 6
     }
   },
-  "next_action": "continue the same paired run; the second ore has one variant complete; no grouped acceptance decision"
+  "next_action": "continue the same paired run; second ore has two of six variants complete; no grouped acceptance decision"
 }
