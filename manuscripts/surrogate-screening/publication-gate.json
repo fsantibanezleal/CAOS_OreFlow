@@ -1,17 +1,19 @@
 {
-  "release_ready": true,
-  "scope": "OreFlow surrogate-screening v1.2, Zenodo record 23895650: local PDF MD5 matches the public file, source and metadata hashes are current, all 21 rendered pages inspected, first-page identity and CC BY header verified; manuscript publication only.",
-  "record_id": "23895650",
-  "version_doi": "10.5281/zenodo.23895650",
-  "concept_doi": "10.5281/zenodo.23833134",
-  "bytes": 597148,
-  "md5": "f93dc53e6f3ea31c2c1e161b88a65ab4",
-  "sha256": "111285ea3b7b338110d6c1ae08d4d7e1ab557b1d995074d49212e1908ca51a25",
-  "warnings": 0,
-  "overfull": 0,
-  "underfull": 2,
-  "pages": 21,
-  "rendered_pages_reviewed": 21,
-  "tex_sha256": "052527bf15c4535fc530799b18f7124d7212280d585dce18f81770762ed24942",
-  "metadata_sha256": "e5b2d7dd9e8418f07887b0c8d9db7e15567ad2145dd76f2c9a7cb36ef587c9c9"
+  "release_ready": false,
+  "scope": "Unreleased v1.3 research draft. Adds a confidence-ranked poll pilot; the one-case result shows one additional exact call and about twice the elapsed time. This does not establish an accepted improvement. v1.2 remains the public Zenodo version; do not replace its record until the all-case study, independent review, rendered-PDF inspection and release metadata validation are complete.",
+  "public_record": {
+    "record_id": "23895650",
+    "version": "1.2",
+    "version_doi": "10.5281/zenodo.23895650",
+    "concept_doi": "10.5281/zenodo.23833134",
+    "md5": "f93dc53e6f3ea31c2c1e161b88a65ab4",
+    "sha256": "111285ea3b7b338110d6c1ae08d4d7e1ab557b1d995074d49212e1908ca51a25"
+  },
+  "draft_version": "1.3",
+  "pending": [
+    "complete 12-case/72-variant paired study",
+    "independent scientific and editorial review",
+    "compile and inspect every draft PDF page",
+    "verify draft Zenodo metadata and prepare an actual deposited version DOI"
+  ]
 }

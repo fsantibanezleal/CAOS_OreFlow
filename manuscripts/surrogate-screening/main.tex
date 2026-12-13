@@ -11,19 +11,19 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{3em}
 \newcommand{\doctype}{Preprint}
-\newcommand{\docversion}{v1.2}
-\newcommand{\docdate}{2 November 2026}
+\newcommand{\docversion}{v1.3 draft}
+\newcommand{\docdate}{12 December 2026}
 \newcommand{\versiondoi}{10.5281/zenodo.23895650}
 \newcommand{\conceptdoi}{10.5281/zenodo.23833134}
 \newcommand{\docrepo}{https://github.com/fsantibanezleal/CAOS\_OreFlow}
 \newcommand{\headerblock}{%
 \begin{center}
 \fbox{\parbox{0.94\textwidth}{\small\raggedright
-\textbf{\doctype} \quad$\cdot$\quad \docversion, \docdate \quad$\cdot$\quad Licence CC BY 4.0\\[2pt]
+\textbf{Unreleased research draft} \quad$\cdot$\quad \docversion, \docdate \quad$\cdot$\quad Proposed licence CC BY 4.0\\[2pt]
 CAOS open-research programme \quad$\cdot$\quad mineral-processing optimization\\[2pt]
-Version DOI \href{https://doi.org/\versiondoi}{\texttt{\versiondoi}} \quad$\cdot$\quad
-concept DOI (always latest) \href{https://doi.org/\conceptdoi}{\texttt{\conceptdoi}}\\[2pt]
-Not peer reviewed. Source code, data and computational records: \href{https://github.com/fsantibanezleal/CAOS_OreFlow}{\texttt{github.com/fsantibanezleal/CAOS\_OreFlow}}
+Last public version v1.2 DOI \href{https://doi.org/\versiondoi}{\texttt{\versiondoi}} \quad$\cdot$\quad
+published concept record \href{https://doi.org/\conceptdoi}{\texttt{\conceptdoi}}\\[2pt]
+Not peer reviewed or deposited. Source code, data and computational records: \href{https://github.com/fsantibanezleal/CAOS_OreFlow}{\texttt{github.com/fsantibanezleal/CAOS\_OreFlow}}
 }}
 \end{center}
 \vspace{4pt}}
@@ -269,6 +269,94 @@ The unchanged endpoints do not make the interval filter redundant. Evaluation co
 
 The study also separates inference load from simulator load. The interval predicate can reject many proposals before exact evaluation, while the selected proposal can still increase total cached circuit states. A useful follow-up would measure end-to-end latency with controlled warm-up, identical hardware allocation, serialized model load and repeated runs, and would report the prediction, guard, GP, and exact-engine times separately. That timing experiment is not substituted for the present evaluation-count ablation, because the bake records do not contain a synchronized per-stage timer with a controlled comparator.
 
+\subsection{Confidence-ranked polling: design and single-case pilot}
+\label{sec:confidence-ranked-poll}
+
+This subsection reports a second, deliberately conservative experiment in the same exact-engine search setting. It asks whether an already-required mesh poll can be reordered by the frozen learned model without changing its candidate set. It does not claim a new optimization family. Surrogate ordering of poll candidates and opportunistic MADS are established ideas; the product-specific combination of a reconstruction guard, a Gaussian-process interval filter, batched inference, caching and a coarse-mesh cutoff is an engineering hypothesis whose value must be measured. The primary MADS literature defines poll requirements, while surrogate-management research explains how approximate models may guide exact evaluations without replacing them \cite{AudetDennis2006,Booker1999,NOMAD2022}. The experiments here are small, authored-simulator pilots. They do not establish novelty, general convergence of this finite implementation, or benefit on an operating plant.
+
+Let the decision state be expressed in the normalized contract cube. At iteration $k$, the baseline generates an in-bounds subset of its fixed positive-spanning coordinate poll; call it $P_k$. The learned screen never creates a new state and does not remove a state from the poll. It computes a predicted recovery objective, a reconstruction error and an interval half-width for each not-yet-evaluated state. The gate is conservative: one guard refusal or one interval exceeding the declared threshold causes the entire poll to retain its canonical GPS order. It is not a candidate-by-candidate filter that could silently destroy the poll's direction coverage. The gate is
+
+\begin{equation}
+G_k = \mathbb{1}\!\left[\max_{x\in P_k} e_{AE}(x)\leq q_{.99}^{val}\;\land\;\max_{x\in P_k} w_{GP}(x)\leq w_{max}\right].
+\end{equation}
+
+Here $e_{AE}$ is reconstruction error compared with the frozen validation threshold, and $w_{GP}$ is the Gaussian-process recovery half-width. These quantities diagnose model support and uncertainty under the fitted model. They are not calibrated probabilities of physical correctness. If an already evaluated state is present in the poll, its exact engine objective can be reused from the cache. Otherwise the screen computes all poll judgments as one batch and memoizes each score for later visits from the other starts. Ranking is disabled when the normalized mesh falls below one half of its initial size, so the expensive model is not called on increasingly fine steps.
+
+When the gate is open at a sufficiently coarse mesh, stable sorting places larger predicted objective first and preserves the fixed coordinate/sign order for ties. If the gate closes, the mesh is fine, the objective weight differs from the metal-only setting, or the case uses the unsupported cut-mode feature regime, the baseline ordering is retained. In notation, the ordering rule is
+
+\begin{equation}
+\pi_k = \begin{cases}
+\operatorname{stable\_argsort}_{x\in P_k}[-\widehat J_{NN}(x)], & G_k=1\;\land\;\Delta_k\geq\Delta_{rank},\\
+\pi_{GPS}, & \text{otherwise},
+\end{cases}
+\qquad \Delta_{rank}=\tfrac{1}{2}\Delta_0.
+\end{equation}
+
+The implementation evaluates the resulting points with the exact process engine in that order. The first exact point that satisfies the existing progressive-barrier dominance rule may end the opportunistic poll. If no point dominates, the full in-bounds poll is evaluated before the mesh contracts. Thus the model can change which exact point is encountered first, but it cannot certify feasibility, change a reported value, or replace an unsuccessful poll with a surrogate answer. The incumbent update remains
+
+\begin{equation}
+x_{k+1}=\begin{cases}
+x, & x\in P_k,\;\operatorname{ExactEngine}(x)\text{ is valid and dominates }x_k,\\
+x_k, & \text{otherwise, with the ordinary complete-poll update rule}.
+\end{cases}
+\end{equation}
+
+This safety property is weaker than a convergence theorem. The candidate changes the evaluation order of a finite implementation and inherits neither a proof for every learned ranking nor a plant guarantee from classical GPS. A future convergence argument would need to state the exact polling schedule, mesh refinement, opportunism, feasibility barrier, cache behavior and conditions under which learned ordering can affect successful iterations. The current work instead tests the bounded operational question: under a fixed finite budget, does the proposal improve the exact-engine search enough to repay its inference cost without losing endpoint quality or feasibility?
+
+The predeclared acceptance design groups uncertainty by authored ore case, never by six variants from the same case treated as independent samples. Each case and variant uses the same exact engine, normalized bounds, objective, constraints, tolerance, initial point set and stopping rule across solver arms. The arms include GPS, the previously measured screened method, the confidence-ranked poll, SciPy COBYQA and an external MADS comparator \cite{COBYQA2025,OMADS2026}. The exact simulator is the sole source of endpoint values. The primary paired call difference and relative recovery loss are
+
+\begin{equation}
+\Delta N_i=N_{rank,i}-N_{GPS,i},\qquad
+L_{M,i}=\frac{M_{GPS,i}-M_{rank,i}}{\max(|M_{GPS,i}|,\varepsilon)}.
+\end{equation}
+
+Negative $\Delta N$ denotes fewer distinct cached engine states; positive $L_M$ denotes lower recovered metal for the ranked arm. The call count is not a time proxy. Wall time is measured end to end and includes the search loop and screen inference; model loading and unrelated notebook work are recorded separately where available. A candidate passes only if grouped case evidence shows lower exact-engine cost than the strongest matched comparator while satisfying the frozen non-inferiority margin for recovery and feasibility. A favorable mean over one selected case, a surrogate residual, a lower step count, or a faster model forward pass cannot pass this gate.
+
+The recorded single-case pilot uses the nominal variant of the authored copper-porphyry soft case. The GPS arm made 266 exact evaluations and recovered 5.195311 t/h in 61.29 seconds. Confidence-ranked polling made 267 evaluations, returned the same recovered metal, and took 123.54 seconds. The screen therefore added one exact state and approximately doubled elapsed time in this run. The paired difference is
+
+\begin{equation}
+\Delta N_{pilot}=267-266=1,\qquad L_{M,pilot}=0.
+\end{equation}
+
+The wall-time ratio, descriptive for one machine and one run, is
+
+\begin{equation}
+R_{time}=\frac{123.54}{61.29}=2.02.
+\end{equation}
+
+This is a negative result for the candidate's cost hypothesis on the tested variant, even though its endpoint matches GPS. It is not a grouped acceptance experiment and cannot identify whether overhead comes mostly from feature construction, the reconstruction network, Gaussian-process triangular solves, Python dispatch or cache lookup. Profiling and grouped repeats are required before selecting a different implementation strategy.
+
+Independent comparators expose the quality-cost tradeoff rather than supplying an automatic winner. COBYQA used 272 exact evaluations, recovered 5.195407 t/h, and took 62.55 seconds. Its endpoint was marginally above the GPS value in this case, but the small difference is not a universal quality ordering. OMADS 2612.1's direct poll API was run from each of the six production starts, with five fixed seeds and equal per-start shares of the 266-call GPS budget. All five replicate searches found feasible endpoints. Median aggregate use was 264 exact evaluations and median recovery was 5.167853 t/h; median wall time was 43.30 seconds. Relative to the confidence-ranked endpoint, the OMADS median recovery is lower by about 0.53\%, despite using fewer calls and less time. It cannot be declared the strongest comparator without a prespecified recovery tolerance and the full ore-group study.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Method & Exact evaluations & Recovered metal (t/h) & Wall time (s)\\
+\midrule
+GPS progressive barrier & 266 & 5.195311 & 61.29\\
+Confidence-ranked poll & 267 & 5.195311 & 123.54\\
+COBYQA & 272 & 5.195407 & 62.55\\
+OMADS poll, five-seed median & 264 & 5.167853 & 43.30\\
+\bottomrule
+\end{tabular}
+\caption{Exact-engine pilot on one authored case variant. Values compare cost and endpoint together; no arm is accepted from this selected point.}
+\label{tab:ranked-poll-pilot}
+\end{table}
+
+Table~\ref{tab:ranked-poll-pilot} separates exact work, recovered metal and elapsed time rather than collapsing them into a single score. In this accounting, an evaluation is a distinct normalized state entered in the optimizer's exact-result cache. It is not the number of calls to the Python function, nor does it include model construction, loading, final audit calls or runs made by the browser. This definition permits comparison with the product's saved GPS count but does not describe total application cost. Future benchmark versions should instrument every engine entry, count cache hits and report cold-start and warm-start latency independently.
+
+The point estimates for wall time also have a narrower interpretation than the call counts. GPS and the ranked arm ran sequentially on the same workstation, but this pilot has one observation per method and no randomized order or repetition. The observed ratio of 2.02 is therefore a warning signal, not an estimate of expected speedup or a statistical test. OMADS includes repeated seeds and six separate starts, so its median time is not directly interchangeable with a single deterministic GPS run. The common exact-call budget controls simulator work; it does not equalize Python overhead or every solver's bookkeeping. A fair acceptance experiment needs repeated, interleaved runs and a declared resource contract before comparing latency distributions.
+
+Endpoint quality likewise remains a separate dimension. The confidence-ranked arm and GPS return the same rounded metal rate, while COBYQA returns a slightly larger rate and OMADS a smaller median. Without a prespecified engineering tolerance, these values cannot be reduced to a pass/fail quality score. Recovered metal is also only one output of the process model; grade, power and water constraints must be reported for each exact endpoint. The present summary records feasibility, but a later full-cohort table must expose active limits and constraint slack alongside recovery. No amount of exact-call reduction would compensate for an unacceptable constraint violation or a materially degraded operating decision.
+
+The external comparator required an implementation correction. OMADS' documented list-of-baselines form created a mesh dimension inconsistent with this three-variable, six-start problem in the installed release. Its adaptive active sampler also failed before a valid result. The revised experiment used the package's direct poll API and separate single-start runs, each with the same aggregate budget split across the six GPS starts. This is a poll-only comparison, not OMADS' full search-plus-poll configuration. The installed release is GPL-3.0-or-later and remains isolated from the OreFlow runtime; no dependency or code from it is shipped. These compatibility limits are part of the evidence, not hidden preprocessing choices.
+
+The finite pilot does not support a novel algorithm claim. MADS poll ordering and opportunistic exact evaluation predate this integration, and maintained implementations provide independent comparators. The hypothesis worth retaining is narrower: on an ore cohort where all poll candidates pass a fixed support and uncertainty gate, stable model ordering might reduce exact evaluations to a feasible endpoint without degrading recovered metal. That proposition is falsifiable by paired case-level experiments and is not implied by the predictor's average accuracy. If the full study rejects it, the candidate remains an engineering negative result and another method must be proposed before an accelerator claim can be made.
+
+The next evaluation must execute all twelve authored cases and their 72 target-mode variants. Keep the plant measurement lane separate, since those data do not validate this process simulator. Use identical machine conditions or randomized arm order, repeated timing runs, a grouped case bootstrap for uncertainty, and the same stored initial states for all exact-engine solvers. Report screen calls, cache hits, guard fallbacks, screen coverage, exact calls, feasibility, recovered metal, objective, wall-time distribution, initialization cost and software versions. The frozen model hashes and case/contract digests must accompany every row. Reject the candidate if it misses feasible endpoints more often, violates the recovery margin, increases cost against the strongest fair comparator, or depends on an unrecorded model or setting change. Negative or inconclusive results remain in the record. No plant transfer or controller deployment is implied by this laboratory experiment.
+
 \section{Discussion}
 For this suite, screening yields a striking separation between decision agreement and computational efficiency. The selected decisions are usually identical and the measured metal differences are small, yet the screened search evaluates the circuit more often. This is consistent with a mechanism in which the screen adds exact evaluations at selected candidates without removing enough ordinary polling evaluations. Close final decisions do not compensate for a 17.25\% increase in the measured call count when the objective of screening is to reduce simulator work.
 
@@ -333,6 +421,9 @@ The case-level optimization records are committed under \url{https://github.com/
 \bibitem{KendallGal2017} A. Kendall and Y. Gal, "What uncertainties do we need in Bayesian deep learning for computer vision?" in \emph{Advances in Neural Information Processing Systems}, vol. 30, 2017. URL: \href{https://proceedings.neurips.cc/paper_files/paper/2017/hash/2650d6089a6d640c5e85b2b88265dc2b-Abstract.html}{NeurIPS 2017}.
 \bibitem{Koh2021} E. J. Y. Koh, E. Amini, G. J. McLachlan, and N. Beaton, "Utilising a deep neural network as a surrogate model to approximate phenomenological models of a comminution circuit for faster simulations," \emph{Minerals Engineering}, vol. 170, article 107026, 2021. doi: \href{https://doi.org/10.1016/j.mineng.2021.107026}{10.1016/j.mineng.2021.107026}.
 \bibitem{Lakshminarayanan2017} B. Lakshminarayanan, A. Pritzel, and C. Blundell, "Simple and scalable predictive uncertainty estimation using deep ensembles," in \emph{Advances in Neural Information Processing Systems}, vol. 30, 2017. URL: \href{https://proceedings.neurips.cc/paper_files/paper/2017/hash/9ef2ed4b7fd2c810847ffa5fa85bce38-Abstract.html}{NeurIPS 2017}.
+\bibitem{NOMAD2022} C. Audet, S. Le Digabel, C. Tribes, and collaborators, "Algorithm 1027: NOMAD version 4," \emph{ACM Transactions on Mathematical Software}, vol. 48, no. 3, article 35, 2022. doi: \href{https://doi.org/10.1145/3544489}{10.1145/3544489}.
+\bibitem{OMADS2026} OMADS contributors, "OMADS 2612.1: Optimization using mesh adaptive direct search," 2026. GPL-3.0-or-later. \url{https://pypi.org/project/OMADS/}; configuration reference: \url{https://ahmed-bayoumy.github.io/OMADS/user_guide/configuration.html}.
+\bibitem{COBYQA2025} SciPy contributors, "Constrained optimization by quadratic approximations (COBYQA), scipy.optimize.minimize," documentation. \url{https://docs.scipy.org/doc/scipy/reference/optimize.minimize-cobyqa.html}.
 \bibitem{Marsden2004} A. L. Marsden, M. Wang, J. E. Dennis, Jr., and P. Moin, "Optimal aeroacoustic shape design using the surrogate management framework," \emph{Optimization and Engineering}, vol. 5, no. 2, pp. 235--262, 2004. doi: \href{https://doi.org/10.1023/B:OPTE.0000033376.89159.65}{10.1023/B:OPTE.0000033376.89159.65}.
 \bibitem{Papadopoulos2024} H. Papadopoulos, "Guaranteed coverage prediction intervals with Gaussian process regression," \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, vol. 46, no. 12, pp. 9072--9083, 2024. doi: \href{https://doi.org/10.1109/TPAMI.2024.3418214}{10.1109/TPAMI.2024.3418214}.
 \bibitem{ProgressiveBarrier2009} C. Audet and J. E. Dennis, Jr., "A progressive barrier for derivative-free nonlinear programming," \emph{SIAM Journal on Optimization}, vol. 20, no. 1, pp. 445--472, 2009. doi: \href{https://doi.org/10.1137/070692662}{10.1137/070692662}.

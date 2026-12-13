@@ -1,8 +1,6 @@
-# Surrogate screening evaluation
+# Constrained search and surrogate evaluation
 
-This paper evaluates the screened and unscreened constrained searches recorded in
-`data/derived/cases/*.json`. It is a finite comparison on twelve authored
-scenarios, not a plant-performance study.
+The public Zenodo article v1.2 evaluates the screened and unscreened searches across twelve authored scenarios. `main.tex` is now an unreleased v1.3 research draft that adds an exact-engine pilot of confidence-ranked polling. Its single-case result is negative for elapsed-time cost and is not a plant-performance study or a novelty claim. The v1.2 public PDF and Zenodo metadata remain unchanged; `publication-gate.json` lists the work required before any v1.3 deposit.
 
 ## Rebuild
 
@@ -28,3 +26,5 @@ the manuscript with pdfLaTeX after reserving its version DOI.
 
 The results, source TeX and figure generator are released with OreFlow under the
 repository's MIT license. The deposited article PDF is CC BY 4.0.
+
+Draft deposition metadata is staged in `zenodo-v1.3-draft.json`; it is not a published record.

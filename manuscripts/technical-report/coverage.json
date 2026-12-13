@@ -11,7 +11,8 @@
     "M-4": "method-kinetics",
     "M-5": "method-optimization",
     "M-6": "method-sobol",
-    "BS-1": "method-screened-search"
+    "BS-1": "method-screened-search",
+    "BS-2": "method-confidence-ranked-poll"
   },
   "contracts": {
     "oreflow-benchmark-v2": "contract-authored",

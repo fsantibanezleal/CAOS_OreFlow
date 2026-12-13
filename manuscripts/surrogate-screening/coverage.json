@@ -5,6 +5,7 @@
     "fig:cost"
   ],
   "claims": {
-    "BS-1": "proposed-screen-method"
+    "BS-1": "proposed-screen-method",
+    "BS-2": "sec:confidence-ranked-poll"
   }
 }
