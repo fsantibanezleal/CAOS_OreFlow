@@ -87,42 +87,58 @@ def cobyqa_arm(case, base, contract, budget: int) -> dict:
 
 
 def omads_arm(case, base, contract, budget: int, omads, version: str, post_root: Path) -> dict:
-    """Use an isolated OMADS install as an external MADS comparator; never ship this GPL package."""
+    """Use isolated OMADS single-start MADS runs; never ship this GPL package.
+
+    OMADS 2612.1 accepts a list of baselines in its configuration reference, but
+    that path built a mesh with six dimensions for this three-variable problem.
+    Its ACTIVE sampler also failed on this installed build. Separate starts and
+    the documented poll-only MADS core avoid both defective paths.
+    """
     tolerance = float(constant("optimization.feasibility_tolerance"))
     replicates = []
+    starts = _starts(Problem(case, base, contract))
+    budget_per_start = max(4, budget // len(starts))
     for seed in range(5):
         seed_started = time.perf_counter()
-        problem = Problem(case, base, contract)
-        ids = problem.constraint_ids()
-        starts = _starts(problem)
-        def blackbox(x):
-            evaluation = problem.evaluate(x)
-            if not evaluation["valid"]:
-                return [1.0e6, [1.0] * len(ids)]
-            return [-problem.objective(evaluation, 1.0),
-                    [-evaluation["relative"][key] - tolerance for key in ids]]
+        start_runs = []
+        for start_index, start in enumerate(starts):
+            problem = Problem(case, base, contract)
+            ids = problem.constraint_ids()
 
-        run_dir = post_root / str(seed)
-        run_dir.mkdir(parents=True, exist_ok=True)
-        data = {
-            "evaluator": {"blackbox": blackbox},
-            # OMADS documents a list of starting points; it evaluates them and
-            # chooses the best before its single budgeted MADS run.
-            "param": {"name": f"oreflow-{case.id}-{seed}", "baseline": [list(start) for start in starts],
-                      "lb": [0.0] * len(starts[0]), "ub": [1.0] * len(starts[0]),
-                      "scaling": [1.0] * len(starts[0]), "constraints_type": ["PB"] * len(ids),
-                      "post_dir": str(run_dir)},
-            "options": {"seed": 20261212 + seed, "budget": budget, "tol": 1.0e-5,
-                        "rich_direction": True, "opportunistic": True,
-                        "store_cache": True, "check_cache": True},
-            "search": {"type": "sampling", "s_method": "ACTIVE", "ns": 10},
-        }
-        with contextlib.redirect_stdout(io.StringIO()):
-            output, *_ = omads.main(data)
-        end = problem.evaluate(output["xmin"])
-        replicates.append({"seed": 20261212 + seed, "evaluations": len(problem.cache),
-                           "feasible": _feasible(end, tolerance), "recovered_tph": _summary(problem, end)["recovered_tph"],
-                           "reported_evaluations": output.get("nbb_evals"), "status": output.get("stop_reason"),
+            def blackbox(x):
+                evaluation = problem.evaluate(x)
+                if not evaluation["valid"]:
+                    return [1.0e6, [1.0] * len(ids)]
+                return [-problem.objective(evaluation, 1.0),
+                        [-evaluation["relative"][key] - tolerance for key in ids]]
+
+            run_dir = post_root / str(seed) / str(start_index)
+            run_dir.mkdir(parents=True, exist_ok=True)
+            data = {
+                "evaluator": {"blackbox": blackbox},
+                "param": {"name": f"oreflow-{case.id}-{seed}-{start_index}", "baseline": list(start),
+                          "lb": [0.0] * len(start), "ub": [1.0] * len(start),
+                          "scaling": [1.0] * len(start), "constraints_type": ["PB"] * len(ids),
+                          "post_dir": str(run_dir)},
+                "options": {"seed": 20261212 + seed, "budget": budget_per_start, "tol": 1.0e-5,
+                            "rich_direction": True, "opportunistic": True,
+                            "store_cache": True, "check_cache": True},
+            }
+            with contextlib.redirect_stdout(io.StringIO()):
+                output, *_ = omads.main(data)
+            end = problem.evaluate(output["xmin"])
+            start_runs.append({"start_index": start_index, "evaluations": len(problem.cache),
+                               "feasible": _feasible(end, tolerance),
+                               "recovered_tph": _summary(problem, end)["recovered_tph"],
+                               "reported_evaluations": output.get("nbb_evals"),
+                               "status": output.get("stop_reason")})
+        feasible = [run for run in start_runs if run["feasible"]]
+        best = max(feasible, key=lambda run: run["recovered_tph"]) if feasible else None
+        replicates.append({"seed": 20261212 + seed,
+                           "evaluations": sum(run["evaluations"] for run in start_runs),
+                           "feasible": best is not None,
+                           "recovered_tph": best["recovered_tph"] if best else None,
+                           "starts": start_runs,
                            "wall_seconds": time.perf_counter() - seed_started})
     values = [row["recovered_tph"] for row in replicates if row["recovered_tph"] is not None]
     return {"version": version, "budget_per_seed": budget,
