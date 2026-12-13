@@ -2,7 +2,7 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 34,
+  "completed_variants": 36,
   "planned_variants": 72,
   "case_groups_with_rows": 7,
   "fully_completed_cases": 2,
@@ -157,18 +157,26 @@
     {
       "case_id": "copper_molybdenum",
       "variant_id": "coarser_grind"
+    },
+    {
+      "case_id": "copper_molybdenum",
+      "variant_id": "higher_throughput"
+    },
+    {
+      "case_id": "copper_molybdenum",
+      "variant_id": "more_collector"
     }
   ],
   "descriptive_case_summaries": {
     "copper_molybdenum": {
-      "variants": 3,
-      "candidate_fewer_call_variants": 3,
+      "variants": 5,
+      "candidate_fewer_call_variants": 5,
       "candidate_more_call_variants": 0,
       "candidate_equal_call_variants": 0,
-      "gps_evaluations_total": 901,
-      "candidate_evaluations_total": 884,
-      "candidate_minus_gps_calls_total": -17,
-      "exact_recovery_matches": 3
+      "gps_evaluations_total": 1449,
+      "candidate_evaluations_total": 1419,
+      "candidate_minus_gps_calls_total": -30,
+      "exact_recovery_matches": 5
     },
     "copper_porphyry_hard": {
       "variants": 6,
@@ -231,5 +239,5 @@
       "exact_recovery_matches": 5
     }
   },
-  "next_action": "continue copper_molybdenum from 3/6 variants; 5 ores untouched and 38 variants remain; no grouped acceptance decision"
+  "next_action": "continue copper_molybdenum from 5/6 variants; 5 ores untouched and 36 variants remain; no grouped acceptance decision"
 }
