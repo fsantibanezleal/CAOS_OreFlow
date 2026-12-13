@@ -2,9 +2,9 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 21,
+  "completed_variants": 22,
   "planned_variants": 72,
-  "case_groups_with_rows": 4,
+  "case_groups_with_rows": 5,
   "fully_completed_cases": 2,
   "source_revision": "7735f68443c1d42c58fc5d807e9d940af53367f7",
   "variant_ids": [
@@ -105,6 +105,10 @@
     {
       "case_id": "iron_magnetite_fine",
       "variant_id": "higher_throughput"
+    },
+    {
+      "case_id": "nickel_sulphide",
+      "variant_id": "nominal"
     }
   ],
   "descriptive_case_summaries": {
@@ -147,7 +151,17 @@
       "candidate_evaluations_total": 198.0,
       "candidate_minus_gps_calls_total": 0.0,
       "exact_recovery_matches": 2
+    },
+    "nickel_sulphide": {
+      "variants": 1,
+      "candidate_fewer_call_variants": 1,
+      "candidate_more_call_variants": 0,
+      "candidate_equal_call_variants": 0,
+      "gps_evaluations_total": 346.0,
+      "candidate_evaluations_total": 336.0,
+      "candidate_minus_gps_calls_total": -10.0,
+      "exact_recovery_matches": 1
     }
   },
-  "next_action": "continue the same paired run; copper_porphyry_soft and copper_porphyry_hard complete, gold_free_milling 5/6 variants complete, iron_magnetite_fine 4/6 variants complete; eight ores and 51 variants remain; no grouped acceptance decision"
+  "next_action": "continue nickel_sulphide from 1/6 variants; 7 ores and 50 variants remain; no grouped acceptance decision"
 }
