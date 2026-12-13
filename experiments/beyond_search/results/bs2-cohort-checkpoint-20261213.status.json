@@ -1,0 +1,153 @@
+{
+  "schema": "oreflow.bs2-cohort-checkpoint/v1",
+  "status": "incomplete",
+  "claim_status": "no acceptance decision",
+  "completed_variants": 21,
+  "planned_variants": 72,
+  "case_groups_with_rows": 4,
+  "fully_completed_cases": 2,
+  "source_revision": "7735f68443c1d42c58fc5d807e9d940af53367f7",
+  "variant_ids": [
+    "nominal",
+    "harder_ore",
+    "coarser_grind",
+    "higher_throughput",
+    "more_collector",
+    "more_air"
+  ],
+  "arms": [
+    "GPS progressive barrier",
+    "confidence-gated ranked poll",
+    "SciPy COBYQA",
+    "OMADS 2612.1 direct poll, five seeds"
+  ],
+  "checkpoint_rows": [
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "nominal"
+    },
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "harder_ore"
+    },
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "coarser_grind"
+    },
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "higher_throughput"
+    },
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "more_collector"
+    },
+    {
+      "case_id": "copper_porphyry_soft",
+      "variant_id": "more_air"
+    },
+    {
+      "case_id": "copper_porphyry_hard",
+      "variant_id": "nominal"
+    },
+    {
+      "case_id": "copper_porphyry_hard",
+      "variant_id": "harder_ore"
+    },
+    {
+      "case_id": "copper_porphyry_hard",
+      "variant_id": "coarser_grind"
+    },
+    {
+      "case_id": "copper_porphyry_hard",
+      "variant_id": "higher_throughput"
+    },
+    {
+      "case_id": "copper_porphyry_hard",
+      "variant_id": "more_collector"
+    },
+    {
+      "case_id": "copper_porphyry_hard",
+      "variant_id": "more_air"
+    },
+    {
+      "case_id": "gold_free_milling",
+      "variant_id": "nominal"
+    },
+    {
+      "case_id": "gold_free_milling",
+      "variant_id": "harder_ore"
+    },
+    {
+      "case_id": "gold_free_milling",
+      "variant_id": "coarser_grind"
+    },
+    {
+      "case_id": "gold_free_milling",
+      "variant_id": "higher_throughput"
+    },
+    {
+      "case_id": "gold_free_milling",
+      "variant_id": "more_collector"
+    },
+    {
+      "case_id": "iron_magnetite_fine",
+      "variant_id": "nominal"
+    },
+    {
+      "case_id": "iron_magnetite_fine",
+      "variant_id": "harder_ore"
+    },
+    {
+      "case_id": "iron_magnetite_fine",
+      "variant_id": "coarser_grind"
+    },
+    {
+      "case_id": "iron_magnetite_fine",
+      "variant_id": "higher_throughput"
+    }
+  ],
+  "descriptive_case_summaries": {
+    "copper_porphyry_hard": {
+      "variants": 6,
+      "candidate_fewer_call_variants": 5,
+      "candidate_more_call_variants": 1,
+      "candidate_equal_call_variants": 0,
+      "gps_evaluations_total": 2387.0,
+      "candidate_evaluations_total": 2315.0,
+      "candidate_minus_gps_calls_total": -72.0,
+      "exact_recovery_matches": 6
+    },
+    "copper_porphyry_soft": {
+      "variants": 6,
+      "candidate_fewer_call_variants": 3,
+      "candidate_more_call_variants": 3,
+      "candidate_equal_call_variants": 0,
+      "gps_evaluations_total": 1609.0,
+      "candidate_evaluations_total": 1592.0,
+      "candidate_minus_gps_calls_total": -17.0,
+      "exact_recovery_matches": 6
+    },
+    "gold_free_milling": {
+      "variants": 5,
+      "candidate_fewer_call_variants": 0,
+      "candidate_more_call_variants": 0,
+      "candidate_equal_call_variants": 5,
+      "gps_evaluations_total": 1350.0,
+      "candidate_evaluations_total": 1350.0,
+      "candidate_minus_gps_calls_total": 0.0,
+      "exact_recovery_matches": 5
+    },
+    "iron_magnetite_fine": {
+      "variants": 4,
+      "candidate_fewer_call_variants": 0,
+      "candidate_more_call_variants": 0,
+      "candidate_equal_call_variants": 4,
+      "gps_evaluations_total": 198.0,
+      "candidate_evaluations_total": 198.0,
+      "candidate_minus_gps_calls_total": 0.0,
+      "exact_recovery_matches": 2
+    }
+  },
+  "next_action": "continue the same paired run; copper_porphyry_soft and copper_porphyry_hard complete, gold_free_milling 5/6 variants complete, iron_magnetite_fine 4/6 variants complete; eight ores and 51 variants remain; no grouped acceptance decision"
+}

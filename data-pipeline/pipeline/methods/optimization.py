@@ -355,7 +355,8 @@ def _best(problem: Problem, runs: list[dict[str, Any]], weight: float) -> dict[s
 
 
 def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weight: float | None = None,
-             path: bool = True, screen: Screen | None = None, candidate_method: str = "gps") -> dict[str, Any]:
+             path: bool = True, screen: Screen | None = None, candidate_method: str = "gps",
+             measure_unscreened: bool = True) -> dict[str, Any]:
     # the learned lane describes the target mode: its features are the grind target and the design load, which
     # the cut mode turns into results, so a cut-mode search runs without the screen and says so
     unscreened_reason = "cut_mode" if screen is not None and base.d50c_um > 0.0 else None
@@ -418,7 +419,7 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
     if record["optimum"] is None:
         least = min(runs, key=lambda r: r["violation"])
         record["least_violating"], record["trace"] = least["end"], least["trace"]
-    if screen is not None:
+    if screen is not None and measure_unscreened:
         # the same starts and weight without the screen, on a fresh cache: the measured saving (OP-06)
         plain = Problem(case, base, contract, None)
         plain_runs = _multistart(plain, weight, tolerance)
