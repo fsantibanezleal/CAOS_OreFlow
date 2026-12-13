@@ -2,9 +2,9 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 31,
+  "completed_variants": 32,
   "planned_variants": 72,
-  "case_groups_with_rows": 6,
+  "case_groups_with_rows": 7,
   "fully_completed_cases": 2,
   "source_revision": "7735f68443c1d42c58fc5d807e9d940af53367f7",
   "variant_ids": [
@@ -145,9 +145,23 @@
     {
       "case_id": "phosphate_clay",
       "variant_id": "more_collector"
+    },
+    {
+      "case_id": "copper_molybdenum",
+      "variant_id": "nominal"
     }
   ],
   "descriptive_case_summaries": {
+    "copper_molybdenum": {
+      "variants": 1,
+      "candidate_fewer_call_variants": 1,
+      "candidate_more_call_variants": 0,
+      "candidate_equal_call_variants": 0,
+      "gps_evaluations_total": 266.0,
+      "candidate_evaluations_total": 259.0,
+      "candidate_minus_gps_calls_total": -7.0,
+      "exact_recovery_matches": 1
+    },
     "copper_porphyry_hard": {
       "variants": 6,
       "candidate_fewer_call_variants": 5,
@@ -209,5 +223,5 @@
       "exact_recovery_matches": 5
     }
   },
-  "next_action": "continue phosphate_clay from 5/6 variants; 6 ores untouched and 41 variants remain; no grouped acceptance decision"
+  "next_action": "continue copper_molybdenum from 1/6 variants; 5 ores untouched and 40 variants remain; no grouped acceptance decision"
 }
