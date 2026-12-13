@@ -2,7 +2,7 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 33,
+  "completed_variants": 34,
   "planned_variants": 72,
   "case_groups_with_rows": 7,
   "fully_completed_cases": 2,
@@ -153,27 +153,31 @@
     {
       "case_id": "copper_molybdenum",
       "variant_id": "harder_ore"
+    },
+    {
+      "case_id": "copper_molybdenum",
+      "variant_id": "coarser_grind"
     }
   ],
   "descriptive_case_summaries": {
     "copper_molybdenum": {
-      "variants": 2,
-      "candidate_fewer_call_variants": 2,
+      "variants": 3,
+      "candidate_fewer_call_variants": 3,
       "candidate_more_call_variants": 0,
       "candidate_equal_call_variants": 0,
-      "gps_evaluations_total": 634.0,
-      "candidate_evaluations_total": 624.0,
-      "candidate_minus_gps_calls_total": -10.0,
-      "exact_recovery_matches": 2
+      "gps_evaluations_total": 901,
+      "candidate_evaluations_total": 884,
+      "candidate_minus_gps_calls_total": -17,
+      "exact_recovery_matches": 3
     },
     "copper_porphyry_hard": {
       "variants": 6,
       "candidate_fewer_call_variants": 5,
       "candidate_more_call_variants": 1,
       "candidate_equal_call_variants": 0,
-      "gps_evaluations_total": 2387.0,
-      "candidate_evaluations_total": 2315.0,
-      "candidate_minus_gps_calls_total": -72.0,
+      "gps_evaluations_total": 2387,
+      "candidate_evaluations_total": 2315,
+      "candidate_minus_gps_calls_total": -72,
       "exact_recovery_matches": 6
     },
     "copper_porphyry_soft": {
@@ -181,9 +185,9 @@
       "candidate_fewer_call_variants": 3,
       "candidate_more_call_variants": 3,
       "candidate_equal_call_variants": 0,
-      "gps_evaluations_total": 1609.0,
-      "candidate_evaluations_total": 1592.0,
-      "candidate_minus_gps_calls_total": -17.0,
+      "gps_evaluations_total": 1609,
+      "candidate_evaluations_total": 1592,
+      "candidate_minus_gps_calls_total": -17,
       "exact_recovery_matches": 6
     },
     "gold_free_milling": {
@@ -191,9 +195,9 @@
       "candidate_fewer_call_variants": 0,
       "candidate_more_call_variants": 0,
       "candidate_equal_call_variants": 5,
-      "gps_evaluations_total": 1350.0,
-      "candidate_evaluations_total": 1350.0,
-      "candidate_minus_gps_calls_total": 0.0,
+      "gps_evaluations_total": 1350,
+      "candidate_evaluations_total": 1350,
+      "candidate_minus_gps_calls_total": 0,
       "exact_recovery_matches": 5
     },
     "iron_magnetite_fine": {
@@ -201,9 +205,9 @@
       "candidate_fewer_call_variants": 0,
       "candidate_more_call_variants": 0,
       "candidate_equal_call_variants": 4,
-      "gps_evaluations_total": 198.0,
-      "candidate_evaluations_total": 198.0,
-      "candidate_minus_gps_calls_total": 0.0,
+      "gps_evaluations_total": 198,
+      "candidate_evaluations_total": 198,
+      "candidate_minus_gps_calls_total": 0,
       "exact_recovery_matches": 2
     },
     "nickel_sulphide": {
@@ -211,9 +215,9 @@
       "candidate_fewer_call_variants": 3,
       "candidate_more_call_variants": 0,
       "candidate_equal_call_variants": 2,
-      "gps_evaluations_total": 1769.0,
-      "candidate_evaluations_total": 1755.0,
-      "candidate_minus_gps_calls_total": -14.0,
+      "gps_evaluations_total": 1769,
+      "candidate_evaluations_total": 1755,
+      "candidate_minus_gps_calls_total": -14,
       "exact_recovery_matches": 5
     },
     "phosphate_clay": {
@@ -221,11 +225,11 @@
       "candidate_fewer_call_variants": 0,
       "candidate_more_call_variants": 0,
       "candidate_equal_call_variants": 5,
-      "gps_evaluations_total": 1510.0,
-      "candidate_evaluations_total": 1510.0,
-      "candidate_minus_gps_calls_total": 0.0,
+      "gps_evaluations_total": 1510,
+      "candidate_evaluations_total": 1510,
+      "candidate_minus_gps_calls_total": 0,
       "exact_recovery_matches": 5
     }
   },
-  "next_action": "continue copper_molybdenum from 2/6 variants; 5 ores untouched and 39 variants remain; no grouped acceptance decision"
+  "next_action": "continue copper_molybdenum from 3/6 variants; 5 ores untouched and 38 variants remain; no grouped acceptance decision"
 }
