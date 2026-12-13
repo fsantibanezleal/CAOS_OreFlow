@@ -2,7 +2,7 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 27,
+  "completed_variants": 28,
   "planned_variants": 72,
   "case_groups_with_rows": 6,
   "fully_completed_cases": 2,
@@ -129,6 +129,10 @@
     {
       "case_id": "phosphate_clay",
       "variant_id": "nominal"
+    },
+    {
+      "case_id": "phosphate_clay",
+      "variant_id": "harder_ore"
     }
   ],
   "descriptive_case_summaries": {
@@ -183,15 +187,15 @@
       "exact_recovery_matches": 5
     },
     "phosphate_clay": {
-      "variants": 1,
+      "variants": 2,
       "candidate_fewer_call_variants": 0,
       "candidate_more_call_variants": 0,
-      "candidate_equal_call_variants": 1,
-      "gps_evaluations_total": 320.0,
-      "candidate_evaluations_total": 320.0,
+      "candidate_equal_call_variants": 2,
+      "gps_evaluations_total": 589.0,
+      "candidate_evaluations_total": 589.0,
       "candidate_minus_gps_calls_total": 0.0,
-      "exact_recovery_matches": 1
+      "exact_recovery_matches": 2
     }
   },
-  "next_action": "continue phosphate_clay from 1/6 variants; 6 ores untouched and 45 variants remain; no grouped acceptance decision"
+  "next_action": "continue phosphate_clay from 2/6 variants; 6 ores untouched and 44 variants remain; no grouped acceptance decision"
 }
