@@ -53,7 +53,7 @@ METHOD = "gps-progressive-barrier"
 # the columns of a start's screen proposals
 PROPOSAL_COLUMNS = ("iteration", "surrogate_recovery_pct", "engine_recovery_pct", "surrogate_objective", "engine_objective",
                     "runner_up_margin", "improved")
-RANK_MESH_MINIMUM = 0.125   # rank only while the GPS mesh is at least half its initial 0.25 size
+RANK_MESH_MINIMUM = float(constant("optimization.mesh_initial")) / 2.0  # rank only at coarse meshes
 
 
 def decisions_for(family: str, cut_mode: bool = False) -> tuple[str, ...]:

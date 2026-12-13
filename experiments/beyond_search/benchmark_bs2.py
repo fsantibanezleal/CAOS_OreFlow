@@ -91,8 +91,9 @@ def omads_arm(case, base, contract, budget: int, omads, version: str, post_root:
 
     OMADS 2612.1 accepts a list of baselines in its configuration reference, but
     that path built a mesh with six dimensions for this three-variable problem.
-    Its ACTIVE sampler also failed on this installed build. Separate starts and
-    the documented poll-only MADS core avoid both defective paths.
+    Its ACTIVE sampler also failed on this installed build. The comparator calls
+    OMADS' direct poll API (the ``mads`` wrapper requires a search component),
+    with separate starts and equal per-start budget shares.
     """
     tolerance = float(constant("optimization.feasibility_tolerance"))
     replicates = []
@@ -183,7 +184,7 @@ def main() -> int:
     omads_path = args.omads_path or (Path(os.environ["OMADS_PATH"]) if os.environ.get("OMADS_PATH") else None)
     if omads_path:
         sys.path.insert(0, str(omads_path.resolve()))
-        from OMADS import mads as omads
+        from OMADS import poll as omads
         omads_version = importlib.metadata.version("OMADS")
     else:
         omads, omads_version = None, None
