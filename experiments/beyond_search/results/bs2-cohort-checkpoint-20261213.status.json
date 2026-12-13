@@ -149,5 +149,5 @@
       "exact_recovery_matches": 2
     }
   },
-  "next_action": "continue the same paired run; three ores complete, iron_magnetite_fine has two of six variants complete, eight ores and 52 variants remain; no grouped acceptance decision"
+  "next_action": "continue the same paired run; copper_porphyry_soft and copper_porphyry_hard complete, gold_free_milling 5/6 variants complete, iron_magnetite_fine 4/6 variants complete; eight ores and 51 variants remain; no grouped acceptance decision"
 }
