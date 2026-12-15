@@ -133,6 +133,7 @@ def main() -> int:
         case_counts[row["case_id"]] += 1
     summaries = summarize(rows)
     status.update({
+        "schema": "oreflow.bs2-cohort-checkpoint/v2",
         "status": "complete" if set(keys) == expected else "incomplete",
         "claim_status": "BS-2 not accepted; no beyond-method acceptance claim" if set(keys) == expected else "no acceptance decision",
         "completed_variants": len(rows),
