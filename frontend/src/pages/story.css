@@ -31,11 +31,7 @@
 .of-story-entry:focus-visible { border-color: var(--color-accent); color: var(--color-fg); }
 @media (max-width: 900px) {
   .oreflow-story { min-height: 100%; height: auto; padding: .45rem; }
-  /* StoryFrame's stage is normally viewport-height and clipped. Methods and comparison stack
-     multiple plots plus their controls on narrow screens, so let this instrument stage grow to
-     its content and keep every control pointer-reachable. */
-  .oreflow-story .caos-story-stage { height: auto; overflow: visible; }
-  .oreflow-story .caos-story-stage > .oreflow-story-visual { height: auto; min-height: var(--caos-story-stage-minimum, 900px); }
+  .oreflow-story-visual { height: auto; min-height: 900px; }
   .oreflow-story-drawing { flex: 1 0 auto; height: auto; min-height: 900px; }
   .oreflow-story-result-grid span { font-size: .65rem; }
   .oreflow-story-result-grid strong { font-size: .9rem; }
