@@ -177,7 +177,8 @@ def check_variant(case_id: str, family: str, variant: dict) -> list[str]:
         errors.append(f"{where}: optimization status {opt.get('status')}")
     # OP-02, OP-07: the method and its weights are declared, every start says why it stopped, and the weight path
     # holds the declared weights in order
-    if opt.get("method") != "gps-progressive-barrier":
+    expected_method = "bs1-surrogate-screened-gps" if opt.get("screened") else "gps-progressive-barrier"
+    if opt.get("method") != expected_method:
         errors.append(f"{where}: optimization method {opt.get('method')}")
     weights = opt.get("weights", {})
     if weights.get("recovered_metal") != _constant("optimization.weight_default") or abs(weights.get("recovered_metal", 0.0) + weights.get("energy", 0.0) - 1.0) > 1e-12:
