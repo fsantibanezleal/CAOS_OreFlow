@@ -314,6 +314,51 @@ def test_gps_method_does_not_activate_an_attached_screen(monkeypatch):
     assert "screen_bound_pct" not in record
 
 
+@pytest.mark.parametrize(("candidate_method", "expected"), [
+    ("gps", (False, False)),
+    ("bs1-screened", (False, True)),
+    ("bs2-ranked-poll", (True, False)),
+])
+def test_weight_path_uses_the_explicitly_selected_search(monkeypatch, candidate_method, expected):
+    from types import SimpleNamespace
+
+    from pipeline.methods import optimization
+
+    path_calls = []
+
+    class FakeProblem:
+        def __init__(self, case, base, contract, screen=None):
+            self.base_refused = None
+            self.names = ("decision",)
+            self.bounds = ((0.0, 1.0),)
+            self.spec = SimpleNamespace(minimum=1.0, species="valuable")
+            self.water_limit = 0.0
+            self.cache = {}
+
+        def evaluate_point(self, point):
+            return {"recovered_tph": 1.0}
+
+    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False):
+        return [{"end": {"recovered_tph": 1.0}, "trace": [], "violation": 0.0,
+                 "evaluations": 1, "stop": "mesh"}]
+
+    def weight_path(problem, decisions, tolerance, *, ranked_poll=False, screened_search=False):
+        path_calls.append((ranked_poll, screened_search))
+        return []
+
+    monkeypatch.setattr(optimization, "Problem", FakeProblem)
+    monkeypatch.setattr(optimization, "_multistart", multistart)
+    monkeypatch.setattr(optimization, "_best", lambda *args: None)
+    monkeypatch.setattr(optimization, "_summary", lambda problem, row: {"recovered_tph": 1.0, "feasible": True})
+    monkeypatch.setattr(optimization, "_weight_path", weight_path)
+
+    case = CASE_BY_ID["copper_porphyry_soft"]
+    optimization.optimize(case, case.nominal, {}, path=True, screen=object(), candidate_method=candidate_method,
+                          measure_unscreened=False)
+
+    assert path_calls == [expected]
+
+
 def test_bs1_screening_is_explicit_and_recorded(monkeypatch):
     from types import SimpleNamespace
 
