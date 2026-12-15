@@ -2,7 +2,7 @@
   "schema": "oreflow.bs2-cohort-checkpoint/v1",
   "status": "incomplete",
   "claim_status": "no acceptance decision",
-  "completed_variants": 61,
+  "completed_variants": 64,
   "planned_variants": 72,
   "case_groups_with_rows": 12,
   "fully_completed_cases": 6,
@@ -265,6 +265,18 @@
     {
       "case_id": "refractory_gold",
       "variant_id": "nominal"
+    },
+    {
+      "case_id": "refractory_gold",
+      "variant_id": "harder_ore"
+    },
+    {
+      "case_id": "refractory_gold",
+      "variant_id": "coarser_grind"
+    },
+    {
+      "case_id": "refractory_gold",
+      "variant_id": "higher_throughput"
     }
   ],
   "descriptive_case_summaries": {
@@ -276,6 +288,7 @@
       "gps_evaluations_total": 1691,
       "candidate_evaluations_total": 1657,
       "candidate_minus_gps_calls_total": -34,
+      "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     },
     "copper_oxide": {
@@ -286,6 +299,7 @@
       "gps_evaluations_total": 2357,
       "candidate_evaluations_total": 2350,
       "candidate_minus_gps_calls_total": -7,
+      "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     },
     "copper_porphyry_hard": {
@@ -296,6 +310,7 @@
       "gps_evaluations_total": 2387,
       "candidate_evaluations_total": 2315,
       "candidate_minus_gps_calls_total": -72,
+      "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     },
     "copper_porphyry_soft": {
@@ -306,6 +321,7 @@
       "gps_evaluations_total": 1609,
       "candidate_evaluations_total": 1592,
       "candidate_minus_gps_calls_total": -17,
+      "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     },
     "gold_free_milling": {
@@ -316,6 +332,7 @@
       "gps_evaluations_total": 1350,
       "candidate_evaluations_total": 1350,
       "candidate_minus_gps_calls_total": 0,
+      "recovery_comparable_variants": 5,
       "exact_recovery_matches": 5
     },
     "iron_magnetite_fine": {
@@ -326,7 +343,8 @@
       "gps_evaluations_total": 198,
       "candidate_evaluations_total": 198,
       "candidate_minus_gps_calls_total": 0,
-      "exact_recovery_matches": 4
+      "recovery_comparable_variants": 2,
+      "exact_recovery_matches": 2
     },
     "low_grade_copper": {
       "variants": 6,
@@ -336,6 +354,7 @@
       "gps_evaluations_total": 2217,
       "candidate_evaluations_total": 2199,
       "candidate_minus_gps_calls_total": -18,
+      "recovery_comparable_variants": 6,
       "exact_recovery_matches": 5
     },
     "mixed_ore_high_clay": {
@@ -346,6 +365,7 @@
       "gps_evaluations_total": 2014,
       "candidate_evaluations_total": 2017,
       "candidate_minus_gps_calls_total": 3,
+      "recovery_comparable_variants": 5,
       "exact_recovery_matches": 5
     },
     "nickel_sulphide": {
@@ -356,6 +376,7 @@
       "gps_evaluations_total": 1769,
       "candidate_evaluations_total": 1755,
       "candidate_minus_gps_calls_total": -14,
+      "recovery_comparable_variants": 5,
       "exact_recovery_matches": 5
     },
     "phosphate_clay": {
@@ -366,17 +387,19 @@
       "gps_evaluations_total": 1510,
       "candidate_evaluations_total": 1510,
       "candidate_minus_gps_calls_total": 0,
+      "recovery_comparable_variants": 5,
       "exact_recovery_matches": 5
     },
     "refractory_gold": {
-      "variants": 1,
-      "candidate_fewer_call_variants": 0,
-      "candidate_more_call_variants": 0,
-      "candidate_equal_call_variants": 1,
-      "gps_evaluations_total": 266,
-      "candidate_evaluations_total": 266,
-      "candidate_minus_gps_calls_total": 0,
-      "exact_recovery_matches": 1
+      "variants": 4,
+      "candidate_fewer_call_variants": 1,
+      "candidate_more_call_variants": 1,
+      "candidate_equal_call_variants": 2,
+      "gps_evaluations_total": 1071,
+      "candidate_evaluations_total": 1070,
+      "candidate_minus_gps_calls_total": -1,
+      "recovery_comparable_variants": 4,
+      "exact_recovery_matches": 4
     },
     "zinc_sulfide": {
       "variants": 6,
@@ -386,9 +409,10 @@
       "gps_evaluations_total": 2466,
       "candidate_evaluations_total": 2466,
       "candidate_minus_gps_calls_total": 0,
+      "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     }
   },
-  "next_action": "continue refractory_gold from harder_ore; 6 cases complete, 6 cases partial, 0 ores untouched and 11 variants remain; no grouped acceptance decision",
-  "artifact_hash_note": "case_artifact_sha256 values were rebound to current manifests after method-label correction; scenario definitions and numeric simulations are unchanged."
+  "next_action": "continue the matched cohort; 8 variants remain; no grouped acceptance decision",
+  "artifact_hash_note": "case_artifact_sha256 values are bound to current manifests; scenario definitions and numeric simulations are unchanged."
 }
