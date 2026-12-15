@@ -1,12 +1,12 @@
 {
-  "schema": "oreflow.bs2-cohort-checkpoint/v1",
-  "status": "incomplete",
-  "claim_status": "no acceptance decision",
-  "completed_variants": 64,
-  "planned_variants": 72,
+  "schema": "oreflow.bs2-cohort-checkpoint/v2",
+  "status": "complete",
+  "claim_status": "BS-2 not accepted; no beyond-method acceptance claim",
+  "completed_variants": 66,
+  "planned_variants": 66,
   "case_groups_with_rows": 12,
-  "fully_completed_cases": 6,
-  "source_revision": "4cd90583bde2e84b36a2864109777c915f221b6b",
+  "fully_completed_cases": 12,
+  "source_revision": "3e75cbe21cc7657a9f88cdd5e037cc3933bc392f",
   "variant_ids": [
     "nominal",
     "harder_ore",
@@ -277,6 +277,14 @@
     {
       "case_id": "refractory_gold",
       "variant_id": "higher_throughput"
+    },
+    {
+      "case_id": "refractory_gold",
+      "variant_id": "more_collector"
+    },
+    {
+      "case_id": "refractory_gold",
+      "variant_id": "more_air"
     }
   ],
   "descriptive_case_summaries": {
@@ -288,6 +296,9 @@
       "gps_evaluations_total": 1691,
       "candidate_evaluations_total": 1657,
       "candidate_minus_gps_calls_total": -34,
+      "candidate_minus_cobyqa_calls_total": 116,
+      "candidate_minus_omads_median_calls_total": -17.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 145.0,
       "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     },
@@ -299,6 +310,9 @@
       "gps_evaluations_total": 2357,
       "candidate_evaluations_total": 2350,
       "candidate_minus_gps_calls_total": -7,
+      "candidate_minus_cobyqa_calls_total": 336,
+      "candidate_minus_omads_median_calls_total": 10.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 336,
       "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     },
@@ -310,6 +324,9 @@
       "gps_evaluations_total": 2387,
       "candidate_evaluations_total": 2315,
       "candidate_minus_gps_calls_total": -72,
+      "candidate_minus_cobyqa_calls_total": 765,
+      "candidate_minus_omads_median_calls_total": -49.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 765,
       "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     },
@@ -321,6 +338,9 @@
       "gps_evaluations_total": 1609,
       "candidate_evaluations_total": 1592,
       "candidate_minus_gps_calls_total": -17,
+      "candidate_minus_cobyqa_calls_total": 27,
+      "candidate_minus_omads_median_calls_total": 2.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 74.0,
       "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     },
@@ -332,6 +352,9 @@
       "gps_evaluations_total": 1350,
       "candidate_evaluations_total": 1350,
       "candidate_minus_gps_calls_total": 0,
+      "candidate_minus_cobyqa_calls_total": 38,
+      "candidate_minus_omads_median_calls_total": 18.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 71.0,
       "recovery_comparable_variants": 5,
       "exact_recovery_matches": 5
     },
@@ -343,6 +366,9 @@
       "gps_evaluations_total": 198,
       "candidate_evaluations_total": 198,
       "candidate_minus_gps_calls_total": 0,
+      "candidate_minus_cobyqa_calls_total": 17,
+      "candidate_minus_omads_median_calls_total": 6.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 17,
       "recovery_comparable_variants": 2,
       "exact_recovery_matches": 2
     },
@@ -354,6 +380,9 @@
       "gps_evaluations_total": 2217,
       "candidate_evaluations_total": 2199,
       "candidate_minus_gps_calls_total": -18,
+      "candidate_minus_cobyqa_calls_total": 587,
+      "candidate_minus_omads_median_calls_total": -3.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 587,
       "recovery_comparable_variants": 6,
       "exact_recovery_matches": 5
     },
@@ -365,6 +394,9 @@
       "gps_evaluations_total": 2014,
       "candidate_evaluations_total": 2017,
       "candidate_minus_gps_calls_total": 3,
+      "candidate_minus_cobyqa_calls_total": 931,
+      "candidate_minus_omads_median_calls_total": 25.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 931,
       "recovery_comparable_variants": 5,
       "exact_recovery_matches": 5
     },
@@ -376,6 +408,9 @@
       "gps_evaluations_total": 1769,
       "candidate_evaluations_total": 1755,
       "candidate_minus_gps_calls_total": -14,
+      "candidate_minus_cobyqa_calls_total": 460,
+      "candidate_minus_omads_median_calls_total": -3.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 460,
       "recovery_comparable_variants": 5,
       "exact_recovery_matches": 5
     },
@@ -387,19 +422,25 @@
       "gps_evaluations_total": 1510,
       "candidate_evaluations_total": 1510,
       "candidate_minus_gps_calls_total": 0,
+      "candidate_minus_cobyqa_calls_total": 259,
+      "candidate_minus_omads_median_calls_total": 10.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 259,
       "recovery_comparable_variants": 5,
       "exact_recovery_matches": 5
     },
     "refractory_gold": {
-      "variants": 4,
-      "candidate_fewer_call_variants": 1,
-      "candidate_more_call_variants": 1,
+      "variants": 6,
+      "candidate_fewer_call_variants": 2,
+      "candidate_more_call_variants": 2,
       "candidate_equal_call_variants": 2,
-      "gps_evaluations_total": 1071,
-      "candidate_evaluations_total": 1070,
+      "gps_evaluations_total": 1592,
+      "candidate_evaluations_total": 1591,
       "candidate_minus_gps_calls_total": -1,
-      "recovery_comparable_variants": 4,
-      "exact_recovery_matches": 4
+      "candidate_minus_cobyqa_calls_total": 73,
+      "candidate_minus_omads_median_calls_total": 19.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 102.0,
+      "recovery_comparable_variants": 6,
+      "exact_recovery_matches": 6
     },
     "zinc_sulfide": {
       "variants": 6,
@@ -409,10 +450,29 @@
       "gps_evaluations_total": 2466,
       "candidate_evaluations_total": 2466,
       "candidate_minus_gps_calls_total": 0,
+      "candidate_minus_cobyqa_calls_total": 564,
+      "candidate_minus_omads_median_calls_total": 30.0,
+      "candidate_minus_lowest_call_baseline_calls_total": 564,
       "recovery_comparable_variants": 6,
       "exact_recovery_matches": 6
     }
   },
-  "next_action": "continue the matched cohort; 8 variants remain; no grouped acceptance decision",
-  "artifact_hash_note": "case_artifact_sha256 values are bound to current manifests; scenario definitions and numeric simulations are unchanged."
+  "next_action": "continue to the next evidence-based solver candidate and matched measured-data cohort; BS-2 is not accepted",
+  "artifact_hash_note": "case_artifact_sha256 values are bound to current manifests; scenario definitions and numeric simulations are unchanged.",
+  "available_variants_by_case": {
+    "copper_molybdenum": 6,
+    "copper_oxide": 6,
+    "copper_porphyry_hard": 6,
+    "copper_porphyry_soft": 6,
+    "gold_free_milling": 5,
+    "iron_magnetite_fine": 4,
+    "low_grade_copper": 6,
+    "mixed_ore_high_clay": 5,
+    "nickel_sulphide": 5,
+    "phosphate_clay": 5,
+    "refractory_gold": 6,
+    "zinc_sulfide": 6
+  },
+  "cohort_scope": "all available artifact variants whose IDs are among the six requested nominal-case perturbations; case counts are intentionally unbalanced",
+  "analysis_note": "Evaluation deltas use candidate minus comparator; negative means fewer candidate calls. The earlier pilot aggregate names were incorrect and have been superseded by the corrected analysis."
 }

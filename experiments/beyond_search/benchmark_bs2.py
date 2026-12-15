@@ -18,6 +18,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import scipy
@@ -240,13 +241,20 @@ def main() -> int:
                 omads_record["wall_seconds"] = time.perf_counter() - omads_started
             candidate_recovery = recovered_tph(result)
             gps_recovery = recovered_tph(gps)
-            difference = (result["evaluations"] - gps["evaluations"]) / max(1, gps["evaluations"])
-            cobyqa_difference = (cobyqa["evaluations"] - gps["evaluations"]) / max(1, gps["evaluations"])
+            candidate_gps_difference = (result["evaluations"] - gps["evaluations"]) / max(1, gps["evaluations"])
+            cobyqa_gps_difference = (cobyqa["evaluations"] - gps["evaluations"]) / max(1, gps["evaluations"])
+            candidate_cobyqa_difference = (result["evaluations"] - cobyqa["evaluations"]) / max(1, cobyqa["evaluations"])
             cobyqa_recovery = cobyqa["recovered_tph"]
             cobyqa_loss = ((cobyqa_recovery - candidate_recovery) / max(abs(cobyqa_recovery), 1.0e-12)
                             if candidate_recovery is not None and cobyqa_recovery is not None else None)
-            omads_difference = ((omads_record["evaluations_median"] - gps["evaluations"]) / max(1, gps["evaluations"])
-                                if omads_record else None)
+            omads_gps_difference = ((omads_record["evaluations_median"] - gps["evaluations"]) / max(1, gps["evaluations"])
+                                    if omads_record else None)
+            candidate_omads_difference = ((result["evaluations"] - omads_record["evaluations_median"])
+                                          / max(1, omads_record["evaluations_median"]) if omads_record else None)
+            best_baseline_calls = min(
+                gps["evaluations"], cobyqa["evaluations"],
+                omads_record["evaluations_median"] if omads_record else float("inf"),
+            )
             omads_recovery = omads_record["recovered_tph_median"] if omads_record else None
             omads_loss = ((omads_recovery - candidate_recovery) / max(abs(omads_recovery), 1.0e-12)
                           if candidate_recovery is not None and omads_recovery is not None else None)
@@ -265,17 +273,21 @@ def main() -> int:
                 "candidate_evaluations": result["evaluations"],
                 "gps_evaluations": gps["evaluations"],
                 "bs1_evaluations": old["evaluations"] if old.get("screened") else None,
-                "evaluation_difference_fraction_vs_gps": difference,
+                "candidate_minus_gps_evaluation_fraction": candidate_gps_difference,
                 "gps_status": gps["status"],
                 "candidate_recovered_tph": candidate_recovery,
                 "gps_recovered_tph": gps_recovery,
-                "relative_recovery_loss_vs_gps": relative_loss,
+                "candidate_recovery_loss_vs_gps": relative_loss,
                 "candidate_wall_seconds": elapsed,
                 "gps_wall_seconds": gps_elapsed,
-                "evaluation_difference_fraction_vs_cobyqa": cobyqa_difference,
+                "cobyqa_minus_gps_evaluation_fraction": cobyqa_gps_difference,
+                "candidate_minus_cobyqa_evaluation_fraction": candidate_cobyqa_difference,
                 "candidate_recovery_loss_vs_cobyqa": cobyqa_loss,
-                "evaluation_difference_fraction_vs_omads": omads_difference,
+                "omads_median_minus_gps_evaluation_fraction": omads_gps_difference,
+                "candidate_minus_omads_median_evaluation_fraction": candidate_omads_difference,
                 "candidate_recovery_loss_vs_omads": omads_loss,
+                "candidate_minus_lowest_call_baseline_calls": result["evaluations"] - best_baseline_calls,
+                "candidate_minus_lowest_call_baseline_fraction": (result["evaluations"] - best_baseline_calls) / max(1, best_baseline_calls),
                 "cobyqa": cobyqa,
                 "omads": omads_record,
                 "historical_gps_evaluations": baseline.get("evaluations", old["evaluations"]),
@@ -292,7 +304,7 @@ def main() -> int:
                   flush=True)
         print(f"completed {case.id}: {len(rows)} variants", flush=True)
     summary = {
-        "schema": "oreflow.bs2-poll-pilot/v1",
+        "schema": "oreflow.bs2-poll-pilot/v2",
         "claim_status": "pilot; no acceptance decision",
         "seed": 20261212,
         "source_revision": source_revision,
@@ -302,14 +314,18 @@ def main() -> int:
                          for name in ("process_screen.json", "process_gp_cholesky.bin", "process_surrogate.onnx", "process_guard.onnx")},
         "case_ids": [case.id for case in selected],
         "variant_count": len(rows),
+        "available_variants_by_case": {
+            case.id: sum(row["case_id"] == case.id for row in rows) for case in selected
+        },
         "screen_applicable": sum(row["screen_applicable"] for row in rows),
         "comparator_versions": {"scipy": scipy.__version__, "omads": omads_version},
-        "paired_evaluation_difference_fraction_by_case": grouped_interval(rows, "evaluation_difference_fraction_vs_gps"),
-        "paired_relative_recovery_loss_by_case": grouped_interval(rows, "relative_recovery_loss_vs_gps"),
-        "paired_evaluation_difference_vs_cobyqa_by_case": grouped_interval(rows, "evaluation_difference_fraction_vs_cobyqa"),
-        "paired_recovery_loss_vs_cobyqa_by_case": grouped_interval(rows, "candidate_recovery_loss_vs_cobyqa"),
-        "paired_evaluation_difference_vs_omads_by_case": grouped_interval(rows, "evaluation_difference_fraction_vs_omads"),
-        "paired_recovery_loss_vs_omads_by_case": grouped_interval(rows, "candidate_recovery_loss_vs_omads"),
+        "paired_candidate_minus_gps_call_fraction_by_case": grouped_interval(rows, "candidate_minus_gps_evaluation_fraction"),
+        "paired_candidate_recovery_loss_vs_gps_by_case": grouped_interval(rows, "candidate_recovery_loss_vs_gps"),
+        "paired_candidate_minus_cobyqa_call_fraction_by_case": grouped_interval(rows, "candidate_minus_cobyqa_evaluation_fraction"),
+        "paired_candidate_recovery_loss_vs_cobyqa_by_case": grouped_interval(rows, "candidate_recovery_loss_vs_cobyqa"),
+        "paired_candidate_minus_omads_median_call_fraction_by_case": grouped_interval(rows, "candidate_minus_omads_median_evaluation_fraction"),
+        "paired_candidate_recovery_loss_vs_omads_by_case": grouped_interval(rows, "candidate_recovery_loss_vs_omads"),
+        "paired_candidate_minus_lowest_call_baseline_fraction_by_case": grouped_interval(rows, "candidate_minus_lowest_call_baseline_fraction"),
         "rows": rows,
     }
     output.parent.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,5 @@
 {
+  "analysis_note": "The previous evaluation-difference fields labeled vs COBYQA and vs OMADS were comparator-vs-GPS values. They are renamed; candidate-vs-comparator deltas are recomputed from exact call counts. This one-case pilot is not an acceptance result.",
   "case_ids": [
     "copper_porphyry_soft"
   ],
@@ -14,50 +15,70 @@
     "process_screen.json": "cd0eaf5da602bafa80ad1f98f16f95b504a66d0af85fce3087285abdc2e9733f",
     "process_surrogate.onnx": "fff94cb484b4cdb9d3b5689fb05f1d334a65e060eb6667a195b940bd8a401714"
   },
-  "paired_evaluation_difference_fraction_by_case": {
+  "paired_candidate_minus_cobyqa_call_fraction_by_case": {
+    "cases": 1,
+    "median": -0.01838235294117647,
+    "p025": -0.01838235294117647,
+    "p975": -0.01838235294117647
+  },
+  "paired_candidate_minus_gps_call_fraction_by_case": {
     "cases": 1,
     "median": 0.0037593984962406013,
     "p025": 0.0037593984962406013,
     "p975": 0.0037593984962406013
   },
-  "paired_evaluation_difference_vs_cobyqa_by_case": {
+  "paired_candidate_minus_lowest_call_baseline_fraction_by_case": {
     "cases": 1,
-    "median": 0.022556390977443608,
-    "p025": 0.022556390977443608,
-    "p975": 0.022556390977443608
+    "median": 0.011363636363636364,
+    "p025": 0.011363636363636364,
+    "p975": 0.011363636363636364
   },
-  "paired_evaluation_difference_vs_omads_by_case": {
+  "paired_candidate_minus_omads_median_call_fraction_by_case": {
     "cases": 1,
-    "median": -0.007518796992481203,
-    "p025": -0.007518796992481203,
-    "p975": -0.007518796992481203
+    "median": 0.011363636363636364,
+    "p025": 0.011363636363636364,
+    "p975": 0.011363636363636364
   },
-  "paired_recovery_loss_vs_cobyqa_by_case": {
+  "paired_candidate_recovery_loss_vs_best_feasible_baseline_by_case": {
     "cases": 1,
     "median": 1.848474884834721e-05,
     "p025": 1.848474884834721e-05,
     "p975": 1.848474884834721e-05
   },
-  "paired_recovery_loss_vs_omads_by_case": {
+  "paired_candidate_recovery_loss_vs_cobyqa_by_case": {
     "cases": 1,
-    "median": -0.005313305294970409,
-    "p025": -0.005313305294970409,
-    "p975": -0.005313305294970409
+    "median": 1.848474884834721e-05,
+    "p025": 1.848474884834721e-05,
+    "p975": 1.848474884834721e-05
   },
-  "paired_relative_recovery_loss_by_case": {
+  "paired_candidate_recovery_loss_vs_gps_by_case": {
     "cases": 1,
     "median": 0.0,
     "p025": 0.0,
     "p975": 0.0
   },
+  "paired_candidate_recovery_loss_vs_omads_by_case": {
+    "cases": 1,
+    "median": -0.005313305294970409,
+    "p025": -0.005313305294970409,
+    "p975": -0.005313305294970409
+  },
   "python": "3.12.10",
   "rows": [
     {
+      "best_feasible_baseline_recovery": 5.195407268273428,
       "bs1_evaluations": 309,
       "candidate_evaluations": 267,
       "candidate_method": "bs2-confidence-gated-ranked-poll",
+      "candidate_minus_cobyqa_evaluation_fraction": -0.01838235294117647,
+      "candidate_minus_gps_evaluation_fraction": 0.0037593984962406013,
+      "candidate_minus_lowest_call_baseline_calls": 3.0,
+      "candidate_minus_lowest_call_baseline_fraction": 0.011363636363636364,
+      "candidate_minus_omads_median_evaluation_fraction": 0.011363636363636364,
       "candidate_recovered_tph": 5.195311232474909,
+      "candidate_recovery_loss_vs_best_feasible_baseline": 1.848474884834721e-05,
       "candidate_recovery_loss_vs_cobyqa": 1.848474884834721e-05,
+      "candidate_recovery_loss_vs_gps": 0.0,
       "candidate_recovery_loss_vs_omads": -0.005313305294970409,
       "candidate_status": "optimal",
       "candidate_wall_seconds": 158.59205400000792,
@@ -253,10 +274,8 @@
         "version": "1.17.1",
         "wall_seconds": 79.61193850000564
       },
+      "cobyqa_minus_gps_evaluation_fraction": 0.022556390977443608,
       "contract_digest": "0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7",
-      "evaluation_difference_fraction_vs_cobyqa": 0.022556390977443608,
-      "evaluation_difference_fraction_vs_gps": 0.0037593984962406013,
-      "evaluation_difference_fraction_vs_omads": -0.007518796992481203,
       "gps_evaluations": 266,
       "gps_recovered_tph": 5.195311232474909,
       "gps_status": "optimal",
@@ -560,6 +579,7 @@
         "wall_seconds_median": 72.74898750000284,
         "wall_seconds_total": 353.9751525999891
       },
+      "omads_median_minus_gps_evaluation_fraction": -0.007518796992481203,
       "poll_order": [
         {
           "fallbacks": {
@@ -623,15 +643,15 @@
         }
       ],
       "poll_order_disabled": null,
-      "relative_recovery_loss_vs_gps": 0.0,
       "screen_applicable": true,
       "variant_id": "nominal"
     }
   ],
-  "schema": "oreflow.bs2-poll-pilot/v1",
+  "schema": "oreflow.bs2-poll-pilot/v2",
   "screen_applicable": 1,
   "seed": 20261212,
+  "sign_convention": "candidate minus comparator: negative means fewer candidate calls; positive recovery loss means lower candidate recovery. Lowest-call comparator is chosen regardless of feasibility.",
   "source_revision": "9dafbf06925ec47d0c5b5979a8e1a1f67d291d6d",
-  "variant_count": 1,
-  "timing_context": "Observed background Python processes consumed substantial CPU during the run. Wall times are retained as descriptive measurements only and are not an acceptance comparison; repeat interleaved timing under controlled host load."
+  "timing_context": "Observed background Python processes consumed substantial CPU during the run. Wall times are retained as descriptive measurements only and are not an acceptance comparison; repeat interleaved timing under controlled host load.",
+  "variant_count": 1
 }
