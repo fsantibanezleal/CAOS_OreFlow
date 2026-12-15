@@ -67,7 +67,9 @@ describe('the optimizer worker', () => {
     const scalers = JSON.parse(readFileSync(join(models, 'process_surrogate.json'), 'utf-8')) as Scalers;
     const bin = readFileSync(join(models, doc.gp.cholesky.file));
     const screen = new Screen(doc, scalers, choleskyFrom(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)));
-    const expected = optimize('iron_magnetite_fine', ore, plant, point, contract, { weight: 0.5, screen: screen.forCase(ore, plant) });
+    const expected = optimize('iron_magnetite_fine', ore, plant, point, contract, {
+      weight: 0.5, screen: screen.forCase(ore, plant), candidateMethod: 'bs1-screened',
+    });
     expect(reply!.record).toEqual(expected);
     expect(reply!.record.weights).toEqual({ recovered_metal: 0.5, energy: 0.5 });
   }, 300_000);
