@@ -67,7 +67,7 @@ already agree within 1e-6, and the only decisions are comparisons of those resul
 ## Records
 
 `variants[].methods.optimization` keeps the 0.06 fields and adds:
-- `method: "gps-progressive-barrier"`, `weights`, `screened`, `screen_bound_pct` and `proposal_columns`;
+- `method: "gps-progressive-barrier"` for the default path or `"bs1-surrogate-screened-gps"` when selected, plus `weights`, `screened`, `screen_bound_pct` and `proposal_columns`;
 - per start: `iterations`, `stop` (`mesh` or `budget`) and `screen`, which holds the iteration count, the
   candidates screened, the rejections by reason (`guard`, `interval`), and every proposal. A proposal row carries
   the iteration, the surrogate's and the engine's recovery, the surrogate's and the engine's objective, the margin

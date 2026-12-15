@@ -20,14 +20,12 @@ again from scratch to report its values and slacks. If no start ends feasible th
 least-violating point, never an optimum. The record also keeps the optimum's path as the weight moves from
 recovered metal toward energy, each step warm-started from the previous optimum.
 
-The search step is the surrogate screen (``methods/screen.py``; Booker et al. 1999, doi:10.1007/BF01197708). At
-every iteration it takes the mesh neighbours one and two mesh steps from each incumbent that the engine has not
-evaluated, rejects those the guard flags or where the Gaussian process's 95% half-width on recovery exceeds
-``optimization.screen_half_width_pct``, and proposes the one with the best predicted objective to the engine. The
-decisions change neither the throughput nor the head grade, so the predicted ``M/M0`` is the predicted recovery
-over the base's. The poll follows when the proposal does not improve an incumbent, so the screen can only reorder
-the engine's work, never replace it. The record keeps every iteration's screen counts, every proposal with the
-surrogate's and the engine's values, and the same multi-start without the screen, so the saving is measured.
+The default method is the unscreened generalized pattern search above. An explicitly selected research path can
+add the surrogate search step (``methods/screen.py``; Booker et al. 1999, doi:10.1007/BF01197708). That step
+proposes a guarded mesh neighbour using the learned recovery model; the exact circuit engine still determines
+feasibility, incumbent updates and reported values. The BS-1 record also includes the same multi-start without
+screening so the added simulator cost is measured. A separate BS-2 path only reorders the existing exact poll;
+it does not add a search proposal.
 """
 from __future__ import annotations
 
@@ -50,6 +48,7 @@ from .screen import Screen
 FLOTATION_DECISIONS = ("target_p80_um", "collector_gpt", "jg_cm_s")
 MAGNETIC_DECISIONS = ("target_p80_um",)
 METHOD = "gps-progressive-barrier"
+SCREENED_METHOD = "bs1-surrogate-screened-gps"
 # the columns of a start's screen proposals
 PROPOSAL_COLUMNS = ("iteration", "surrogate_recovery_pct", "engine_recovery_pct", "surrogate_objective", "engine_objective",
                     "runner_up_margin", "improved")
@@ -302,7 +301,7 @@ def _proposals(problem: Problem, log: list[dict[str, Any]], iterations: list[dic
 
 
 def _search(problem: Problem, start: list[float], weight: float, tolerance: float,
-            ranked_poll: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
+            ranked_poll: bool = False, screened_search: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
     """One pattern search from ``start``, screened when the problem has a screen; returns its end (the feasible
     incumbent, else the infeasible one, else the start) and its run summary."""
     before = len(problem.cache)
@@ -312,14 +311,14 @@ def _search(problem: Problem, start: list[float], weight: float, tolerance: floa
                             mesh_initial=float(constant("optimization.mesh_initial")),
                             mesh_minimum=float(constant("optimization.mesh_minimum")),
                             max_evaluations=int(constant("optimization.max_evaluations")),
-                            search=_screen_step(problem, weight, log) if problem.screen is not None and not ranked_poll else None,
+                            search=_screen_step(problem, weight, log) if problem.screen is not None and screened_search else None,
                             poll_order=_ranked_poll(problem, weight, poll_log) if ranked_poll else None,
                             decrease=float(constant("optimization.decrease_tolerance")))
     x = result.feasible if result.feasible is not None else result.infeasible if result.infeasible is not None else tuple(start)
     end = problem.evaluate(x)
     run: dict[str, Any] = {"evaluations": len(problem.cache) - before, "iterations": len(result.iterations), "stop": result.stop,
                            "message": f"{result.stop}: {'feasible' if result.feasible is not None else 'no feasible point'}"}
-    if problem.screen is not None:
+    if problem.screen is not None and (screened_search or ranked_poll):
         run["screen"] = _proposals(problem, log, result.iterations, weight)
     if ranked_poll:
         run["poll_order"] = {"iterations": len(poll_log), "ranked_iterations": sum(bool(e["ranked"]) for e in poll_log),
@@ -332,10 +331,12 @@ def _search(problem: Problem, start: list[float], weight: float, tolerance: floa
     return end, run
 
 
-def _multistart(problem: Problem, weight: float, tolerance: float, ranked_poll: bool = False) -> list[dict[str, Any]]:
+def _multistart(problem: Problem, weight: float, tolerance: float, ranked_poll: bool = False,
+                screened_search: bool = False) -> list[dict[str, Any]]:
     runs = []
     for start in _starts(problem):
-        end, run = _search(problem, start, weight, tolerance, ranked_poll=ranked_poll)
+        end, run = _search(problem, start, weight, tolerance, ranked_poll=ranked_poll,
+                           screened_search=screened_search)
         runs.append({"start": {n: getattr(problem.from_unit(start), n) for n in problem.names},
                      "end": _summary(problem, end), "violation": _violation(end), **run})
     return runs
@@ -362,16 +363,21 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
     unscreened_reason = "cut_mode" if screen is not None and base.d50c_um > 0.0 else None
     if unscreened_reason:
         screen = None
-    if candidate_method not in {"gps", "bs2-ranked-poll"}:
+    if candidate_method not in {"gps", "bs1-screened", "bs2-ranked-poll"}:
         raise ValueError(f"unknown optimization candidate method: {candidate_method}")
     ranked_poll = candidate_method == "bs2-ranked-poll" and screen is not None
+    screened_search = candidate_method == "bs1-screened" and screen is not None
     poll_disabled_reason = unscreened_reason if candidate_method == "bs2-ranked-poll" and screen is None else None
+    if candidate_method in {"bs1-screened", "bs2-ranked-poll"} and screen is None and unscreened_reason is None:
+        raise ValueError(f"{candidate_method} requires a trained screen")
+    screen_active = screened_search or ranked_poll
+    method = SCREENED_METHOD if screened_search else "bs2-confidence-gated-ranked-poll" if ranked_poll else METHOD
     problem = Problem(case, base, contract, screen)
     tolerance = float(constant("optimization.feasibility_tolerance"))
     weight = float(constant("optimization.weight_default")) if weight is None else float(weight)
     if problem.base_refused:
         # nothing to optimize from: the engine refuses the base state, so no objective is defined (M-05)
-        return {"method": "bs2-confidence-gated-ranked-poll" if ranked_poll else METHOD,
+        return {"method": method,
                 "weights": {"recovered_metal": weight, "energy": 1.0 - weight},
                 "decisions": list(problem.names), "bounds": {n: [lo, hi] for n, (lo, hi) in zip(problem.names, problem.bounds)},
                 "constraints": {"grade": {"minimum": problem.spec.minimum, "species": problem.spec.species},
@@ -380,17 +386,17 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
                 "screened": False, "base": _summary(problem, problem.evaluate_point(base)), "starts": [],
                 "evaluations": len(problem.cache), "status": "base_refused", "refused": problem.base_refused, "optimum": None,
                 **({"poll_order_disabled": poll_disabled_reason} if poll_disabled_reason else {})}
-    runs = _multistart(problem, weight, tolerance, ranked_poll=ranked_poll)
+    runs = _multistart(problem, weight, tolerance, ranked_poll=ranked_poll, screened_search=screened_search)
     base_summary = _summary(problem, problem.evaluate_point(base))
     record: dict[str, Any] = {
-        "method": "bs2-confidence-gated-ranked-poll" if ranked_poll else METHOD,
+        "method": method,
         "weights": {"recovered_metal": weight, "energy": 1.0 - weight},
         "decisions": list(problem.names),
         "bounds": {n: [lo, hi] for n, (lo, hi) in zip(problem.names, problem.bounds)},
         "constraints": {"grade": {"minimum": problem.spec.minimum, "species": problem.spec.species},
                         "power": {"maximum_kw": case.plant.mill.installed_power_kw},
                         **({"water": {"maximum_m3_t": problem.water_limit}} if problem.water_limit > 0.0 else {})},
-        "screened": screen is not None,
+        "screened": screen_active,
         **({"unscreened_reason": unscreened_reason} if unscreened_reason else {}),
         **({"poll_order_disabled": poll_disabled_reason} if poll_disabled_reason else {}),
         "base": base_summary,
@@ -399,7 +405,7 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
         "status": "infeasible",
         "optimum": None,
     }
-    if screen is not None:
+    if screen_active:
         record["screen_bound_pct"] = float(constant("optimization.screen_half_width_pct"))
         record["proposal_columns"] = list(PROPOSAL_COLUMNS)
     best = _best(problem, runs, weight)
@@ -419,7 +425,7 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
     if record["optimum"] is None:
         least = min(runs, key=lambda r: r["violation"])
         record["least_violating"], record["trace"] = least["end"], least["trace"]
-    if screen is not None and measure_unscreened:
+    if screened_search and measure_unscreened:
         # the same starts and weight without the screen, on a fresh cache: the measured saving (OP-06)
         plain = Problem(case, base, contract, None)
         plain_runs = _multistart(plain, weight, tolerance)

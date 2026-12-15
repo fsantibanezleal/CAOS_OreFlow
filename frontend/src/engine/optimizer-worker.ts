@@ -26,7 +26,7 @@ scope.onmessage = event => {
   const started = performance.now();
   (useScreen ? loadScreen().then(screen => screen.forCase(ore, plant)) : Promise.resolve(null)).then(screen => {
     const record = optimize(caseId, ore, plant, point, contract, {
-      weight, screen,
+      weight, screen, candidateMethod: useScreen ? 'bs1-screened' : 'gps',
       progress: (done, total) => { scope.postMessage({ type: 'progress', id, done, total }); return true; },
     });
     scope.postMessage({ type: 'record', id, record, ms: performance.now() - started });

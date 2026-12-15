@@ -215,7 +215,7 @@ def _screen():
 @lru_cache(maxsize=None)
 def _screened(case_id: str) -> dict:
     case = CASE_BY_ID[case_id]
-    return optimize(case, case.nominal, build_contract(), screen=_screen())
+    return optimize(case, case.nominal, build_contract(), screen=_screen(), candidate_method="bs1-screened")
 
 
 def test_cohort_candidate_skips_duplicate_unscreened_arm(monkeypatch):
@@ -237,8 +237,8 @@ def test_cohort_candidate_skips_duplicate_unscreened_arm(monkeypatch):
         def evaluate_point(self, point):
             return {"recovered_tph": 1.0}
 
-    def multistart(problem, weight, tolerance, ranked_poll=False):
-        calls.append(ranked_poll)
+    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False):
+        calls.append((ranked_poll, screened_search))
         return [{"end": {"recovered_tph": 1.0}, "trace": [], "violation": 0.0,
                  "evaluations": 1, "stop": "mesh"}]
 
@@ -251,7 +251,7 @@ def test_cohort_candidate_skips_duplicate_unscreened_arm(monkeypatch):
     record = optimization.optimize(case, case.nominal, {}, path=False, screen=object(),
                                    candidate_method="bs2-ranked-poll", measure_unscreened=False)
 
-    assert calls == [True]
+    assert calls == [(True, False)]
     assert "without_screen" not in record
 
 
@@ -273,6 +273,84 @@ def test_objective_and_decisions():
     # each weight's optimum is at least as good as the other's in its own objective
     assert metal["optimum"]["recovered_tph"] >= energy["optimum"]["recovered_tph"] * (1.0 - 1e-12)
     assert energy["optimum"]["values"]["energy_kwh_t"] <= metal["optimum"]["values"]["energy_kwh_t"] * (1.0 + 1e-12)
+
+
+def test_gps_method_does_not_activate_an_attached_screen(monkeypatch):
+    from types import SimpleNamespace
+
+    from pipeline.methods import optimization
+
+    calls = []
+
+    class FakeProblem:
+        def __init__(self, case, base, contract, screen=None):
+            self.base_refused = None
+            self.names = ("decision",)
+            self.bounds = ((0.0, 1.0),)
+            self.spec = SimpleNamespace(minimum=1.0, species="valuable")
+            self.water_limit = 0.0
+            self.cache = {}
+
+        def evaluate_point(self, point):
+            return {"recovered_tph": 1.0}
+
+    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False):
+        calls.append((ranked_poll, screened_search))
+        return [{"end": {"recovered_tph": 1.0}, "trace": [], "violation": 0.0,
+                 "evaluations": 1, "stop": "mesh"}]
+
+    monkeypatch.setattr(optimization, "Problem", FakeProblem)
+    monkeypatch.setattr(optimization, "_multistart", multistart)
+    monkeypatch.setattr(optimization, "_best", lambda *args: None)
+    monkeypatch.setattr(optimization, "_summary", lambda problem, row: {"recovered_tph": 1.0})
+
+    case = CASE_BY_ID["copper_porphyry_soft"]
+    record = optimization.optimize(case, case.nominal, {}, path=False, screen=object())
+
+    assert calls == [(False, False)]
+    assert record["method"] == "gps-progressive-barrier"
+    assert record["screened"] is False
+    assert "without_screen" not in record
+    assert "screen_bound_pct" not in record
+
+
+def test_bs1_screening_is_explicit_and_recorded(monkeypatch):
+    from types import SimpleNamespace
+
+    from pipeline.methods import optimization
+
+    calls = []
+
+    class FakeProblem:
+        def __init__(self, case, base, contract, screen=None):
+            self.base_refused = None
+            self.names = ("decision",)
+            self.bounds = ((0.0, 1.0),)
+            self.spec = SimpleNamespace(minimum=1.0, species="valuable")
+            self.water_limit = 0.0
+            self.cache = {}
+
+        def evaluate_point(self, point):
+            return {"recovered_tph": 1.0}
+
+    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False):
+        calls.append((ranked_poll, screened_search))
+        return [{"end": {"recovered_tph": 1.0}, "trace": [], "violation": 0.0,
+                 "evaluations": 1, "stop": "mesh"}]
+
+    monkeypatch.setattr(optimization, "Problem", FakeProblem)
+    monkeypatch.setattr(optimization, "_multistart", multistart)
+    monkeypatch.setattr(optimization, "_best", lambda *args: None)
+    monkeypatch.setattr(optimization, "_summary", lambda problem, row: {"recovered_tph": 1.0})
+
+    case = CASE_BY_ID["copper_porphyry_soft"]
+    record = optimization.optimize(case, case.nominal, {}, path=False, screen=object(),
+                                   candidate_method="bs1-screened", measure_unscreened=False)
+
+    assert calls == [(False, True)]
+    assert record["method"] == "bs1-surrogate-screened-gps"
+    assert record["screened"] is True
+    assert record["screen_bound_pct"] == float(constant("optimization.screen_half_width_pct"))
 
 
 def test_screen_accepts_only_inside_envelope():
@@ -354,7 +432,7 @@ def test_optimum_is_an_engine_result():
 
 def test_record_fields():
     record = _screened("copper_oxide")
-    assert record["method"] == "gps-progressive-barrier"
+    assert record["method"] == "bs1-surrogate-screened-gps"
     assert record["screen_bound_pct"] == float(constant("optimization.screen_half_width_pct"))
     assert len(record["proposal_columns"]) == 7
     for run in record["starts"]:

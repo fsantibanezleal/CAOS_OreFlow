@@ -1,8 +1,8 @@
 /**
  * The optimizer record of the variant (PE-27, OP-01 to OP-11): a pattern search with a progressive barrier from
  * six starts over the case's decisions, maximizing a weighted objective of recovered metal against specific energy
- * subject to the grade specification, the installed mill power and the plant's process-water capacity, with the
- * learned lane screening its search step. The chart shows one of four things, chosen beside it: where every start
+ * subject to the grade specification, the installed mill power and the plant's process-water capacity. The default
+ * live run uses exact GPS; the learned lane is an explicit research option. The chart shows one of four things, chosen beside it: where every start
  * ended, the incumbent's path over the engine evaluations, the optimum as the weight moves toward energy, or the
  * surrogate's recovery against the engine's at each candidate the screen proposed. The tables give the base and the
  * optimum (re-simulated from scratch) with their slacks and active constraints, and the screen's work per start with
@@ -115,6 +115,9 @@ const TEXT = {
   failed: { en: 'The run failed', es: 'La corrida falló' },
   weight: { en: 'weight on recovered metal', es: 'peso del metal recuperado' },
   method: { en: 'pattern search with a progressive barrier', es: 'búsqueda por patrones con barrera progresiva' },
+  searchMethod: { en: 'Search method', es: 'Método de búsqueda' },
+  gpsMethod: { en: 'Exact GPS pattern search', es: 'Búsqueda GPS con motor exacto' },
+  screenedMethod: { en: 'Surrogate-guided proposals (research)', es: 'Propuestas guiadas por sustituto (investigación)' },
   atBound: { en: 'at its bound', es: 'en su cota' },
   costNote: {
     en: 'The objective weighs recovered metal against grinding energy only: collector and air cost nothing in it, so an optimum can sit at their upper bounds.',
@@ -138,6 +141,7 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
 }) {
   const control = contract.controls?.optimizer_weight_pct;
   const [weightPct, setWeightPct] = useState(Math.round(100 * (baked?.weights.recovered_metal ?? 1)));
+  const [candidateMethod, setCandidateMethod] = useState<'gps' | 'bs1-screened'>('gps');
   const [live, setLive] = useState<OptimizationRecord | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -153,7 +157,8 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
     if (runId.current) cancelOptimize(runId.current);
     setFailure(null);
     setProgress({ done: 0, total: 1 });
-    const { id, done } = optimizeInWorker(caseId, ore, plant, point, contract, verdict.value / 100, (d, total) => setProgress({ done: d, total }), screen);
+    const { id, done } = optimizeInWorker(caseId, ore, plant, point, contract, verdict.value / 100,
+      (d, total) => setProgress({ done: d, total }), screen && candidateMethod === 'bs1-screened');
     runId.current = id;
     done.then(result => {
       if (runId.current !== id) return;
@@ -194,6 +199,7 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
   const unitOf = (name: string) => (declared[name].unit === 'case' ? gradeUnit : declared[name].unit);
   const outcome = record.optimum ?? record.least_violating ?? null;
   const starts = record.starts;
+  const liveMethod = live?.method === 'bs1-surrogate-screened-gps' ? TEXT.screenedMethod[lang] : TEXT.gpsMethod[lang];
   const w = record.weights.recovered_metal;
   const value = (summary: OptimumSummary | null, key: (typeof RESULTS)[number]['key']): number | null => {
     if (!summary) return null;
@@ -318,6 +324,11 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
           <div className="of-rerun">
             <p className="of-facts-title">{TEXT.rerun[lang]}</p>
             <div className="of-fields">
+              <label className="of-field"><span>{TEXT.searchMethod[lang]}</span>
+                <select value={candidateMethod} disabled={Boolean(progress)} onChange={e => setCandidateMethod(e.target.value as 'gps' | 'bs1-screened')}>
+                  <option value="gps">{TEXT.gpsMethod[lang]}</option>
+                  {screen && <option value="bs1-screened">{TEXT.screenedMethod[lang]}</option>}
+                </select></label>
               <label className="of-field"><span>{control.label[lang]}</span>
                 <select value={weightPct} title={control.help[lang]} onChange={e => setWeightPct(Number(e.target.value))}>
                   {weightOptions.map(n => <option key={n} value={n}>{`${n}%`}</option>)}</select></label>
@@ -330,7 +341,7 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
             </div>
             {failure && <p className="of-note">{`${TEXT.failed[lang]}: ${failure}`}</p>}
             {live && <div className="of-actions">
-              <p className="of-status-line neutral">{`${TEXT.live[lang]}: ${Math.round(100 * live.weights.recovered_metal)}% ${TEXT.weight[lang]}`}</p>
+              <p className="of-status-line neutral">{`${TEXT.live[lang]}: ${liveMethod}, ${Math.round(100 * live.weights.recovered_metal)}% ${TEXT.weight[lang]}`}</p>
               {/* back on the baked record the selector shows the weight that record answers to: it kept the live run's
                   50% under a result reading 100% (0.08 gate captures) */}
               {baked && <button type="button" className="of-revert" onClick={() => { setLive(null); setWeightPct(Math.round(100 * baked.weights.recovered_metal)); }}>{TEXT.showBaked[lang]}</button>}</div>}

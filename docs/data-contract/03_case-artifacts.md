@@ -27,7 +27,8 @@ factor; the classifier cut's factor applies to the nominal state's solved cut, s
 `methods`:
 
 - `optimization`: the constrained optimization record ([methodology page 12](../methodologies/12_optimization.md)):
-  `method` (`gps-progressive-barrier`), `weights`, `screened` (with `unscreened_reason: cut_mode` for the cut-mode
+  `method` (`bs1-surrogate-screened-gps` when the learned search step is explicitly selected, otherwise
+  `gps-progressive-barrier`), `weights`, `screened` (with `unscreened_reason: cut_mode` for the cut-mode
   variants), `screen_bound_pct` and `proposal_columns`; per start the end, evaluations, iterations, `stop` and the
   screen's counts and proposals; `trace`, `without_screen` (the same starts on a fresh cache) and `path` (the
   optimum at 0.75, 0.5 and 0.25, each step with `stop` and `converged`); `status` is `optimal`, `infeasible` or

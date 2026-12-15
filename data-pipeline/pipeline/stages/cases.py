@@ -39,7 +39,9 @@ def bake_case(case_id: str, contract: dict[str, Any], version: str, models_dir: 
     for variant in case.variants:
         point = variant_point(case, variant)
         result = simulate(case.ore, case.plant, point)
-        methods: dict[str, Any] = {"optimization": optimize(case, point, contract, screen=screen), "uncertainty": uncertainty(case, point)}
+        methods: dict[str, Any] = {"optimization": optimize(case, point, contract, screen=screen,
+                                                              candidate_method="bs1-screened"),
+                                   "uncertainty": uncertainty(case, point)}
         if variant["id"] == "nominal":
             methods["sensitivity"] = sensitivity(case, point)
         variants.append({"id": variant["id"], "label": _bilingual(variant["label"]), "change": dict(variant["change"]),

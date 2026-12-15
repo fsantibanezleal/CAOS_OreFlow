@@ -1,9 +1,7 @@
 /**
  * The constrained operating-point optimizer in the browser (port of methods/optimization.py, OP-01 to OP-09). The
- * same objective, the same six starts, the same pattern search with its progressive barrier, the same surrogate
- * screen in its search step and the same weight path, in the same order, so the workbench reproduces the baked
- * record and can re-run it at another weight. The screen is passed in (learning/screen.ts), so the engine does not
- * depend on the learned lane.
+ * same objective, six starts, and progressive-barrier pattern search as methods/optimization.py. GPS is the
+ * default. A baked research record can explicitly select the guarded surrogate search step for exact parity.
  */
 import { simulate } from './circuit';
 import { constant } from './constants';
@@ -17,6 +15,7 @@ export type { PointScreen, Summary, Proposal, ScreenRecord, TraceRow, StartRecor
 export const FLOTATION_DECISIONS = ['target_p80_um', 'collector_gpt', 'jg_cm_s'] as const;
 export const MAGNETIC_DECISIONS = ['target_p80_um'] as const;
 export const METHOD = 'gps-progressive-barrier';
+export const SCREENED_METHOD = 'bs1-surrogate-screened-gps';
 export const PROPOSAL_COLUMNS = ['iteration', 'surrogate_recovery_pct', 'engine_recovery_pct', 'surrogate_objective', 'engine_objective',
   'runner_up_margin', 'improved'] as const;
 
@@ -206,13 +205,13 @@ function proposals(problem: Problem, log: LogEntry[], iterations: Iteration[], w
 
 type Run = { evaluations: number; iterations: number; stop: string; message: string; screen?: ScreenRecord; trace: TraceRow[] };
 
-function search(problem: Problem, start: number[], weight: number, tolerance: number): { end: Evaluation; run: Run } {
+function search(problem: Problem, start: number[], weight: number, tolerance: number, screenedSearch = false): { end: Evaluation; run: Run } {
   const before = problem.cache.size;
   const log: LogEntry[] = [];
   const result = patternSearch(problem.scored(weight, tolerance), start.map(clip), {
     meshInitial: constant<number>('optimization.mesh_initial'), meshMinimum: constant<number>('optimization.mesh_minimum'),
     maxEvaluations: constant<number>('optimization.max_evaluations'),
-    search: problem.screen !== null ? screenStep(problem, weight, log) : undefined,
+    search: problem.screen !== null && screenedSearch ? screenStep(problem, weight, log) : undefined,
     decrease: constant<number>('optimization.decrease_tolerance'),
   });
   const x = result.feasible ?? result.infeasible ?? start;
@@ -220,7 +219,7 @@ function search(problem: Problem, start: number[], weight: number, tolerance: nu
     evaluations: problem.cache.size - before, iterations: result.iterations.length, stop: result.stop,
     message: `${result.stop}: ${result.feasible !== null ? 'feasible' : 'no feasible point'}`, trace: [],
   };
-  if (problem.screen !== null) run.screen = proposals(problem, log, result.iterations, weight);
+  if (problem.screen !== null && screenedSearch) run.screen = proposals(problem, log, result.iterations, weight);
   run.trace = result.iterations.map(it => [it.outcome[0], it.delta, Number.isFinite(it.h_max) ? it.h_max : null,
     it.feasible_f !== null ? -it.feasible_f : null, it.evaluations]);
   return { end: problem.evaluate(x), run };
@@ -228,10 +227,11 @@ function search(problem: Problem, start: number[], weight: number, tolerance: nu
 
 type Tick = () => void;
 
-function multistart(problem: Problem, weight: number, tolerance: number, tick: Tick): Array<StartRecord & { trace: TraceRow[] }> {
+function multistart(problem: Problem, weight: number, tolerance: number, tick: Tick,
+  screenedSearch = false): Array<StartRecord & { trace: TraceRow[] }> {
   const runs: Array<StartRecord & { trace: TraceRow[] }> = [];
   for (const start of starts(problem)) {
-    const { end, run } = search(problem, start, weight, tolerance);
+    const { end, run } = search(problem, start, weight, tolerance, screenedSearch);
     const startPoint = problem.fromUnit(start) as unknown as Record<string, number>;
     runs.push({ start: Object.fromEntries(problem.names.map(n => [n, startPoint[n]])), end: summary(problem, end), violation: violationOf(end), ...run });
     tick();
@@ -252,18 +252,22 @@ function bestOf(problem: Problem, runs: Array<StartRecord & { trace: TraceRow[] 
   return best;
 }
 
-export type OptimizeOptions = { weight?: number; path?: boolean; screen?: PointScreen | null; compare?: boolean; progress?: Progress };
+export type OptimizeOptions = { weight?: number; path?: boolean; screen?: PointScreen | null; candidateMethod?: 'gps' | 'bs1-screened'; compare?: boolean; progress?: Progress };
 
 /**
  * The optimization record at one weight on recovered metal (the bake's is 1). `path` adds the weight path; with a
- * screen, `compare` (on by default, as in the bake) re-runs the starts without it to measure the saving.
+ * `candidateMethod` defaults to GPS; `bs1-screened` explicitly enables the research screen and its paired GPS run.
  */
 export function optimize(caseId: string, ore: Ore, plant: Plant, base: OperatingPoint, contract: OperatingContract, options: OptimizeOptions = {}): OptimizationRecord {
   // the learned lane describes the target mode, so a cut-mode search runs without the screen and says so
   const unscreenedReason = options.screen && base.d50c_um > 0 ? 'cut_mode' : null;
   const screen = unscreenedReason ? null : options.screen ?? null;
+  const screenedSearch = options.candidateMethod === 'bs1-screened' && screen !== null;
+  if (options.candidateMethod === 'bs1-screened' && screen === null && unscreenedReason === null) {
+    throw new Error('bs1-screened requires a trained screen');
+  }
   const withPath = options.path ?? true;
-  const compare = screen !== null && (options.compare ?? true);
+  const compare = screenedSearch && (options.compare ?? true);
   const problem = new Problem(caseId, ore, plant, base, contract, screen);
   const tolerance = constant<number>('optimization.feasibility_tolerance');
   const w = options.weight ?? constant<number>('optimization.weight_default');
@@ -276,25 +280,25 @@ export function optimize(caseId: string, ore: Ore, plant: Plant, base: Operating
   if (problem.baseRefused.length > 0) {
     // nothing to optimize from: the engine refuses the base state, so no objective is defined (M-05)
     const refusedSpec = plant.grade_spec as { minimum: number; species: string };
-    return { method: METHOD, weights: { recovered_metal: w, energy: 1 - w }, decisions: [...problem.names],
+    return { method: screenedSearch ? SCREENED_METHOD : METHOD, weights: { recovered_metal: w, energy: 1 - w }, decisions: [...problem.names],
       bounds: Object.fromEntries(problem.names.map((n, k) => [n, problem.bounds[k]])),
       constraints: { grade: { minimum: refusedSpec.minimum, species: refusedSpec.species }, power: { maximum_kw: plant.mill.installed_power_kw },
         ...(plant.water_limit_m3_t > 0 ? { water: { maximum_m3_t: plant.water_limit_m3_t } } : {}) },
       screened: false, base: summary(problem, problem.evaluatePoint(base)), starts: [], evaluations: problem.cache.size, status: 'base_refused',
       refused: problem.baseRefused, optimum: null };
   }
-  const runs = multistart(problem, w, tolerance, tick);
+  const runs = multistart(problem, w, tolerance, tick, screenedSearch);
   const baseSummary = summary(problem, problem.evaluatePoint(base));
   const spec = plant.grade_spec as { minimum: number; species: string };
   const record: OptimizationRecord = {
-    method: METHOD, weights: { recovered_metal: w, energy: 1 - w }, decisions: [...problem.names],
+    method: screenedSearch ? SCREENED_METHOD : METHOD, weights: { recovered_metal: w, energy: 1 - w }, decisions: [...problem.names],
     bounds: Object.fromEntries(problem.names.map((n, k) => [n, problem.bounds[k]])),
     constraints: { grade: { minimum: spec.minimum, species: spec.species }, power: { maximum_kw: plant.mill.installed_power_kw },
       ...(plant.water_limit_m3_t > 0 ? { water: { maximum_m3_t: plant.water_limit_m3_t } } : {}) },
-    screened: screen !== null, ...(unscreenedReason ? { unscreened_reason: unscreenedReason } : {}), base: baseSummary, starts: runs.map(({ trace: _trace, ...r }) => r), evaluations: problem.cache.size,
+    screened: screenedSearch, ...(unscreenedReason ? { unscreened_reason: unscreenedReason } : {}), base: baseSummary, starts: runs.map(({ trace: _trace, ...r }) => r), evaluations: problem.cache.size,
     status: 'infeasible', optimum: null,
   };
-  if (screen !== null) {
+  if (screenedSearch) {
     record.screen_bound_pct = constant<number>('optimization.screen_half_width_pct');
     record.proposal_columns = [...PROPOSAL_COLUMNS];
   }
@@ -327,15 +331,16 @@ export function optimize(caseId: string, ore: Ore, plant: Plant, base: Operating
       decisions: plainBest !== null ? plainBest.end.decisions : null, recovered_tph: plainBest !== null ? plainBest.end.recovered_tph : null,
     };
   }
-  if (withPath) record.path = weightPath(problem, bestDecisions, tolerance, tick);
+  if (withPath) record.path = weightPath(problem, bestDecisions, tolerance, tick, screenedSearch);
   return record;
 }
 
-function weightPath(problem: Problem, startDecisions: Record<string, number> | null, tolerance: number, tick: Tick): PathStep[] {
+function weightPath(problem: Problem, startDecisions: Record<string, number> | null, tolerance: number, tick: Tick,
+  screenedSearch = false): PathStep[] {
   const steps: PathStep[] = [];
   let current = problem.toUnit(startDecisions ? { ...problem.base, ...startDecisions } : problem.base);
   for (const weight of constant<number[]>('optimization.weight_path').map(Number)) {
-    const { end, run } = search(problem, current, weight, tolerance);
+    const { end, run } = search(problem, current, weight, tolerance, screenedSearch);
     const s = summary(problem, end);
     const step: PathStep = { weight, status: s.feasible ? 'optimal' : 'infeasible', decisions: s.decisions, recovered_tph: s.recovered_tph,
       energy_kwh_t: s.values.energy_kwh_t, evaluations: run.evaluations, stop: run.stop, converged: run.stop === 'mesh' };
