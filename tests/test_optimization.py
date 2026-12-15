@@ -237,8 +237,8 @@ def test_cohort_candidate_skips_duplicate_unscreened_arm(monkeypatch):
         def evaluate_point(self, point):
             return {"recovered_tph": 1.0}
 
-    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False):
-        calls.append((ranked_poll, screened_search))
+    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False, local_model_search=False):
+        calls.append((ranked_poll, screened_search, local_model_search))
         return [{"end": {"recovered_tph": 1.0}, "trace": [], "violation": 0.0,
                  "evaluations": 1, "stop": "mesh"}]
 
@@ -251,7 +251,7 @@ def test_cohort_candidate_skips_duplicate_unscreened_arm(monkeypatch):
     record = optimization.optimize(case, case.nominal, {}, path=False, screen=object(),
                                    candidate_method="bs2-ranked-poll", measure_unscreened=False)
 
-    assert calls == [(True, False)]
+    assert calls == [(True, False, False)]
     assert "without_screen" not in record
 
 
@@ -294,8 +294,8 @@ def test_gps_method_does_not_activate_an_attached_screen(monkeypatch):
         def evaluate_point(self, point):
             return {"recovered_tph": 1.0}
 
-    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False):
-        calls.append((ranked_poll, screened_search))
+    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False, local_model_search=False):
+        calls.append((ranked_poll, screened_search, local_model_search))
         return [{"end": {"recovered_tph": 1.0}, "trace": [], "violation": 0.0,
                  "evaluations": 1, "stop": "mesh"}]
 
@@ -307,7 +307,7 @@ def test_gps_method_does_not_activate_an_attached_screen(monkeypatch):
     case = CASE_BY_ID["copper_porphyry_soft"]
     record = optimization.optimize(case, case.nominal, {}, path=False, screen=object())
 
-    assert calls == [(False, False)]
+    assert calls == [(False, False, False)]
     assert record["method"] == "gps-progressive-barrier"
     assert record["screened"] is False
     assert "without_screen" not in record
@@ -315,9 +315,10 @@ def test_gps_method_does_not_activate_an_attached_screen(monkeypatch):
 
 
 @pytest.mark.parametrize(("candidate_method", "expected"), [
-    ("gps", (False, False)),
-    ("bs1-screened", (False, True)),
-    ("bs2-ranked-poll", (True, False)),
+    ("gps", (False, False, False)),
+    ("bs1-screened", (False, True, False)),
+    ("bs2-ranked-poll", (True, False, False)),
+    ("bs3-local-quadratic", (False, False, True)),
 ])
 def test_weight_path_uses_the_explicitly_selected_search(monkeypatch, candidate_method, expected):
     from types import SimpleNamespace
@@ -338,12 +339,12 @@ def test_weight_path_uses_the_explicitly_selected_search(monkeypatch, candidate_
         def evaluate_point(self, point):
             return {"recovered_tph": 1.0}
 
-    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False):
+    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False, local_model_search=False):
         return [{"end": {"recovered_tph": 1.0}, "trace": [], "violation": 0.0,
                  "evaluations": 1, "stop": "mesh"}]
 
-    def weight_path(problem, decisions, tolerance, *, ranked_poll=False, screened_search=False):
-        path_calls.append((ranked_poll, screened_search))
+    def weight_path(problem, decisions, tolerance, *, ranked_poll=False, screened_search=False, local_model_search=False):
+        path_calls.append((ranked_poll, screened_search, local_model_search))
         return []
 
     monkeypatch.setattr(optimization, "Problem", FakeProblem)
@@ -378,8 +379,8 @@ def test_bs1_screening_is_explicit_and_recorded(monkeypatch):
         def evaluate_point(self, point):
             return {"recovered_tph": 1.0}
 
-    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False):
-        calls.append((ranked_poll, screened_search))
+    def multistart(problem, weight, tolerance, ranked_poll=False, screened_search=False, local_model_search=False):
+        calls.append((ranked_poll, screened_search, local_model_search))
         return [{"end": {"recovered_tph": 1.0}, "trace": [], "violation": 0.0,
                  "evaluations": 1, "stop": "mesh"}]
 
@@ -392,7 +393,7 @@ def test_bs1_screening_is_explicit_and_recorded(monkeypatch):
     record = optimization.optimize(case, case.nominal, {}, path=False, screen=object(),
                                    candidate_method="bs1-screened", measure_unscreened=False)
 
-    assert calls == [(False, True)]
+    assert calls == [(False, True, False)]
     assert record["method"] == "bs1-surrogate-screened-gps"
     assert record["screened"] is True
     assert record["screen_bound_pct"] == float(constant("optimization.screen_half_width_pct"))
