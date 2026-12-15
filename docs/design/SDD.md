@@ -383,7 +383,7 @@ verdict (ADR-0075). `scripts/check_sdd.py` checks that every live requirement na
 | Operating envelope | superseded in 0.05.000 by the Response view and the optimizer | OE-01 to OE-07 | [requirements](features/operating-envelope/requirements.md), [design](features/operating-envelope/design.md), [tasks](features/operating-envelope/tasks.md) |
 | Visual rebuild | superseded in 0.05.000 by process engine v2, section 12 | VR-01 to VR-11 | [requirements](features/visual-rebuild/requirements.md), [design](features/visual-rebuild/design.md), [tasks](features/visual-rebuild/tasks.md) |
 
-## Beyond the state of the art
+## Proposed optimizer candidates and evidence
 
 ### BS-1: Surrogate-screened generalized pattern search
 
