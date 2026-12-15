@@ -437,16 +437,19 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
             "recovered_tph": plain_best["end"]["recovered_tph"] if plain_best is not None else None,
         }
     if path:
-        record["path"] = _weight_path(problem, best_decisions, tolerance)
+        record["path"] = _weight_path(
+            problem, best_decisions, tolerance, ranked_poll=ranked_poll, screened_search=screened_search
+        )
     return record
 
 
-def _weight_path(problem: Problem, start_decisions: dict[str, float] | None, tolerance: float) -> list[dict[str, Any]]:
+def _weight_path(problem: Problem, start_decisions: dict[str, float] | None, tolerance: float, *,
+                 ranked_poll: bool = False, screened_search: bool = False) -> list[dict[str, Any]]:
     """The optimum as the weight on recovered metal falls (OP-07), each step warm-started from the previous one."""
     steps = []
     current = problem.to_unit(problem.base.with_values(**start_decisions)) if start_decisions else problem.to_unit(problem.base)
     for weight in (float(w) for w in constant("optimization.weight_path")):
-        end, run = _search(problem, current, weight, tolerance)
+        end, run = _search(problem, current, weight, tolerance, ranked_poll=ranked_poll, screened_search=screened_search)
         summary = _summary(problem, end)
         step = {"weight": weight, "status": "optimal" if summary["feasible"] else "infeasible", "decisions": summary["decisions"],
                 "recovered_tph": summary["recovered_tph"], "energy_kwh_t": summary["values"].get("energy_kwh_t"),
