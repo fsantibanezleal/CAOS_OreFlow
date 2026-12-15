@@ -8,7 +8,7 @@ import type { OperatingPoint, Ore, Plant } from './model';
 import type { SweepCell, SweepRequest } from './sweep';
 import type { Trace } from './trace';
 import type { UncertaintyRecord } from './uncertainty';
-import type { FixedContractInput, OptimizationRecord } from './optimize';
+import type { FixedContractInput, OptimizationRecord } from './optimization-record';
 import type { OptimizerInbound, OptimizerOutbound } from './optimizer-worker';
 import type { Inbound, Outbound } from './worker';
 

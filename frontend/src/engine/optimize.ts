@@ -8,9 +8,9 @@ import { constant } from './constants';
 import { validate, type OperatingContract } from './contract';
 import { InfeasibleState, type OperatingPoint, type Ore, type Plant } from './model';
 import { patternSearch, type Iteration, type Point, type SearchState } from './pattern_search';
-import type { PointScreen, Summary, Proposal, ScreenRecord, TraceRow, StartRecord, PathStep, OptimizationRecord } from './optimization-record';
+import type { FixedContractInput, PointScreen, Summary, Proposal, ScreenRecord, TraceRow, StartRecord, PathStep, OptimizationRecord } from './optimization-record';
 
-export type { PointScreen, Summary, Proposal, ScreenRecord, TraceRow, StartRecord, PathStep, OptimizationRecord } from './optimization-record';
+export type { FixedContractInput, PointScreen, Summary, Proposal, ScreenRecord, TraceRow, StartRecord, PathStep, OptimizationRecord } from './optimization-record';
 
 export const FLOTATION_DECISIONS = ['target_p80_um', 'collector_gpt', 'jg_cm_s'] as const;
 export const MAGNETIC_DECISIONS = ['target_p80_um'] as const;
@@ -258,7 +258,6 @@ function bestOf(problem: Problem, runs: Array<StartRecord & { trace: TraceRow[] 
   return best;
 }
 
-export type FixedContractInput = 'head_grade' | 'work_index_kwh_t';
 export type OptimizeOptions = { weight?: number; path?: boolean; screen?: PointScreen | null; candidateMethod?: 'gps' | 'bs1-screened'; compare?: boolean;
   progress?: Progress; fixedContractInputs?: readonly FixedContractInput[] };
 

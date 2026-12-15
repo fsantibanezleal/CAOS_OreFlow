@@ -4,6 +4,9 @@
  */
 import type { OperatingPoint } from './model';
 
+/** Immutable sample values judged against the host case envelope, not treated as optimizer controls. */
+export type FixedContractInput = 'head_grade' | 'work_index_kwh_t';
+
 /** What the optimizer reads from the screen: the learned lane's view of one operating point. */
 export type PointScreen = {
   guardThreshold: number;
