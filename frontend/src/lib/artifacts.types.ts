@@ -9,7 +9,7 @@ export type Bilingual = { en: string; es: string };
 
 export type Slacks = Record<string, number>;
 // the optimizer record is the engine's own shape: the browser re-runs it and the parity test compares the two
-export type { OptimizationRecord, Summary as OptimumSummary } from '../engine/optimization-record';
+export type { FixedContractInput, OptimizationRecord, Summary as OptimumSummary } from '../engine/optimization-record';
 import type { OptimizationRecord } from '../engine/optimization-record';
 /** The benchmark's optimizer summary of one variant; the screen's fields are absent when the search ran unscreened
  * (the cut-mode variants). */

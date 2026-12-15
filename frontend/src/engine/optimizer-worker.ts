@@ -9,7 +9,8 @@
 import { loadScreen } from '../learning/screen';
 import type { OperatingContract } from './contract';
 import type { OperatingPoint, Ore, Plant } from './model';
-import { optimize, type FixedContractInput, type OptimizationRecord } from './optimize';
+import { optimize, type OptimizationRecord } from './optimize';
+import type { FixedContractInput } from './optimization-record';
 
 export type OptimizerInbound = {
   type: 'optimize'; id: number; caseId: string; ore: Ore; plant: Plant; point: OperatingPoint; contract: OperatingContract; weight: number;
