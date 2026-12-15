@@ -29,6 +29,7 @@
 .of-story-entry { flex: 0 0 auto; padding: .35rem .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-fg); background: var(--color-surface); font-size: .78rem; text-decoration: none; white-space: nowrap; }
 .of-story-entry:hover,
 .of-story-entry:focus-visible { border-color: var(--color-accent); color: var(--color-fg); }
+.oreflow-story-optimizer-link { display: inline-flex; align-self: flex-start; margin: .45rem 0; }
 @media (max-width: 900px) {
   .oreflow-story { min-height: 100%; height: auto; padding: .45rem; }
   .oreflow-story-visual { height: auto; min-height: 900px; }

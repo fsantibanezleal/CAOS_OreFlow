@@ -15,6 +15,7 @@ import type uPlot from 'uplot';
 import { cancelOptimize, optimizeInWorker } from '../../../engine/client';
 import { validateControl, type OperatingContract } from '../../../engine/contract';
 import type { OperatingPoint, Ore, Plant } from '../../../engine/model';
+import type { FixedContractInput } from '../../../engine/optimize';
 import type { OptimizationRecord, OptimumSummary } from '../../../lib/artifacts.types';
 import { formatFixed, formatRange, formatSignificant, formatValue, formatWithUnit, sharedDecimals, unitLabel, type Lang } from '../../../lib/format';
 import { formulaText, metricLabel } from '../../../lib/i18n';
@@ -135,9 +136,9 @@ const RESULTS: Array<{ key: keyof OptimumSummary | 'grade' | 'required_power_kw'
 ];
 
 
-export function Optimizer({ record: baked, contract, caseId, ore, plant, point, modified, lang, onCursor, screen = true }: {
+export function Optimizer({ record: baked, contract, caseId, ore, plant, point, modified, lang, onCursor, screen = true, fixedContractInputs = [] }: {
   record: OptimizationRecord | null; contract: OperatingContract; caseId: string; ore: Ore; plant: Plant; point: OperatingPoint;
-  modified: boolean; lang: Lang; onCursor: (text: string | null) => void; screen?: boolean;
+  modified: boolean; lang: Lang; onCursor: (text: string | null) => void; screen?: boolean; fixedContractInputs?: readonly FixedContractInput[];
 }) {
   const control = contract.controls?.optimizer_weight_pct;
   const [weightPct, setWeightPct] = useState(Math.round(100 * (baked?.weights.recovered_metal ?? 1)));
@@ -149,6 +150,14 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
   // its small between-start differences made the optimizer look inert when it first opened.
   const [view, setView] = useState<View>('trace');
   const runId = useRef(0);
+  const proposals = useMemo(() => {
+    const source = live ?? baked;
+    if (!source?.proposal_columns) return [];
+    const c = source.proposal_columns;
+    return source.starts.flatMap(s => (s.screen?.proposals ?? []).map(row => ({
+      surrogate: row[c.indexOf('surrogate_recovery_pct')] as number, engine: row[c.indexOf('engine_recovery_pct')] as number | null,
+    }))).filter(p => p.engine !== null) as Array<{ surrogate: number; engine: number }>;
+  }, [live, baked]);
   useEffect(() => () => { if (runId.current) cancelOptimize(runId.current); }, []);
   const verdict = control ? validateControl(contract, 'optimizer_weight_pct', weightPct) : null;
   const weightOptions = control ? Array.from({ length: (control.max - control.min) / control.step + 1 }, (_, i) => control.min + i * control.step) : [];
@@ -158,7 +167,7 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
     setFailure(null);
     setProgress({ done: 0, total: 1 });
     const { id, done } = optimizeInWorker(caseId, ore, plant, point, contract, verdict.value / 100,
-      (d, total) => setProgress({ done: d, total }), screen && candidateMethod === 'bs1-screened');
+      (d, total) => setProgress({ done: d, total }), screen && candidateMethod === 'bs1-screened', fixedContractInputs);
     runId.current = id;
     done.then(result => {
       if (runId.current !== id) return;
@@ -208,14 +217,6 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
   };
   const decisionText = (decisions: Record<string, number>) =>
     record.decisions.map(n => `${declared[n].label[lang]} ${formatWithUnit(decisions[n], unitOf(n), lang)}`).join(', ');
-
-  const proposals = useMemo(() => {
-    if (!record.proposal_columns) return [];
-    const c = record.proposal_columns;
-    return record.starts.flatMap(s => (s.screen?.proposals ?? []).map(row => ({
-      surrogate: row[c.indexOf('surrogate_recovery_pct')] as number, engine: row[c.indexOf('engine_recovery_pct')] as number | null,
-    }))).filter(p => p.engine !== null) as Array<{ surrogate: number; engine: number }>;
-  }, [record]);
 
   const chart = (() => {
     if (view === 'trace' && record.trace) {

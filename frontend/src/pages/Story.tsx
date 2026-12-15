@@ -1,6 +1,6 @@
 import { LinkedViewProvider, SceneCallouts, StoryFrame, useLinkedView, useLinkedCursor, useShellLang, type SceneCalloutDef, type StoryStep } from '@fasl-work/caos-app-shell';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { TopologyUnit } from '../engine/circuit';
 import type { Trace } from '../engine/trace';
 import { metricLabel, mineralName } from '../lib/i18n';
@@ -22,6 +22,7 @@ const COPY = {
   circuit: { en: 'Trace the circuit', es: 'Seguir el circuito' },
   grinding: { en: 'Inspect size response', es: 'Inspeccionar respuesta granulométrica' },
   methods: { en: 'Evaluate the method', es: 'Evaluar el método' },
+  sampleOptimizer: { en: 'Open sample optimization in Focus', es: 'Abrir la optimización de muestra en Focus' },
   compare: { en: 'Compare the decision', es: 'Comparar la decisión' },
   exit: { en: 'Return to the workbench', es: 'Volver al banco de trabajo' },
   linked: { en: 'Selected operation and evidence', es: 'Operación y evidencia seleccionadas' },
@@ -75,6 +76,9 @@ function StoryContent({ from }: Props) {
   const returnTo = from === '/app' && loaded && caseId && base && point
     ? `/app?${stateQuery(caseId, variantId, base, point, view, gravityResponse)}${sourceQuery(source, sampleId, hourKey)}`
     : from;
+  const sampleOptimizerHref = source === 'sample' && sampleId && caseId && base && point
+    ? `/app?${stateQuery(caseId, variantId, base, point, view, gravityResponse)}${sourceQuery(source, sampleId, hourKey)}&stage=sample-optimizer&focus=1`
+    : null;
   useEffect(() => setInspection(null), [active]);
   const contract = loaded?.contract;
   const primary = contract && caseId ? contract.cases[caseId]?.primary : null;
@@ -114,13 +118,15 @@ function StoryContent({ from }: Props) {
     grinding: { en: `P80 ${p80.value} ${p80.unit} meets ${formatSignificant(trace.metrics.target_p80_um, lang, 4)} µm target`, es: `P80 ${p80.value} ${p80.unit} alcanza el objetivo de ${formatSignificant(trace.metrics.target_p80_um, lang, 4)} µm` },
     methods: source === 'case'
       ? { en: `${evaluations} exact-engine evaluations qualify optimization`, es: `${evaluations} evaluaciones del motor exacto califican la optimización` }
-      : { en: `${p80.value} ${p80.unit} sample grind; optimization unavailable`, es: `Molienda de muestra ${p80.value} ${p80.unit}; optimización no disponible` },
+      : { en: `${p80.value} ${p80.unit} sample grind; run exact optimization in Focus`, es: `Molienda de muestra ${p80.value} ${p80.unit}; ejecute la optimización exacta en Focus` },
     compare: { en: `${recovery.value}% recovery; ${grade.value}% concentrate grade`, es: `${recovery.value}% de recuperación; ${grade.value}% de ley de concentrado` },
   };
   const views: Record<StoryId, React.ReactNode> = {
     circuit: <CircuitView trace={trace} primary={primary} lang={lang} selected={selectedUnit} onSelect={unit => { setInspection(null); selectUnit(unit); if (unit) { select(unit, 'scene'); const i = units.findIndex(u => u.unit === unit); if (i >= 0) linkedCursor.scrub(i); } else select(null, 'scene'); }} linkedSelection linkedCursorPosition={index} />,
     grinding: <GrindingView trace={trace} ore={artifact.definition.ore} lang={lang} onCursor={setInspection} />,
-    methods: source === 'case' ? <MethodsView contract={contract!} artifact={artifact} variant={variant} point={accepted} trace={trace} modified={Object.keys(changedInputs(base, point)).length > 0} lang={lang} onCursor={setInspection} /> : <SourceStatement kind="sample-methods" lang={lang} />,
+    methods: source === 'case'
+      ? <MethodsView contract={contract!} artifact={artifact} variant={variant} point={accepted} trace={trace} modified={Object.keys(changedInputs(base, point)).length > 0} lang={lang} onCursor={setInspection} />
+      : <><SourceStatement kind="sample-methods" lang={lang} />{sampleOptimizerHref && <Link className="of-story-entry oreflow-story-optimizer-link" to={sampleOptimizerHref}>{COPY.sampleOptimizer[lang]}</Link>}</>,
     compare: source === 'case' ? <CompareView contract={contract!} artifact={artifact} index={loaded!.index} benchmark={loaded!.benchmark} variantId={variantId} lang={lang} onCursor={setInspection} /> : <ResponseView contract={contract!} artifact={artifact} optimization={variant.methods.optimization} point={accepted} lang={lang} onCursor={setInspection} />,
   };
   const unitData = activeUnit ? (trace.topology as unknown as TopologyUnit[]).find(u => u.unit === activeUnit.unit) : null;
