@@ -48,7 +48,7 @@ class Problem {
   readonly baseRefused: string[];
 
   constructor(readonly caseId: string, readonly ore: Ore, readonly plant: Plant, readonly base: OperatingPoint, readonly contract: OperatingContract,
-              readonly screen: PointScreen | null) {
+              readonly screen: PointScreen | null, readonly fixedContractInputs: readonly FixedContractInput[] = []) {
     this.names = decisionsFor(plant, base.d50c_um > 0);
     const inputs = contract.cases[caseId].inputs;
     this.bounds = this.names.map(n => [Number(inputs[n].min), Number(inputs[n].max)]);
@@ -70,7 +70,13 @@ class Problem {
   }
 
   evaluatePoint(point: OperatingPoint): Evaluation {
-    const verdict = validate(this.contract, this.caseId, point as unknown as Record<string, unknown>);
+    // GeoMet assays and Bond work index are sample data, not adjustable case controls. Judge the
+    // optimizer's controllable state against the host case envelope, while simulating the real values.
+    const nominal = this.contract.cases[this.caseId].nominal;
+    const judged = this.fixedContractInputs.length
+      ? { ...point, ...Object.fromEntries(this.fixedContractInputs.map(name => [name, nominal[name]])) }
+      : point;
+    const verdict = validate(this.contract, this.caseId, judged as unknown as Record<string, unknown>);
     if (!verdict.accepted) return { point, valid: false, recovered_tph: 0, values: {}, slacks: {}, relative: { contract: -1 } };
     let m: ReturnType<typeof simulate>['metrics'];
     try {
@@ -252,7 +258,9 @@ function bestOf(problem: Problem, runs: Array<StartRecord & { trace: TraceRow[] 
   return best;
 }
 
-export type OptimizeOptions = { weight?: number; path?: boolean; screen?: PointScreen | null; candidateMethod?: 'gps' | 'bs1-screened'; compare?: boolean; progress?: Progress };
+export type FixedContractInput = 'head_grade' | 'work_index_kwh_t';
+export type OptimizeOptions = { weight?: number; path?: boolean; screen?: PointScreen | null; candidateMethod?: 'gps' | 'bs1-screened'; compare?: boolean;
+  progress?: Progress; fixedContractInputs?: readonly FixedContractInput[] };
 
 /**
  * The optimization record at one weight on recovered metal (the bake's is 1). `path` adds the weight path; with a
@@ -268,7 +276,7 @@ export function optimize(caseId: string, ore: Ore, plant: Plant, base: Operating
   }
   const withPath = options.path ?? true;
   const compare = screenedSearch && (options.compare ?? true);
-  const problem = new Problem(caseId, ore, plant, base, contract, screen);
+  const problem = new Problem(caseId, ore, plant, base, contract, screen, options.fixedContractInputs);
   const tolerance = constant<number>('optimization.feasibility_tolerance');
   const w = options.weight ?? constant<number>('optimization.weight_default');
   const total = starts(problem).length * (compare ? 2 : 1) + (withPath ? constant<number[]>('optimization.weight_path').length : 0);
@@ -323,7 +331,7 @@ export function optimize(caseId: string, ore: Ore, plant: Plant, base: Operating
     record.trace = least.trace;
   }
   if (compare) {
-    const plain = new Problem(caseId, ore, plant, base, contract, null);
+    const plain = new Problem(caseId, ore, plant, base, contract, null, options.fixedContractInputs);
     const plainRuns = multistart(plain, w, tolerance, tick);
     const plainBest = bestOf(plain, plainRuns, w);
     record.without_screen = {

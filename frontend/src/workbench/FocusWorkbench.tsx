@@ -109,7 +109,8 @@ export default function FocusWorkbench({ focusMode, loaded, failure, state }: {
     } else if (source === 'sample' && sample) {
       choices.push({ id: 'sample-optimizer', label: TEXT.sampleOptimizer[lang],
         node: <Optimizer key={`focus-sample:${sample.id}`} record={null} contract={contract} caseId={artifact.case_id} ore={sample.ore}
-          plant={artifact.definition.plant} point={accepted} modified={Object.keys(changedInputs(base, point)).length > 0} lang={lang} onCursor={setCursor} screen={false} /> });
+          plant={artifact.definition.plant} point={accepted} modified={Object.keys(changedInputs(base, point)).length > 0} lang={lang} onCursor={setCursor}
+          screen={false} fixedContractInputs={['head_grade', 'work_index_kwh_t']} /> });
     }
   }
   const current = choices.find(c => c.id === stage) ?? choices[0];
