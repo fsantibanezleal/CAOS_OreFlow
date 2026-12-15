@@ -235,7 +235,9 @@ export default function Workbench() {
   const [cursor, setCursor] = useState<string | null>(null);
   const [compactWorkbench, setCompactWorkbench] = useState(false);
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 901px) and (max-width: 1400px) and (max-height: 850px)');
+    // At desktop widths above the normal workbench measure, keep the measured gravity response
+    // available as an editor disclosure so its chart does not permanently displace the process view.
+    const media = window.matchMedia('(min-width: 901px) and (max-width: 1400px) and (max-height: 850px), (min-width: 1401px)');
     const update = () => setCompactWorkbench(media.matches);
     update();
     media.addEventListener('change', update);
