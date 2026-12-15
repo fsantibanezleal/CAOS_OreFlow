@@ -80,11 +80,10 @@ def main() -> int:
         row["case_artifact_sha256"] = artifact_hash(row["case_id"])
     if len(rows) > PLANNED_VARIANTS:
         raise ValueError(f"received {len(rows)} rows, more than the planned {PLANNED_VARIANTS}")
-
-    JSONL.write_text("".join(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n" for row in rows), encoding="utf-8")
     case_counts: dict[str, int] = defaultdict(int)
     for row in rows:
         case_counts[row["case_id"]] += 1
+    summaries = summarize(rows)
     status.update({
         "status": "complete" if len(rows) == PLANNED_VARIANTS else "incomplete",
         "claim_status": "no acceptance decision",
@@ -94,7 +93,7 @@ def main() -> int:
         "fully_completed_cases": sum(count == 6 for count in case_counts.values()),
         "source_revision": args.source_revision,
         "checkpoint_rows": [{"case_id": row["case_id"], "variant_id": row["variant_id"]} for row in rows],
-        "descriptive_case_summaries": summarize(rows),
+        "descriptive_case_summaries": summaries,
         "next_action": (
             "run the preregistered grouped acceptance analysis; no method acceptance is implied"
             if len(rows) == PLANNED_VARIANTS
@@ -102,7 +101,15 @@ def main() -> int:
         ),
         "artifact_hash_note": "case_artifact_sha256 values are bound to current manifests; scenario definitions and numeric simulations are unchanged.",
     })
-    STATUS.write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    jsonl_tmp = JSONL.with_suffix(JSONL.suffix + ".tmp")
+    status_tmp = STATUS.with_suffix(STATUS.suffix + ".tmp")
+    jsonl_tmp.write_text(
+        "".join(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n" for row in rows),
+        encoding="utf-8",
+    )
+    status_tmp.write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    jsonl_tmp.replace(JSONL)
+    status_tmp.replace(STATUS)
     print(f"Persisted {len(rows)}/{PLANNED_VARIANTS} rows across {len(case_counts)} cases; {status['fully_completed_cases']} cases complete.")
     return 0
 
