@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 # ADR-0074: cheap checks on committed files. No pipeline test suite, no training stack, no bake: those run locally.
-# The web job builds the site and runs its unit tests (the contract and parity checks are milliseconds).
+# The web job builds the site; product test suites run locally under ADR-0074.
 # Every step runs under `bash -eo pipefail`, so a failing command inside a pipe fails the step (T9).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -158,12 +158,8 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: cd frontend && npm ci
-      - name: Install the Playwright Chromium binary and Linux dependencies
-        run: cd frontend && npx playwright install --with-deps chromium
       - name: Build (copy the declared artifacts, type-check, bundle, materialise the routes)
         run: cd frontend && npm run build
-      - name: Unit tests (contract both ways, engine parity, artifact layer)
-        run: cd frontend && npm test
       - name: Web baseline (tokens, classes, numbers, images, animation loops)
         run: python scripts/check_web_baseline.py
 
