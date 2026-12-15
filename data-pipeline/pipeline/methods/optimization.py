@@ -42,7 +42,6 @@ from ..engine.constants import constant
 from ..engine.model import InfeasibleState, OperatingPoint
 from ..io.contract import validate
 from .learning import _ore_factors, features
-from .local_model import local_quadratic_proposal
 from .pattern_search import SearchState, pattern_search
 from .screen import Screen
 
@@ -301,47 +300,18 @@ def _proposals(problem: Problem, log: list[dict[str, Any]], iterations: list[dic
             "proposed": len(rows), "improved": sum(1 for r in rows if r[-1]), "proposals": rows}
 
 
-def _local_model_search(problem: Problem, weight: float, tolerance: float, log: list[dict[str, Any]]):
-    """Offer one CV-gated local quadratic search point; the exact progressive-barrier GPS remains authoritative."""
-    scored = problem.scored(weight, tolerance)
-
-    def search(state: SearchState) -> list[tuple[float, ...]]:
-        center = state.feasible if state.feasible is not None else state.infeasible
-        if center is None:
-            log.append({"fallback": "no_incumbent"})
-            return []
-        history = []
-        for point, evaluation in problem.cache.items():
-            if evaluation["valid"] and all(math.isfinite(v) for v in evaluation["relative"].values()):
-                objective, violation = scored(point)
-                if math.isfinite(objective) and math.isfinite(violation):
-                    history.append((point, objective, violation))
-        proposal, diagnostics = local_quadratic_proposal(
-            history, tuple(center), state.delta, [(0.0, 1.0)] * len(center),
-            feasible=state.feasible is not None, h_max=state.h_max,
-        )
-        diagnostics["incumbent_objective"], diagnostics["incumbent_violation"] = scored(tuple(center))
-        log.append(diagnostics)
-        return [proposal] if proposal is not None else []
-
-    return search
-
-
 def _search(problem: Problem, start: list[float], weight: float, tolerance: float,
-            ranked_poll: bool = False, screened_search: bool = False,
-            local_model_search: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
+            ranked_poll: bool = False, screened_search: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
     """One pattern search from ``start``, screened when the problem has a screen; returns its end (the feasible
     incumbent, else the infeasible one, else the start) and its run summary."""
     before = len(problem.cache)
     log: list[dict[str, Any]] = []
     poll_log: list[dict[str, Any]] = []
-    model_log: list[dict[str, Any]] = []
     result = pattern_search(problem.scored(weight, tolerance), tuple(min(1.0, max(0.0, v)) for v in start),
                             mesh_initial=float(constant("optimization.mesh_initial")),
                             mesh_minimum=float(constant("optimization.mesh_minimum")),
                             max_evaluations=int(constant("optimization.max_evaluations")),
-                            search=(_screen_step(problem, weight, log) if problem.screen is not None and screened_search else
-                                    _local_model_search(problem, weight, tolerance, model_log) if local_model_search else None),
+                            search=_screen_step(problem, weight, log) if problem.screen is not None and screened_search else None,
                             poll_order=_ranked_poll(problem, weight, poll_log) if ranked_poll else None,
                             decrease=float(constant("optimization.decrease_tolerance")))
     x = result.feasible if result.feasible is not None else result.infeasible if result.infeasible is not None else tuple(start)
@@ -355,13 +325,6 @@ def _search(problem: Problem, start: list[float], weight: float, tolerance: floa
                               "fallbacks": {reason: sum(e["fallback"] == reason for e in poll_log)
                                             for reason in ("guard", "uncertain", "fine_mesh")},
                               "ranked_candidates": sum(e["ranked"] for e in poll_log)}
-    if local_model_search:
-        run["local_model"] = {"iterations": len(model_log), "proposals": sum(e.get("fallback") is None for e in model_log),
-                               "fallbacks": {reason: sum(e.get("fallback") == reason for e in model_log)
-                                             for reason in ("shape", "history", "geometry", "cross_validation",
-                                                            "no_predicted_improvement", "no_incumbent")},
-                               "decisions": model_log,
-                               "exact_proposals": [e for e in result.evaluations if e["source"] == "search"]}
     # the incumbent's path, for the view: outcome, mesh size, barrier, feasible objective, engine evaluations so far
     run["trace"] = [[it["outcome"][0], it["delta"], it["h_max"] if it["h_max"] != float("inf") else None,
                      -it["feasible_f"] if it["feasible_f"] is not None else None, it["evaluations"]] for it in result.iterations]
@@ -369,11 +332,11 @@ def _search(problem: Problem, start: list[float], weight: float, tolerance: floa
 
 
 def _multistart(problem: Problem, weight: float, tolerance: float, ranked_poll: bool = False,
-                screened_search: bool = False, local_model_search: bool = False) -> list[dict[str, Any]]:
+                screened_search: bool = False) -> list[dict[str, Any]]:
     runs = []
     for start in _starts(problem):
         end, run = _search(problem, start, weight, tolerance, ranked_poll=ranked_poll,
-                           screened_search=screened_search, local_model_search=local_model_search)
+                           screened_search=screened_search)
         runs.append({"start": {n: getattr(problem.from_unit(start), n) for n in problem.names},
                      "end": _summary(problem, end), "violation": _violation(end), **run})
     return runs
@@ -400,17 +363,15 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
     unscreened_reason = "cut_mode" if screen is not None and base.d50c_um > 0.0 else None
     if unscreened_reason:
         screen = None
-    if candidate_method not in {"gps", "bs1-screened", "bs2-ranked-poll", "bs3-local-quadratic"}:
+    if candidate_method not in {"gps", "bs1-screened", "bs2-ranked-poll"}:
         raise ValueError(f"unknown optimization candidate method: {candidate_method}")
     ranked_poll = candidate_method == "bs2-ranked-poll" and screen is not None
     screened_search = candidate_method == "bs1-screened" and screen is not None
-    local_model_search = candidate_method == "bs3-local-quadratic"
     poll_disabled_reason = unscreened_reason if candidate_method == "bs2-ranked-poll" and screen is None else None
     if candidate_method in {"bs1-screened", "bs2-ranked-poll"} and screen is None and unscreened_reason is None:
         raise ValueError(f"{candidate_method} requires a trained screen")
     screen_active = screened_search or ranked_poll
-    method = (SCREENED_METHOD if screened_search else "bs2-confidence-gated-ranked-poll" if ranked_poll else
-              "bs3-cross-validated-local-quadratic-search" if local_model_search else METHOD)
+    method = SCREENED_METHOD if screened_search else "bs2-confidence-gated-ranked-poll" if ranked_poll else METHOD
     problem = Problem(case, base, contract, screen)
     tolerance = float(constant("optimization.feasibility_tolerance"))
     weight = float(constant("optimization.weight_default")) if weight is None else float(weight)
@@ -425,8 +386,7 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
                 "screened": False, "base": _summary(problem, problem.evaluate_point(base)), "starts": [],
                 "evaluations": len(problem.cache), "status": "base_refused", "refused": problem.base_refused, "optimum": None,
                 **({"poll_order_disabled": poll_disabled_reason} if poll_disabled_reason else {})}
-    runs = _multistart(problem, weight, tolerance, ranked_poll=ranked_poll, screened_search=screened_search,
-                       local_model_search=local_model_search)
+    runs = _multistart(problem, weight, tolerance, ranked_poll=ranked_poll, screened_search=screened_search)
     base_summary = _summary(problem, problem.evaluate_point(base))
     record: dict[str, Any] = {
         "method": method,
@@ -478,21 +438,18 @@ def optimize(case: CaseDef, base: OperatingPoint, contract: dict[str, Any], weig
         }
     if path:
         record["path"] = _weight_path(
-            problem, best_decisions, tolerance, ranked_poll=ranked_poll, screened_search=screened_search,
-            local_model_search=local_model_search,
+            problem, best_decisions, tolerance, ranked_poll=ranked_poll, screened_search=screened_search
         )
     return record
 
 
 def _weight_path(problem: Problem, start_decisions: dict[str, float] | None, tolerance: float, *,
-                 ranked_poll: bool = False, screened_search: bool = False,
-                 local_model_search: bool = False) -> list[dict[str, Any]]:
+                 ranked_poll: bool = False, screened_search: bool = False) -> list[dict[str, Any]]:
     """The optimum as the weight on recovered metal falls (OP-07), each step warm-started from the previous one."""
     steps = []
     current = problem.to_unit(problem.base.with_values(**start_decisions)) if start_decisions else problem.to_unit(problem.base)
     for weight in (float(w) for w in constant("optimization.weight_path")):
-        end, run = _search(problem, current, weight, tolerance, ranked_poll=ranked_poll,
-                           screened_search=screened_search, local_model_search=local_model_search)
+        end, run = _search(problem, current, weight, tolerance, ranked_poll=ranked_poll, screened_search=screened_search)
         summary = _summary(problem, end)
         step = {"weight": weight, "status": "optimal" if summary["feasible"] else "infeasible", "decisions": summary["decisions"],
                 "recovered_tph": summary["recovered_tph"], "energy_kwh_t": summary["values"].get("energy_kwh_t"),
