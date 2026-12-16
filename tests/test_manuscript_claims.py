@@ -289,9 +289,11 @@ def test_the_counts_and_the_verification_claims_quote_the_records():
     assert f"reproduces all {index['n_variants']} committed states within 1e-6" in flat
     assert f"All {index['n_variants']} committed states close within 1e-9" in flat
     assert f"{learning['design']['rows']:,}-state design" in flat
-    assert "validation record reports 1 s for the twelve cases on 12 workers, 0 s for the learning stage" in flat
-    assert "verified case and learning checkpoints were reused" in flat.casefold()
-    assert "those stage durations are not end-to-end computation times" in flat
+    case_seconds = validation["seconds"]["cases"]
+    learning_seconds = validation["seconds"]["learning"]
+    assert f"validation record reports {case_seconds:,.0f} s for the twelve cases on {validation['workers']} workers" in flat
+    assert f"{learning_seconds:,.0f} s for the learning stage" in flat
+    assert "All 15 evaluation jobs and 65 seed jobs ran fresh" in flat
     assert f"measured {learning['seconds']:,.0f}-second CUDA training stage" in flat
     assert "independent browser implementation" not in flat and "independent second implementation" not in flat
 

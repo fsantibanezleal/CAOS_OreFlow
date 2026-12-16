@@ -14,8 +14,8 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{5em}
 \newcommand{\doctype}{Technical report}
-\newcommand{\docversion}{v0.11.002}
-\newcommand{\docdate}{12 December 2026}
+\newcommand{\docversion}{v0.11.003}
+\newcommand{\docdate}{16 December 2026}
 \newcommand{\versiondoi}{10.5281/zenodo.24690915}
 \newcommand{\conceptdoi}{10.5281/zenodo.23783845}
 \newcommand{\docrepo}{https://github.com/fsantibanezleal/CAOS\_OreFlow}
@@ -257,7 +257,7 @@ The twelve case definitions are project-authored scenarios under the
 repository's MIT licence, not a measured plant dataset. Each definition
 identifies process family, category, scientific question, provenance,
 sources, KPI ranges, nominal controls and eight variants. The committed
-0.11.002 bake contains 96 variant records generated with contract digest
+0.11.003 bake contains 96 variant records generated with contract digest
 \texttt{0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7}.
 The learning design contains 3,072 simulator states, 256 per authored
 case. Labels are exact relative to the implemented engine. They are not
@@ -538,7 +538,7 @@ template alignment, static artifact verification, notebook execution and
 the release-specific simulation bake. A candidate is not promoted
 because a page renders: its engine and artifacts must first agree, and
 the public bundle must then be checked against the candidate identity.
-This report records the 0.11.002 release candidate and its completed
+This report records the 0.11.003 release candidate and its completed
 source-derived bake. Its version record is reserved under the DOI shown
 on the title page. The software release remains subject to the product
 repository gates, publication record synchronization and deployment
@@ -1792,7 +1792,7 @@ The interpolation and conditional leave-one-case-out metrics in Table \ref{tab:i
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1126}}@{}}
-\caption{Interpolation and case-holdout recovery metrics summarize model performance over the 0.11.002 simulator design and admissible folds.}\label{tab:interpolation}\\
+\caption{Interpolation and case-holdout recovery metrics summarize model performance over the 0.11.003 simulator design and admissible folds.}\label{tab:interpolation}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
@@ -2418,13 +2418,11 @@ and the documentation are versioned together; the source, records and
 computational environment are versioned with the software release.
 \texttt{./scripts/setup.ps1} builds the environments and
 \texttt{./scripts/precompute.ps1} regenerates every record. The
-0.11.002 validation record reports 1 s for the twelve cases on 12 workers,
-0 s for the learning stage, and the durations of the final precompute
-invocation. Verified case and learning checkpoints were reused; those stage
-durations are not end-to-end computation times. The learning record
-separately reports its measured 10,827-second CUDA training stage, including
-its design, evaluation and seed jobs. Reuse is distinguished from newly
-executed work in the artifact execution record. Its fit and evaluation concern authored simulator cases;
+0.11.003 validation record reports 6,432 s for the twelve cases on 8 workers,
+5,613 s for the learning stage, and the durations of the complete bake. All 15 evaluation jobs and 65 seed jobs ran fresh; none were resumed.
+The learning record separately reports its measured 5,613-second CUDA training stage, including
+its design, evaluation and seed jobs. The artifact execution record identifies
+the device, runtime versions, executed jobs and numerical parity of the ONNX exports. Its fit and evaluation concern authored simulator cases;
 this computation does not establish plant-calibrated performance. Independent
 evaluation folds and neural seed runs can execute in bounded spawned
 workers. External checkpoints are accepted only under the same

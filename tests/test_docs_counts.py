@@ -138,6 +138,7 @@ def test_the_bake_times_are_the_validation_records():
     """The guide, architecture and report quote the committed validation record without calling resumed work a full bake."""
     v = _read(DERIVED / "validation.json")
     s, version = v["seconds"], v["engine_version"]
+    workers = v["workers"]
     guide = (ROOT / "docs" / "guides" / "02_bake-and-gpu.md").read_text(encoding="utf-8")
     rows = {line.split("|")[1].strip(): line.split("|")[-2].strip() for line in guide.splitlines() if line.startswith("| ") and line.count("|") == 4}
     for stage in v["stages"]:
@@ -151,7 +152,7 @@ def test_the_bake_times_are_the_validation_records():
     assert f"- {s['cases']:.0f} s and {s['learning']:.0f} s for the committed {version} bake" in arch
     paper = " ".join((ROOT / "manuscripts" / "technical-report" / "main.tex").read_text(encoding="utf-8").split())
     assert f"validation record reports {s['cases']:,.0f} s for the twelve cases on" in paper
-    assert re.search(r"for the twelve cases on (?:12|twelve) workers", paper)
+    assert f"for the twelve cases on {workers} workers" in paper
     assert f"workers, {s['learning']:,.0f} s for the learning stage" in paper
     legacy = (ROOT / "manuscript" / "oreflow-digital-twin.md").read_text(encoding="utf-8")
     assert "Archived draft" in legacy and "Superseded by the" in legacy

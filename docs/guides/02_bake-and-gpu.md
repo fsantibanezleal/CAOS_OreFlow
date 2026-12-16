@@ -29,16 +29,16 @@ stages and stops with an error if the last one, the artifact checks, finds anyth
 
 | Stage | Writes | Time recorded in the committed validation record |
 |---|---|---|
-| contract | `contract/operating_contract.json`, `contract/contract_probes.json` | 1.1 s |
-| learning | `learning.json`, `models/process_surrogate.onnx`, `process_guard.onnx`, `process_surrogate.json`, the screen's `process_screen.json` and `process_gp_cholesky.bin` | under 1 s in the committed 0.11.002 bake finalization; verified learning outputs reused |
-| cases | `cases/<case>.json`: every variant's trace, optimization (screened and unscreened, with the weight path) and uncertainty records, the nominal Sobol record | under 1 s on 12 workers in the committed 0.11.002 bake finalization; verified case outputs reused |
-| benchmark | `benchmark.json` | 1.0 s |
-| studies | `studies.json`: the ablations and the uncertainty seed study | 4.9 s |
-| real_samples | `real_samples.json`: the GeoMet samples in the soft porphyry's circuit | 163.5 s |
+| contract | `contract/operating_contract.json`, `contract/contract_probes.json` | 2.6 s |
+| learning | `learning.json`, `models/process_surrogate.onnx`, `process_guard.onnx`, `process_surrogate.json`, the screen's `process_screen.json` and `process_gp_cholesky.bin` | 5613.5 s |
+| cases | `cases/<case>.json`: every variant's trace, optimization (screened and unscreened, with the weight path) and uncertainty records, the nominal Sobol record | 6432.3 s on 8 workers |
+| benchmark | `benchmark.json` | 1.7 s |
+| studies | `studies.json`: the ablations and the uncertainty seed study | 587.9 s |
+| real_samples | `real_samples.json`: the GeoMet samples in the soft porphyry's circuit | 341.2 s |
 | manifests | `manifests/<case>.json`, `manifests/index.json` | under 1 s |
-| validation | `validation.json` (the checks of `scripts/check_artifacts.py`, run in process) | 1.1 s |
+| validation | `validation.json` (the checks of `scripts/check_artifacts.py`, run in process) | 1.2 s |
 
-These stage times are the 0.11.002 finalization invocation recorded in `validation.json`, on the development machine with an RTX 4070 Laptop GPU. Verified case and learning outputs were reused, so those two stage durations are not end-to-end case-generation or model-training times. The learning record separately reports 10,827 seconds of measured CUDA training and evaluation. Stage timings are run-specific; they are not hardware-independent performance targets.
+These are the complete stage times in the committed 0.11.003 bake, recorded in `validation.json`, on the development machine with an RTX 4070 Laptop GPU. All 15 learning evaluation jobs and all 65 seed jobs ran in this invocation; none were resumed. The learning record reports 5,613 seconds of CUDA training and evaluation. Stage timings are run-specific; they are not hardware-independent performance targets.
 
 ## The GPU lane
 
