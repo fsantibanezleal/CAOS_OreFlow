@@ -65,6 +65,7 @@ routes while keeping real 404 answers for missing assets and API paths, and repo
 | `GET /api/cases/{case_id}/manifest` | Its manifest (`oreflow.manifest/v2`) |
 | `GET /api/contract` | The operating contract, the same file the browser reads |
 | `GET /api/benchmark` | The benchmark (`oreflow.benchmark/v2`) |
+| `POST /api/optimize/cobyqa` | Body `{case_id, point, weight, sample_id?}`. Runs bounded SciPy COBYQA starts against the exact engine and returns `oreflow.cobyqa/v1` with endpoints, slacks, evaluation counts and elapsed time. GeoMet sample attributes are fixed by the server. Invalid requests return 422 and concurrent requests return 503 while the single solver slot is occupied. |
 | `POST /api/simulate` | Body `{case_id, point}`. The point is validated against the contract first: a rejected state answers 422 with `oreflow.rejection/v1`, the contract's codes and messages. An accepted state is solved by the Python engine and answered as `oreflow.live/v2` with lane `live-api`, the contract digest and the full trace. An accepted state that fails to solve answers 500 with `oreflow.engine-error/v1` instead of being hidden |
 
 Artifact reads go through a guard that refuses any path outside the derived folder. The request model
