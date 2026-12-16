@@ -128,3 +128,5 @@ The commit, the workflow runs and the outcome of each check are recorded per rel
 
 Restore the previous reviewed `main` commit through a pull request, take the update steps above on the
 host, and repeat the checks above.
+
+The exact-engine COBYQA endpoint can exceed nginx's default 60-second read timeout. The deployed templates set a 600-second read timeout only for `/api/optimize/cobyqa`. Verify a real solve through HTTPS after reloading nginx. The service admits one solve per process and the browser can stop waiting without cancelling computation.
