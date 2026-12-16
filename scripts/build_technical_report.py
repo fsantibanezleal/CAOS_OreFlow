@@ -45,6 +45,7 @@ def _inputs(root):
     evidence = root / REPORT / "evidence.tex"
     if evidence.is_file():
         paths.append(REPORT / "evidence.tex")
+        paths.append(REPORT / "contracts.tex")
         figures = sorted((root / REPORT / "figures").glob("*.pdf"))
         _need(bool(figures), "Generated evidence.tex exists but the vector figure directory is empty")
         paths.extend(path.relative_to(root) for path in figures)
@@ -256,7 +257,7 @@ def build_report(*, doi: str, publication_date: str, temp_root: Path | None = No
         versions[name] = version[0][:500]
     (directory / "main.tex").write_bytes(snapshot[REPORT / "main.tex"])
     for path, data in snapshot.items():
-        if path == REPORT / "evidence.tex" or path.parent == REPORT / "figures":
+        if path in (REPORT / "evidence.tex", REPORT / "contracts.tex") or path.parent == REPORT / "figures":
             target = directory / path.relative_to(REPORT)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)

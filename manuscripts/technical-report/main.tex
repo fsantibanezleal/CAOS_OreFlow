@@ -533,16 +533,12 @@ control system or receive sensor streams. Consequently, network
 availability is not a model-validity test, and a successful API call is
 not evidence that the nominal assumptions hold at a real site.
 
-The release chain preserves those boundaries through version checks,
-template alignment, static artifact verification, notebook execution and
-the release-specific simulation bake. A candidate is not promoted
-because a page renders: its engine and artifacts must first agree, and
-the public bundle must then be checked against the candidate identity.
-This report records the 0.11.003 release candidate and its completed
-source-derived bake. Its version record is reserved under the DOI shown
-on the title page. The software release remains subject to the product
-repository gates, publication record synchronization and deployment
-verification described below.
+The computational record preserves these boundaries through version
+identities, artifact hashes and explicit input contracts. The results
+below describe the 0.11.003 source-derived bake. The browser and Python
+implementations share the same parameter declarations; comparison
+between them tests implementation consistency rather than independent
+physical validity.
 
 \section{Methods}\label{methods}
 
@@ -1285,9 +1281,21 @@ An initial authored single-variant pilot compared the copper-porphyry soft nomin
 
 The point-level call difference is recorded as $N_{rank}-N_{GPS}$, with negative values indicating fewer distinct exact states. Recovery loss is kept beside it as $(M_{GPS}-M_{rank})/|M_{GPS}|$, while feasibility remains a categorical constraint outcome. These measures answer different questions: fewer calls can lead to worse process performance, and an identical recovery does not offset doubled wall time. The acceptance study must retain all three rather than collapsing them into one score, and timing should use repeated interleaved runs so host contention is not mistaken for a solver effect.
 
-The external OMADS configuration also exposed release-specific failures: the documented list-of-baselines input generated a mesh dimension inconsistent with the three-variable six-start problem, while its active sampler failed before a valid run. The reported comparator instead calls the package's direct poll API separately from each production start. It is a poll-only arm, not the full OMADS search-plus-poll configuration, and the GPL-3.0-or-later distribution remains outside the OreFlow dependency set. Preserve these limitations in every report of the comparison.
+The external OMADS comparator calls the direct poll API separately from
+each production start, using five seeds and equal budget shares. It
+represents a poll-only configuration, so its results do not characterize
+the full OMADS search and poll algorithm. The package is not a runtime
+dependency of the simulator.
 
-Acceptance still requires the paired 12-case, 72-variant cohort, case-clustered uncertainty, repeated interleaved timing, exact endpoint feasibility and recovery, screen fallback counts, cache behavior, model-loading time, and frozen case/model/contract hashes. Keep measured plant data separate from authored simulator cases; this experiment supplies no transfer evidence. A candidate passes only when its grouped result improves exact-engine cost relative to the strongest fair comparator without violating a prespecified endpoint-quality or feasibility margin. An inconclusive or negative result must be retained and should lead to another measured method rather than being described as a successful optimization.
+The paired cohort contains 66 available variants across twelve cases.
+It differs from the earlier 72-variant screening experiment; the two
+denominators are not interchangeable. The comparison retains case
+clusters, exact endpoint feasibility and recovery, and screen fallback
+information. Repeated interleaved timing and measured-data transfer
+remain unestablished. A candidate passes only when its grouped result
+improves exact-engine cost relative to the strongest fair comparator
+without violating a prespecified endpoint-quality or feasibility margin.
+Negative results remain part of the evidence.
 
 \subsection{Latin-hypercube propagation and Sobol
 decomposition}\label{latin-hypercube-propagation-and-sobol-decomposition}
@@ -1386,14 +1394,14 @@ correlated inputs, use a method that preserves the joint distribution
 and document how its estimands differ from the independent Sobol
 decomposition.
 
-\section{Process model}\label{process-model}
+\subsection{Process model}\label{process-model}
 
 The record reproduces all 96 committed states within 1e-6 in the browser
 port and all 96 committed states close within 1e-9 at every unit in the
 Python engine. The port shares constants and is a translation check, not
 an independent validation of physical assumptions.
 
-\subsection{Representation}\label{representation}
+\subsubsection{Representation}\label{representation}
 
 Every stream holds, for each mineral, a vector of mass flows (t/h) over
 one grid of 63 size classes on a fourth-root-of-two progression from 150
@@ -1417,7 +1425,7 @@ rejected with the field path. This makes the state suitable for both
 physical balance equations and downstream comparison of per-mineral size
 curves.
 
-\subsection{Comminution}\label{comminution}
+\subsubsection{Comminution}\label{comminution}
 
 The crusher is the Whiten form (Duarte et al.~2021) \cite{duarte2021},
 with a strictly lower-triangular breakage matrix \(\mathbf{B}\) and a
@@ -1460,7 +1468,7 @@ operating work index and the efficiency ratio beside it, with Rittinger
 and Kick calibrated to agree with Bond at a reference reduction and
 never added to it (Bond 1952; GMG 2021).
 
-\subsection{Classification and
+\subsubsection{Classification and
 separation}\label{classification-and-separation}
 
 Hydrocyclones follow Plitt (1976): a Rosin-Rammler partition
@@ -1472,7 +1480,7 @@ y(d)=R_f+(1-R_f)\left[1-\exp\!\left(-\ln 2\left(\frac{d}{d_{50c}}\right)^m\right
 with a water bypass \(R_f\) from the water balance and a cut corrected
 for each mineral's density, so dense minerals classify as coarser
 particles and circulate. Plitt's sizing of the cyclone cluster is
-uncalibrated and fails its published check (section 3), so the cluster's
+uncalibrated and fails its published check (Section~\ref{validation}), so the cluster's
 count and pressure are reported as an estimate, never as a result.
 Flotation banks are perfect mixers in series; the rate constant of each
 particle class follows from the bubble surface area flux
@@ -1520,7 +1528,7 @@ holds endpoint values outside the measured interval. These are declared
 interpolation and boundary assumptions, not measured extrapolations.
 Shared app links preserve the entered curve in their query string.
 
-\subsection{Balance closure and the
+\subsubsection{Balance closure and the
 contract}\label{balance-closure-and-the-contract}
 
 An independent recomputation calculates, from the output streams alone,
@@ -1546,88 +1554,6 @@ closure at internal boundaries and for the complete circuit, which can
 detect a duplicated recycle even when the final aggregate mass appears
 plausible. Closure verifies the implementation's accounting identity,
 not the accuracy of authored process parameters.
-
-\section{Validation}\label{validation}
-
-\textbf{Balances.} All 96 committed states close within 1e-9 relative at
-every unit and for the circuit, as recomputed from the stored streams by
-the artifact checks.
-
-\textbf{The second implementation.} A line-by-line TypeScript port runs
-the engine in the browser. Re-simulating every committed state from its
-own definition, it matches every metric, stream record, curve and
-kinetic record within 1e-6 relative, with the same flags. It is a
-translation by the same author that reads the same constant,
-atomic-weight and mineral files, so it catches translation errors and
-not modelling errors. An independent verification of the 0.08.001
-implementation against its equations, one reviewer per part of the
-engine and every finding verified, found defects in both engines, among
-them the composite rate, the cell residence, the mill power basis and
-the desliming water split; each was fixed, the engine's in both
-languages, with a test that fails on the earlier code, and every number
-below is from the fixed engine.
-
-\textbf{Published examples.} Each is labelled as a published example,
-not as plant data. Table \ref{tab:published-examples} reports the four reference comparisons and their explicit tolerances:
-
-{\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
-\caption{Published mineral-processing examples compare reported reference values with uncalibrated OreFlow engine outputs and preregistered tolerances.}\label{tab:published-examples}\\
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Example
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Published
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Engine
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Moly-Cop BallSim base case (504 t/h, every published input) & net 7.71
-kWh/t, gross 8.56; cut 183.3 µm; 6 cyclones at 53 kPa & net 7.30 kWh/t,
-5.2\% below, inside the 20\% tolerance set before the first run; cut 188
-µm; Plitt's uncalibrated sizing asks for 2 cyclones at 816 kPa \\
-GMG worked examples of the operating work index & 14.4 and 11.7 kWh/t &
-14.38 and 11.71 kWh/t \\
-Laplante and Staunton gravity example, run like for like (80.4\% GRG,
-the unit on 10 to 60\% of the mill discharge) & GRG recovery 79.8 to
-95.9\%, GRG circulating load 2016 to 413\% & GRG recovery 69.5 to
-90.7\%, GRG circulating load 696 to 84\%: outside the 5-point and 35\%
-tolerances \\
-Zandrivierspoort magnetite (Muthaphuli 2014; a different ore; the 45 µm
-product is a regrind) \cite{muthaphuli2014} & 64.9 and 69.0\% Fe at 75
-and 45 µm & 63.8 and 67.8\% Fe: a step of 4.0 points against 4.1, at
-levels 1.1 and 1.2 points below \\
-\end{longtable}
-}
-
-The gravity example misses because the measured GRG of the case's ore
-(Snip) is very fine: 9 to 31\% of the GRG, almost all finer than about
-37 µm, leaves by the overflow; without the GRG finer than 25 µm the GRG
-recovery comes within 1.1 points from the 20\% row on, and the
-circulating load stays 50 to 69\% low. The magnetite example checks a
-direction and a proportion, not a level, because its ore is not the
-engine's case.
-
-Validation is layered because no single comparison establishes physical
-validity. Unit tests exercise formula limits, shape constraints,
-finite-value checks and refusal paths. Manufactured inputs test
-conservation and classification behavior where an analytic answer is
-available. Reference cases compare named outputs with the source's
-published values and preserve the discrepancy rather than fitting it
-away. A separate TypeScript implementation is run against the same
-serialized inputs and its outputs are compared under declared
-tolerances; this is an implementation parity check, not independent
-plant validation. Release gates also check schema identity, units,
-artifact hashes, variant counts and browser/API parity. Numerical
-agreement at those boundaries establishes that a committed record can be
-regenerated and consumed consistently. It cannot establish that the
-steady-state model captures an unobserved plant mechanism or that the
-authored parameter range covers a future ore.
 
 \section{Experimental protocol}\label{experimental-protocol}
 
@@ -2070,7 +1996,7 @@ identifies shifted feature, magnitude, threshold, decision and exact
 engine response where one was requested. A new deployment would require
 prospective challenge cases and a documented false-acceptance cost.
 
-\section{Kinetic, optimization and sensitivity
+\subsection{Kinetic, optimization and sensitivity
 studies}\label{kinetic-optimization-and-sensitivity-studies}
 
 The engine produces kinetic, optimization and sensitivity records for
@@ -2135,7 +2061,7 @@ benchmark.
   metal in all twelve.
 \end{itemize}
 
-\section{Measured-data comparisons}\label{measured-data-comparisons}
+\subsection{Measured-data comparisons}\label{measured-data-comparisons}
 
 The authored circuit parameters are not fitted to these datasets. Three
 measured-data studies are evaluated separately; GeoMet assays also
@@ -2228,7 +2154,7 @@ current-hour ridge; with the previous assay, the lagged model scores
 0.5514 versus 0.5343 without lagged sensors. The engine has no reverse
 cationic flotation family, so these hours are shown and never simulated.
 
-\section{Results evidence}\label{results-evidence}
+\subsection{Results evidence}\label{results-evidence}
 
 The artifact-derived evidence is assembled below rather than manually
 re-entered. Figure \ref{fig:case-kpis} displays the case-to-case range
@@ -2242,11 +2168,11 @@ group. The aggregate columns use each model's recorded admissible folds,
 so they must be read together with the scored and rejected denominators.
 
 Figure \ref{fig:case-transfer} and Table \ref{tab:transfer-folds} expose
-the neural model's result for each held-out case. The red, labelled bar
+the neural model's result for each held-out case. The labelled rejection
 denotes a diagnostic rejection and is not a zero-error case. Figure
 \ref{fig:group-transfer} and Table \ref{tab:group-transfer-evidence} retain
-negative group-held-out coefficients of determination, which indicate
-that the model can be worse than a cohort-mean predictor. Figure
+the two multi-case groups, whose negative coefficients of determination indicate
+that the model can be worse than a cohort-mean predictor. The other five group folds coincide with case holdouts. Figure
 \ref{fig:kinetic-models} and Table \ref{tab:kinetics} compare batch-fit
 errors for five fitted kinetic forms; their bank-lumping errors are
 separate measures and do not imply that the lowest batch error will
@@ -2254,7 +2180,7 @@ yield the lowest circuit error.
 
 Figure \ref{fig:optimization-cost} and Table \ref{tab:optimization}
 compare exact cached engine evaluations for paired nominal case
-searches. The points above the identity line have a higher screened
+searches (twelve nominal observations, not the 72-variant aggregate). The points above the identity line have a higher screened
 count; they are not elapsed-time measurements. Figure
 \ref{fig:measured-recovery} and Table \ref{tab:measured-data} keep the
 external measured-sample lane distinct from the authored simulator
@@ -2269,11 +2195,120 @@ transfer. Figure \ref{fig:uncertainty-ranges} and Table
 the intervals are not population-frequency statements. Finally, Figure
 \ref{fig:particle-reference-calibration} and Table
 \ref{tab:particle-reference} reproduce the archived particle-reference
-calibration, with marker size denoting test-row support. These results
+calibration, for the first archived case in the figure and per-case error metrics in the table. Marker area is the square root of bin support, with a minimum of 16. These results
 are limited to the source's constructed probabilities and its documented
 protocol.
 
 \input{evidence.tex}
+
+\subsubsection{Confidence ranked polling comparison}
+The confidence ranked poll was evaluated on 66 available case and variant
+pairs across twelve authored cases. Variants were kept together when
+resampling cases. The reported intervals are percentile intervals from
+20,000 case-cluster bootstrap resamples with seed 20261215. The cohort
+contains no measured plant cases and does not support an industrial
+performance claim. The candidate and generalized pattern search each
+reached feasibility on 64 of 66 pairs; OMADS reached it on 64 and COBYQA on 50. The
+lowest-call comparator is selected without requiring feasibility, so
+call counts must be read with the separate feasibility and recovery
+checks. Sequential execution in a fixed order prevents a controlled
+wall-clock comparison.
+
+The estimand is the median across cases of the within-case median paired
+call fraction. OMADS uses the median of five poll-only seeds. Against generalized pattern search the fraction was -0.0104\% (interval -0.277\% to 0\%). Against COBYQA
+it was 15.05\% (3.03\% to 35.65\%); against orthogonal mesh adaptive
+search it was 0.703\% (0.0145\% to 1.192\%). The median loss against
+the best feasible recovery was 0.00189\% (0.000339\% to 0.00595\%).
+These results do not establish a robust reduction in exact evaluations
+against the strongest comparator. In particular, recovery agreement
+cannot compensate for additional calls. The authored comparison is negative
+or inconclusive on efficiency; the missing measured cohort separately
+limits external validity.
+
+
+\section{Validation}\label{validation}
+
+\textbf{Balances.} All 96 committed states close within 1e-9 relative at
+every unit and for the circuit, as recomputed from the stored streams by
+the artifact checks.
+
+\textbf{The second implementation.} A line-by-line TypeScript port runs
+the engine in the browser. Re-simulating every committed state from its
+own definition, it matches every metric, stream record, curve and
+kinetic record within 1e-6 relative, with the same flags. It is a
+translation by the same author that reads the same constant,
+atomic-weight and mineral files, so it catches translation errors and
+not modelling errors. An independent verification of the 0.08.001
+implementation against its equations, one reviewer per part of the
+engine and every finding verified, found defects in both engines, among
+them the composite rate, the cell residence, the mill power basis and
+the desliming water split; each was fixed, the engine's in both
+languages, with a test that fails on the earlier code, and every number
+below is from the fixed engine.
+
+\textbf{Published examples.} Each is labelled as a published example,
+not as plant data. Table \ref{tab:published-examples} reports the four reference comparisons and their explicit tolerances:
+
+{\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\caption{Published examples compare reference values and engine calculations. Imposed inputs and independent outputs have different evidential roles.}\label{tab:published-examples}\\
+\toprule Example & Published & Engine\\
+\midrule\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Example
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Published
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Engine
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Moly-Cop BallSim base case (504 t/h, every published input) & net 7.71
+kWh/t, gross 8.56; cut 183.3 µm; 6 cyclones at 53 kPa (operating inputs) & net 7.30 kWh/t,
+5.2\% below, inside the 20\% tolerance set before the first run; cut 188
+µm at published flow; Plitt's uncalibrated sizing asks for 2 cyclones at 816 kPa \\
+GMG worked examples of the operating work index & 14.4 and 11.7 kWh/t &
+14.38 and 11.71 kWh/t \\
+Laplante and Staunton gravity example, run like for like (80.4\% GRG,
+the unit on 10 to 60\% of the mill discharge) & GRG recovery 79.8 to
+95.9\%, GRG circulating load 2016 to 413\% & GRG recovery 69.5 to
+90.7\%, GRG circulating load 696 to 84\%: outside the 5-point and 35\%
+tolerances \\
+Zandrivierspoort magnetite (Muthaphuli 2014; a different ore; the 45 µm
+product is a regrind) \cite{muthaphuli2014} & 64.9 and 69.0\% Fe at 75
+and 45 µm & 63.8 and 67.8\% Fe: a step of 4.0 points against 4.1, at
+levels 1.1 and 1.2 points below \\
+\end{longtable}
+}
+
+The Moly-Cop sizing comparison misses the published cyclone count and pressure; a published cut or circulating load supplied as an input is not an independent prediction. The GMG comparison reconciles the stated work-index calculation, rather than validating a plant model. The gravity example misses because the measured GRG of the case's ore
+(Snip) is very fine: 9 to 31\% of the GRG, almost all finer than about
+37 µm, leaves by the overflow; without the GRG finer than 25 µm the GRG
+recovery comes within 1.1 points from the 20\% row on, and the
+circulating load stays 50 to 69\% low. The magnetite example checks a
+direction and a proportion, not a level, because its ore is not the
+engine's case.
+
+Validation is layered because no single comparison establishes physical
+validity. Unit tests exercise formula limits, shape constraints,
+finite-value checks and refusal paths. Manufactured inputs test
+conservation and classification behavior where an analytic answer is
+available. Reference cases compare named outputs with the source's
+published values and preserve the discrepancy rather than fitting it
+away. A separate TypeScript implementation is run against the same
+serialized inputs and its outputs are compared under declared
+tolerances; this is an implementation parity check, not independent
+plant validation. Release gates also check schema identity, units,
+artifact hashes, variant counts and browser/API parity. Numerical
+agreement at those boundaries establishes that a committed record can be
+regenerated and consumed consistently. It cannot establish that the
+steady-state model captures an unobserved plant mechanism or that the
+authored parameter range covers a future ore.
 
 \section{Discussion}\label{discussion}
 
@@ -2324,39 +2359,6 @@ further claims.
 
 \section{Limitations}\label{limitations}
 
-OreFlow represents a steady-state, deterministic flowsheet with authored
-equipment and ore parameters. It does not model plant transients, sensor
-delay, control logic, froth stability, stochastic equipment failure,
-maintenance, reagent cost, energy tariffs, concentrate penalties, water
-scarcity prices, capital expenditure or mine scheduling. An optimized
-decision in this engine therefore maximizes a declared simulator
-objective and satisfies declared simulator constraints; it is not an
-economic optimum or an operating recommendation.
-
-The twelve cases are designed research scenarios, not a probability
-sample of mines. Their shared equations and parameterization make
-within-engine experiments reproducible, but create structural dependence
-among cases. The 3,072 learning states come from a designed simulator
-grid, so even whole-case and ore-group partitions test transfer within
-that authored domain. The measured GeoMet samples come from a different
-data lane and show a substantial mechanistic recovery bias; the missing
-plant controls, equipment states and process-time alignment prevent
-attributing that bias to one physical cause. The particle reference has
-constructed test probabilities rather than observed liberation labels.
-Neither source supplies prospective validation on a production plant.
-
-The uncertainty calculations vary declared factors under an
-independent-factor design. They do not encode geological covariance,
-temporal drift or measurement uncertainty. Bootstrap widths quantify
-sensitivity-estimator variation under the chosen design, not confidence
-in a plant parameter. The screening experiment uses finite budgets and
-cached distinct-state counters. It has no wall-clock instrumentation,
-and the observed increase in exact calls is a negative result for this
-suite, not a universal claim about all surrogates or optimizers. These
-boundaries constrain interpretation until time-aligned plant data,
-prospective holdouts and an independently reviewed deployment protocol
-are available.
-
 OreFlow is a steady-state deterministic simulator with authored ore and
 equipment parameters. It does not model plant transients, sensor delay,
 control logic, froth stability, equipment failure, maintenance, reagent
@@ -2371,8 +2373,58 @@ of the large mechanistic bias to one physical cause. The particle
 benchmark uses constructed probabilities rather than observed liberation
 labels. The uncertainty analysis assumes independent factors over
 authored boxes and does not encode geological covariance or temporal
-drift. The screening counters exclude inference and elapsed time; the
+drift. The original screening counters exclude inference and elapsed time; the
 measured increase in exact calls is limited to this suite and budget.
+
+The measured locked-cycle recovery and the simulator's continuous
+rougher recovery are different experimental quantities. The simulator
+uses the soft porphyry circuit at its nominal point, with a normative
+mineral allocation inferred from elemental assays and a work index
+assigned from nearby comminution tests. Sulphur limits the allocation
+of copper to sulphides; the residual iron is assigned to magnetite.
+These assumptions are not mineral liberation measurements. The
+laboratory grind, reagent history and residence distribution are not
+known for each sample. The sensitivity calculations vary some of these
+assumptions but cannot identify the missing process conditions.
+
+The comparison with published examples likewise has different
+evidential strength for each quantity. A target cut or circulating
+load imposed on a model is not a prediction of that target. The
+gravity example and cyclone sizing retain substantial discrepancies
+under the declared tolerances. A similar trend in magnetite grade
+across two grind sizes does not validate its absolute grade for a
+different ore. These distinctions matter when using the workbench:
+changing a control demonstrates the model's response conditional on
+its assumptions, and does not determine a safe operating setting.
+An additional source of uncertainty is the choice of feasible operating
+region. Bounds describe the declared case and its equipment assumptions.
+An optimum on a bound can move when those assumptions change, even
+without any change in the underlying numerical search.
+
+\section{Reproducibility}\label{reproducibility}
+
+The repository is https://github.com/fsantibanezleal/CAOS\_OreFlow
+(MIT). The engine, records, browser port and documentation are versioned
+together. The source and computational environment identify the release.
+The scripts \texttt{./scripts/setup.ps1} and
+\texttt{./scripts/precompute.ps1} establish the environments and regenerate
+the records. The full bake used eight workers for the cases and CUDA for
+the learned stage. All 15 evaluation jobs and 65 seed jobs ran fresh.
+The execution record identifies runtime versions, compute device,
+executed jobs and numerical parity of the ONNX exports. The training
+targets are authored simulator outputs.
+
+Independent evaluation folds and neural seeds can execute in bounded
+spawned workers. Reused checkpoints require the same scientific source,
+constants, case definitions, operating contract, settings, dependency
+versions and compute fingerprint. A checksum and diagnostic validation
+protect each checkpoint. The execution metadata distinguishes computed
+and resumed jobs. The original case bake took 6,432 seconds and the
+learning stage 5,613 seconds on the recorded machine; these timings
+describe that execution, not a portable performance guarantee.
+The local \texttt{./scripts/smoke.ps1} runs the guards, Python and
+frontend suites and build. The workbench at
+https://oreflow.ml.fasl-work.com runs the engine in the browser.
 
 \section{Conclusions}\label{conclusions}
 
@@ -2394,7 +2446,12 @@ as performance on the excluded ore. The optimizer comparison is also
 negative for its stated goal: in 72 paired target-mode variants, its
 learned screen increased recorded cached engine evaluations by 17.25\%,
 with more evaluations in 68 cases, ties in four and savings in none.
-Similar feasible endpoints do not negate that cost result. The
+The separate confidence ranked poll comparison covered 66 available
+variants in twelve cases. Its median case-level call difference was
+near zero against generalized pattern search and positive against
+COBYQA and the poll-only OMADS comparator. It therefore did not
+establish a robust efficiency gain. Similar feasible endpoints do not
+negate these cost results. The
 uncertainty analysis describes output variation inside authored
 independent-factor boxes; its Sobol bootstrap widths are conservative
 diagnostics rather than calibrated confidence intervals.
@@ -2410,36 +2467,180 @@ periods with uncertainty and a documented safety review. Until those
 data exist, OreFlow provides transparent computation, not
 a claim of industrial prediction.
 
-\section{Reproducibility}\label{reproducibility}
+\appendix
+\section{Boundary contracts and units}\label{app:contracts}
 
-The repository is https://github.com/fsantibanezleal/CAOS\_OreFlow
-(MIT). The engine, the bake, the records, the browser port, the service
-and the documentation are versioned together; the source, records and
-computational environment are versioned with the software release.
-\texttt{./scripts/setup.ps1} builds the environments and
-\texttt{./scripts/precompute.ps1} regenerates every record. The
-0.11.003 validation record reports 6,432 s for the twelve cases on 8 workers,
-5,613 s for the learning stage, and the durations of the complete bake. All 15 evaluation jobs and 65 seed jobs ran fresh; none were resumed.
-The learning record separately reports its measured 5,613-second CUDA training stage, including
-its design, evaluation and seed jobs. The artifact execution record identifies
-the device, runtime versions, executed jobs and numerical parity of the ONNX exports. Its fit and evaluation concern authored simulator cases;
-this computation does not establish plant-calibrated performance. Independent
-evaluation folds and neural seed runs can execute in bounded spawned
-workers. External checkpoints are accepted only under the same
-scientific source, JSON constants, release version, case definitions,
-operating contract, settings, dependency versions and compute-runtime
-fingerprint. Each checkpoint has a verified JSON checksum and scientific
-diagnostics; corrupt or foreign records fail rather than being silently
-reused. Execution metadata distinguishes planned, computed and resumed
-jobs. Final deployed-model fitting and ONNX parity checks were executed
-in the completed learned stage. Checkpoint reuse within that identical
-candidate is distinct from the development-only reuse of an earlier
-release's learning record, which is rejected for publication.
-\texttt{./scripts/smoke.ps1} runs the checks: the guards, the Python and
-frontend suites and the build, with the counts of each release in
-\texttt{docs/release-verification.md}. The workbench at
-https://oreflow.ml.fasl-work.com runs the engine in the browser on any
-state of any case.
+Table \ref{tab:boundary-fields} gives examples of the field contracts.
+The catalog in \texttt{docs/contracts/catalog.md} identifies the schema,
+example, producer check and consumer check for each record. The schemas
+enforce the declared boundary fields; physical conservation and admissible
+values are additionally checked by the artifact validator. A field being
+present in JSON does not establish that it is measured. In particular, the
+case definition and nominal operating point are inputs to the simulation,
+whereas the benchmark is a derived comparison. Consumers must retain the
+schema identity, engine version and contract digest when interpreting a
+record. An absent required record prevents publication of that record;
+independent outputs may still be inspected. A rejected diagnostic is a
+recorded outcome and must not be replaced by a numeric zero.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}}
+\caption{Selected boundary fields and interpretation. The full field
+definitions and additional properties are specified in the named JSON schemas.}
+\label{tab:boundary-fields}\\
+\toprule
+Record and field & Type and unit & Producer, consumer and failure behavior\\
+\midrule\endfirsthead
+Record and field & Type and unit & Producer, consumer and failure behavior\\
+\midrule\endhead
+Case: \texttt{definition} & Object; size classes in micrometres, mineral
+fractions dimensionless & Authored case definition; consumed by the
+engine. Invalid fractions or dimensions fail the operating contract.\\
+Case: \texttt{nominal} & Object; units depend on the declared control
+& Case author supplies controls; the engine resolves bounds before
+simulation. A nonfinite or out of bounds control is refused.\\
+Case: \texttt{variants} & Array of operating variants; units follow
+the control contract & The case stage computes variant outputs; the
+manifest and interface use the identifiers. Missing required outputs
+prevent case publication.\\
+Learning: transfer diagnostics & Scored or rejected record; errors in
+the target's units & The learning stage records fold diagnostics;
+the interface must retain planned and admitted denominators.
+Rejected folds have no numerical score.\\
+Screen: model metadata & Object and associated binary factor;
+covariance entries in transformed feature space & The fitting stage
+exports parameters; the optimizer reads them. An incompatible shape
+or missing factor invalidates the screen.\\
+Readiness: inventory & Object; counts and status values & The
+readiness check compares declared contracts with artifacts. Missing
+required records prevent a complete readiness result.\\
+\bottomrule
+\end{longtable}
+
+These examples distinguish physical units from serialization types.
+The operating contract is the authority for each control's unit and
+range; a string label is not a unit conversion. A model factor also
+depends on the fitted feature ordering and transformation. Reordering
+features without reordering the factor would produce a numerically
+defined but scientifically different prediction. The digest and the
+consumer checks protect that ordering. For reproduction, inspect the
+schema and the version history before interpreting a record from a
+different release.
+
+Table \ref{tab:schema-fields} lists the field declarations and their
+required status for each canonical schema, including named definitions
+where present. A schema reference identifies a reusable definition;
+an unconstrained object has no further field specification in that
+schema. The catalog identifies the corresponding producer and consumer
+checks and missing-record behavior. Physical units are defined in the
+operating contract and source declarations rather than inferred from
+JSON numeric types.
+
+\input{contracts.tex}
+
+\section{Numerical settings}\label{app:numerics}
+
+Table \ref{tab:numeric-settings} gives selected numerical settings used
+in the uncertainty experiment. These values specify the design rather
+than measured ore properties. The base sample count determines the
+number of full circuit evaluations; the resampling count governs the
+bootstrap calculation on the resulting outputs. Neither is a physical
+parameter of the mineral-processing circuit. The constant-output
+tolerance prevents division by numerical noise when the simulated
+response is effectively constant. Its scale is relative to the
+response magnitude. Changing the design or tolerance changes the
+estimator and can change which outputs are reported as constant.
+For reproduction, use the complete declarations and their source
+notes in \texttt{data-pipeline/pipeline/engine/data/constants.json}.
+For the four inputs used in the sensitivity experiment, the total
+number of circuit evaluations is \(N(D+2)=1536\), where \(D=4\).
+The resamples operate on those evaluations and do not require another
+200 circuit simulations. The distinction matters for estimating
+compute cost and for comparing runs with different sample sizes.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected sensitivity settings and their units from the engine constants used in the authored circuit experiments.}
+\label{tab:numeric-settings}
+\begin{tabular}{lll}
+\toprule Setting & Value & Unit\\
+\midrule
+Base samples \(N\) & 256 & 1\\
+Bootstrap resamples & 200 & 1\\
+Confidence level & 0.95 & probability\\
+Constant-output tolerance & \(10^{-9}\) & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Residence distributions and rate averaging}\label{app:residence}
+
+For a first order floatable class with rate \(k\), the batch survival
+fraction at time \(t\) is
+\begin{equation}\label{eq:batch-survival}
+S(t\mid k)=\exp(-kt).
+\end{equation}
+For a perfect mixer of mean residence \(\tau\), the residence density
+is exponential. Integrating the batch survival against this density
+gives the surviving fraction
+\begin{equation}\label{eq:mixer-survival}
+\int_0^\infty \exp(-kt)\frac{\exp(-t/\tau)}{\tau}\,dt
+=\frac{1}{1+k\tau}.
+\end{equation}
+Independent residence times in a series of \(N\) identical mixers
+convolve their densities; their Laplace transforms multiply. The
+floatable recovery at the bank outlet is therefore
+\begin{equation}\label{eq:bank-survival}
+R_N=R_\infty\left[1-(1+k\tau)^{-N}\right].
+\end{equation}
+Here \(R_\infty\) is the fraction of the feed belonging to the
+floatable population. It is applied after averaging survival, so the
+unfloatable portion does not become floatable on entering another
+cell. For unequal cell residences replace the power by the product of
+the corresponding survival factors. For a distribution of rates,
+average the surviving fraction over the rate distribution before
+subtracting it from one. This projection is distinct from the cell
+calculation with entrainment and changing tail flow.
+
+The implementation uses the mean residence of the solved rougher
+cells when projecting the fitted lumped models. Consequently a
+comparison with the distributed circuit includes an approximation to
+the residence distribution as well as the fitted rate distribution.
+The batch error alone cannot isolate those effects. In the limit
+\(\tau\to 0\) the recovery tends to zero; for fixed total residence
+\(T=N\tau\), increasing \(N\) gives the plug flow limit
+\begin{equation}\label{eq:plug-flow}
+\lim_{N\to\infty}(1+kT/N)^{-N}=\exp(-kT).
+\end{equation}
+These limits provide analytic checks without assuming that an actual
+flotation bank is a perfect mixer sequence.
+
+\section{Paired comparisons and uncertainty}\label{app:paired}
+
+Let \(C_{iv}\) and \(B_{iv}\) be the candidate and baseline numbers of
+distinct exact evaluations for variant \(v\) of case \(i\). The paired
+relative difference is
+\begin{equation}\label{eq:paired-fraction}
+d_{iv}=\frac{C_{iv}-B_{iv}}{B_{iv}}.
+\end{equation}
+The case statistic is the median of its available paired differences.
+The reported cohort statistic is the median of the case statistics.
+The bootstrap draws cases with replacement and retains all variants
+within each drawn case. It does not treat variants of one authored
+circuit as independent plants. Percentile endpoints describe the
+variation of this statistic under resampling the observed case set;
+they do not establish coverage for a population of mines.
+
+The comparison with the lowest-call baseline chooses the smallest
+baseline count without first filtering for feasibility. This makes
+the call comparison conservative for a candidate but can select a
+baseline that did not satisfy the process constraints. Feasibility
+counts and recovery losses are therefore reported separately. The
+recovery comparison uses the best feasible baseline where one exists;
+its denominator differs when no feasible baseline is available. The
+stored analysis preserves the case counts, variant counts, signs and
+resampling seed so the comparison can be reproduced from the paired
+records. Elapsed times from sequential arms are exploratory because
+execution order and machine load were not randomized.
 
 \begingroup
 \raggedright
