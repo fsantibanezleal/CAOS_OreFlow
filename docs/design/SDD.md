@@ -395,6 +395,12 @@ When the selected method is BS-1, each optional weight-path point also uses the 
 
 **Evaluation and result.** Evaluate the paired procedures over all 72 committed screened variants, retaining the 12 authored ores and their six target-mode variants. The acceptance hypothesis is refuted for this suite: screening used 26,367 engine evaluations versus 22,487 without it (17.25% more), saving evaluations in zero variants and costing more in 68. Both searches had the same terminal outcome in 65 variants: 63 identical feasible decision vectors and two matching infeasible outcomes. Seven feasible pairs selected different decisions; the largest recovered-metal difference was 0.002653 t/h (0.017%). Across 5,811 screened proposals, absolute prediction error reached 38.16 percentage points. These cases are authored scenarios, not plant measurements. The result supports keeping the method as a measured research path, not presenting it as a faster optimizer. The executable comparison is in `data/derived/cases/<case_id>.json` (`variants[].methods.optimization`) and `tests/test_optimization.py::test_record_fields`.
 
+### Constrained quadratic solver (M-5 comparison)
+
+The workbench also runs SciPy 1.17.1 COBYQA against the exact engine. It uses the same normalized bounds, starts, relative grade, power and optional water constraints as the pattern search. Each start has the configured evaluation cap. The service exposes per-start termination and a separately checked feasible endpoint. A single service slot bounds concurrent CPU use. Fixed GeoMet assay and work-index values cannot be changed by the request. The browser can stop waiting while the server finishes.
+
+The local regression poll-ordering pilot is an unadopted research candidate. Its predeclared endpoint target failed on GeoMet lct-2. The retained protocol and evidence are in `docs/design/research/2026-12-16-local-poll-study.md` and `experiments/beyond_search/results/`. The pilot does not establish timing superiority. COBYQA is a published comparator, documented at https://docs.scipy.org/doc/scipy/reference/optimize.minimize-cobyqa.html.
+
 ### BS-2: Confidence-gated surrogate-ranked opportunistic polling
 
 **Status.** Candidate, not accepted. The mechanism is grounded in established MADS poll-ordering literature; the product-specific uncertainty gate is a hypothesis, not a novelty or superiority claim. BS-1 remains a retained negative result.

@@ -14,9 +14,9 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{5em}
 \newcommand{\doctype}{Technical report}
-\newcommand{\docversion}{v0.11.003}
+\newcommand{\docversion}{v0.11.004}
 \newcommand{\docdate}{16 December 2026}
-\newcommand{\versiondoi}{10.5281/zenodo.25272282}
+\newcommand{\versiondoi}{10.5281/zenodo.25290459}
 \newcommand{\conceptdoi}{10.5281/zenodo.23783845}
 \newcommand{\docrepo}{https://github.com/fsantibanezleal/CAOS\_OreFlow}
 \newcommand{\headerblock}{%
@@ -30,9 +30,7 @@ Not peer reviewed. Source code, data and computational records: \href{https://gi
 }}
 \end{center}
 \vspace{4pt}}
-\title{How far does a learned surrogate of a flowsheet simulator
-transfer across ores? A closed-circuit, size-by-mineral engine, with
-cases and ore groups held out}
+\title{Learned flowsheets across ores: held-out transfer, rejected folds and constrained optimization in a closed-circuit mineral simulator}
 \author{Felipe Santibáñez-Leal (ORCID: 0000-0002-0150-3246)}
 \date{}
 \begin{document}
@@ -43,6 +41,7 @@ cases and ore groups held out}
 
 Learned surrogates of process simulators are often evaluated on random states from simulated plants they have already seen. We compare interpolation, leave-one-case-out and leave-one-ore-group-out evaluation for five models trained on a steady-state mineral-processing simulator. The simulator tracks mineral mass over 63 size classes, water and closed grinding circuits, with unit-level balance audits and explicit misses against published examples. On a 3,072-state design over twelve authored cases, the multilayer perceptron has an interpolation recovery RMSE of 3.38 percentage points. Its magnetite transfer forecast is wholly outside a declared gross-range diagnostic and remains a rejected fold with null error metrics. Over the eleven case folds admissible for all models, mean recovery RMSE is 6.86 points for the perceptron, 8.67 for gradient boosting and 9.40 for the Gaussian process. These conditional results do not describe performance on the excluded case. Four of five neural seeds reject magnetite; the remaining seed retains a 217.18-point error, exposing instability that an interpolation score conceals. The perceptron's recovery R² is 0.795 on five chalcopyrite cases held out together and -10.2 on two gold-in-pyrite cases. Group-held-out log-upgrade median R² is negative for every model. Results therefore depend on the target, held-out unit, admissibility diagnostic and cohort denominator. The cases are authored; these results do not establish performance on operating plants.
 
+A constrained optimization extension evaluates a published quadratic trust-region solver on the exact engine. A local regression poll-ordering pilot failed its predeclared endpoint target on a measured GeoMet sample. The pilot does not establish a speed advantage or a general convergence result. The ore inputs are measured while plant settings remain assumed.
 \end{abstract}
 
 \section{Introduction}\label{introduction}
@@ -2466,6 +2465,31 @@ calibrate only on designated periods, and compare against untouched
 periods with uncertainty and a documented safety review. Until those
 data exist, OreFlow provides transparent computation, not
 a claim of industrial prediction.
+
+
+\section{Constrained optimization on the exact engine}\label{sec:quadratic-solver}
+
+A user selecting an operating point must consider recovered metal and energy together with grade, installed power and, where specified, water limits. The simulator supplies these quantities from the same closed-circuit state used in the process views. The optimization interface retains the ore attributes of a selected GeoMet sample and changes only the controllable inputs. A measured assay and work index do not make the assumed plant a measured operating plant. A refused starting state is returned as a refusal, and infeasible endpoints are excluded from selection.
+
+Let $x$ denote the vector of controllable inputs scaled to the unit box, $q(x)$ the recovered metal flow and $e(x)$ the specific energy. With positive base scales $q_0$ and $e_0$ and user weight $w$ in $[0,1]$, the minimized objective is
+\begin{equation}
+ f(x)=-w\frac{q(x)}{q_0}+(1-w)\frac{e(x)}{e_0}.
+\end{equation}
+The constraints use dimensionless slacks. For a minimum grade $g_{\min}$ and maximum power $P_{\max}$, these are
+\begin{equation}
+ c_g(x)=\frac{g(x)-g_{\min}}{g_{\min}},\qquad
+ c_P(x)=\frac{P_{\max}-P(x)}{P_{\max}}.
+\end{equation}
+When a water limit is present its slack is defined analogously. The implementation passes the configured feasibility tolerance to the solver and checks the exact-engine endpoint independently. A feasible endpoint is a local numerical result within these tolerances and supplies no global optimality certificate.
+
+COBYQA constructs quadratic interpolation models within a trust-region framework. The product uses the SciPy implementation, box bounds and nonlinear constraints, with an initial trust radius of 0.1 and final radius of $10^{-5}$. Each configured start has the same evaluation cap as the pattern-search comparator. Cached exact evaluations are counted by distinct scaled points, while the solver's reported function evaluations are retained per start. The service admits one concurrent solve to limit CPU demand. Stopping the browser wait does not terminate the server calculation. Runtime depends on the selected circuit and available hardware.
+
+\subsection{Local ordering and a falsifying pilot}\label{sec:local-ordering}
+A proposed alternative ranks existing poll directions using a regularized local linear fit to cached objective and constraint observations. It adds no trial points. Rank deficiency or a residual above the declared threshold restores the original direction order. Direction ordering has published antecedents and the proposed combination requires empirical support before adoption. The predeclared comparison targets a feasible recovered-metal endpoint within 0.01 percent of the best observed endpoint. The pilot uses the measured GeoMet sample lct-2 with assumed plant conditions. The two pattern-search arms missed the target, whereas COBYQA reached it. The counterexample rejects the proposed ordering under the study rule. The full cohort was not run after this failure.
+
+\input{solver-evidence.tex}
+
+Table~\ref{tab:solver-evidence} reports the endpoint and call counts. The reported pilot is one workload and one repetition. Its times are descriptive and cannot support a speed comparison. The separate service checks exercise one authored case and one fixed measured-ore sample. They establish endpoint feasibility for those inputs and the actual implementation, without establishing performance across the full sample population. A future comparison should randomize arm order, repeat runs, retain refusals and report both endpoint quality and exact evaluations.
 
 \appendix
 \section{Boundary contracts and units}\label{app:contracts}

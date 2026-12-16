@@ -19,6 +19,7 @@ import type { FixedContractInput, OptimizationRecord, OptimumSummary } from '../
 import { formatFixed, formatRange, formatSignificant, formatValue, formatWithUnit, sharedDecimals, unitLabel, type Lang } from '../../../lib/format';
 import { formulaText, metricLabel } from '../../../lib/i18n';
 import { Chart } from '../../../components/charts/Chart';
+import { CobyqaPanel } from './CobyqaPanel';
 
 type View = 'starts' | 'trace' | 'path' | 'screen';
 
@@ -135,9 +136,9 @@ const RESULTS: Array<{ key: keyof OptimumSummary | 'grade' | 'required_power_kw'
 ];
 
 
-export function Optimizer({ record: baked, contract, caseId, ore, plant, point, modified, lang, onCursor, screen = true, fixedContractInputs = [] }: {
+export function Optimizer({ record: baked, contract, caseId, ore, plant, point, modified, lang, onCursor, screen = true, fixedContractInputs = [], sampleId }: {
   record: OptimizationRecord | null; contract: OperatingContract; caseId: string; ore: Ore; plant: Plant; point: OperatingPoint;
-  modified: boolean; lang: Lang; onCursor: (text: string | null) => void; screen?: boolean; fixedContractInputs?: readonly FixedContractInput[];
+  modified: boolean; lang: Lang; onCursor: (text: string | null) => void; screen?: boolean; fixedContractInputs?: readonly FixedContractInput[]; sampleId?: string;
 }) {
   const control = contract.controls?.optimizer_weight_pct;
   const [weightPct, setWeightPct] = useState(Math.round(100 * (baked?.weights.recovered_metal ?? 1)));
@@ -194,6 +195,7 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
       </button> : <div role="status"><span>{lang === 'es' ? 'Evaluando motor exacto' : 'Evaluating exact engine'}: {progress.done}/{progress.total}</span>
         <button type="button" className="of-run" onClick={stop}>{lang === 'es' ? 'Cancelar' : 'Cancel'}</button></div>}
       {failure && <p className="of-failure" role="alert">{failure}</p>}
+      {sampleId && <CobyqaPanel caseId={caseId} sampleId={sampleId} point={point} weight={weightPct / 100} lang={lang} contract={contract} />}
     </div>
   );
 
@@ -340,6 +342,7 @@ export function Optimizer({ record: baked, contract, caseId, ore, plant, point, 
               {progress && <span className="of-progress">{`${TEXT.running[lang]}: ${progress.done} / ${progress.total}`}</span>}
             </div>
             {failure && <p className="of-note">{`${TEXT.failed[lang]}: ${failure}`}</p>}
+            <CobyqaPanel caseId={caseId} point={point} weight={weightPct / 100} lang={lang} contract={contract} />
             {live && <div className="of-actions">
               <p className="of-status-line neutral">{`${TEXT.live[lang]}: ${liveMethod}, ${Math.round(100 * live.weights.recovered_metal)}% ${TEXT.weight[lang]}`}</p>
               {/* back on the baked record the selector shows the weight that record answers to: it kept the live run's
