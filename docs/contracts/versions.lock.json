@@ -4,6 +4,11 @@
     "schema": "docs/contracts/schemas/oreflow-benchmark-v2.schema.json",
     "sha256": "931e6d66f1cb8035a2aef81c4b200512047843a0676697b0b5cb6d967756df20"
   },
+  "oreflow-cobyqa-v1": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/oreflow-cobyqa-v1.schema.json",
+    "sha256": "2f754736dc116a7e690e58f37ea5da16f945aa931cb213217b1c73c04b744643"
+  },
   "oreflow-case-v2": {
     "version": "1.0.1",
     "schema": "docs/contracts/schemas/oreflow-case-v2.schema.json",
