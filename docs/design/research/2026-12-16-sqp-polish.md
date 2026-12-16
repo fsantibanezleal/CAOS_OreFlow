@@ -20,3 +20,8 @@ in exact calls, no lost feasible endpoints and relative objective loss at
 most 1e-4 on every workload. Group by case and drillhole for uncertainty.
 The authored and GeoMet cohorts already examined are development data;
 any favorable result requires fresh independent evidence before acceptance.
+
+The four-workload pilot found the SQP-polish candidate used more exact calls
+than full COBYQA on three workloads. Its results are retained in
+`experiments/beyond_search/results/sqp-polish-pilot-20261216.json`. The pilot
+does not meet the proposed cost criterion and was not promoted.
