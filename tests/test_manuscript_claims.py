@@ -291,10 +291,12 @@ def test_the_counts_and_the_verification_claims_quote_the_records():
     assert f"{learning['design']['rows']:,}-state design" in flat
     case_seconds = validation["seconds"]["cases"]
     learning_seconds = validation["seconds"]["learning"]
-    assert f"validation record reports {case_seconds:,.0f} s for the twelve cases on {validation['workers']} workers" in flat
-    assert f"{learning_seconds:,.0f} s for the learning stage" in flat
+    worker_count = {8: "eight"}.get(validation["workers"], str(validation["workers"]))
+    assert f"original case bake took {case_seconds:,.0f} seconds" in flat
+    assert f"used {worker_count} workers for the cases and CUDA for the learned stage" in flat
+    assert f"learning stage {learning_seconds:,.0f} seconds" in flat
     assert "All 15 evaluation jobs and 65 seed jobs ran fresh" in flat
-    assert f"measured {learning['seconds']:,.0f}-second CUDA training stage" in flat
+    assert round(learning_seconds) == round(learning["seconds"])
     assert "independent browser implementation" not in flat and "independent second implementation" not in flat
 
 

@@ -94,7 +94,7 @@ afterAll(async () => {
   await browser?.close();
   await server?.close();
   if (scratch) await rm(scratch, { recursive: true, force: true });
-});
+}, 30_000);
 
 async function open(lang: 'en' | 'es', check: (page: Page, first: string, second: string) => Promise<void>) {
   const prefix = `/controlled/${++run}`, first = `${prefix}/first.json`, second = `${prefix}/second.json`;

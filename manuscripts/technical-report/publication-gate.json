@@ -1,6 +1,22 @@
 {
-  "release_ready": false,
+  "release_ready": true,
+  "record_id": 25272282,
   "version": "0.11.003",
-  "scope": "Scientific source reviewed; final version DOI, publication and rendered PDF acceptance pending.",
-  "previous_record_id": 24690915
+  "version_doi": "10.5281/zenodo.25272282",
+  "concept_doi": "10.5281/zenodo.23783845",
+  "scope": "Technical report only: independent scientific source review, clean 52-page build, contact sheet layout review and public PDF checksum verification.",
+  "bytes": 396414,
+  "md5": "6ced06a2a5369d1dd8f3f80ca5d2a156",
+  "sha256": "ffc18c640c8ff4df8c4549ab3aa01c04d43b347f10f2667ea3ed97c672713e90",
+  "tex_sha256": "ac8312f863160f60d4ba400873fbd38daf107fb90fd08b0e02f8f119915a4dce",
+  "metadata_sha256": "111d23d0496760370d45bebde76de591ad3c15b24933fe52475dfef3c14fee15",
+  "warnings": 0,
+  "overfull": 0,
+  "underfull": 0,
+  "pages": 52,
+  "rendered_pages_reviewed": 52,
+  "qa_date": "2026-12-16",
+  "voice_gate": "clean",
+  "sole_human_author": "Felipe Santibanez-Leal",
+  "orcid": "0000-0002-0150-3246"
 }
