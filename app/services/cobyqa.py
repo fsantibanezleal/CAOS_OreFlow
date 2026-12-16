@@ -57,11 +57,12 @@ def prepare(case_id, sample_id, values, contract):
 
 def solve(case_id, sample_id, values, weight, contract):
     started = time.perf_counter()
+    identity = {"case_id": case_id, "sample_id": sample_id, "contract_digest": contract["digest"]}
     case, base, contract = prepare(case_id, sample_id, values, contract)
     p = Problem(case, base, contract)
     tolerance = float(constant("optimization.feasibility_tolerance"))
     if p.base_refused:
-        return {"schema": "oreflow.cobyqa/v1", "status": "base_refused", "reasons": p.base_refused}
+        return {"schema": "oreflow.cobyqa/v1", **identity, "status": "base_refused", "reasons": p.base_refused}
     ids = p.constraint_ids()
 
     def constraints(x):
@@ -78,12 +79,16 @@ def solve(case_id, sample_id, values, weight, contract):
                           constraints=[NonlinearConstraint(constraints, -tolerance, np.inf)],
                           options={"maxfev": int(constant("optimization.max_evaluations")), "initial_tr_radius": 0.1,
                                    "final_tr_radius": 1e-5, "feasibility_tol": tolerance})
-        end = p.evaluate(result.x)
+        cached = p.evaluate(result.x)
+        end = p.evaluate_point(p.from_unit(np.clip(result.x, 0, 1)))
+        if cached["valid"] != end["valid"] or (cached["valid"] and
+                not np.isclose(cached["recovered_tph"], end["recovered_tph"], rtol=1e-12, atol=1e-12)):
+            raise RuntimeError("independent endpoint verification failed")
         starts.append({"end": _summary(p, end), "evaluations": int(result.nfev),
                        "converged": bool(result.success), "message": str(result.message)})
     feasible = [s for s in starts if s["end"]["feasible"]]
     best = max(feasible, key=lambda s: p.objective(s["end"], weight))["end"] if feasible else None
-    return {"schema": "oreflow.cobyqa/v1", "status": "feasible" if best else "infeasible",
+    return {"schema": "oreflow.cobyqa/v1", **identity, "status": "feasible" if best else "infeasible",
             "base": _summary(p, p.evaluate_point(base)), "best": best, "starts": starts,
             "evaluations": len(p.cache), "seconds": time.perf_counter() - started,
             "weight": weight, "constraints": {"grade": case.plant.grade_spec.minimum,

@@ -2,7 +2,7 @@
   "schema": "oreflow.local-poll-study/v1",
   "complete": false,
   "identity": {
-    "source_sha256": "897a274e60e872ac517074cd9f9f44684e8ef95a29c18191b2e4afdb730f09ae",
+    "source_sha256": "1a264445d403401d82df4150787b1fec895ab82404156f6da99c4ae4292cd92b",
     "python": "3.12.10",
     "numpy": "2.2.6",
     "scipy": "1.17.1",
@@ -40,7 +40,7 @@
     {
       "id": "geomet/lct-2",
       "identity": {
-        "source_sha256": "897a274e60e872ac517074cd9f9f44684e8ef95a29c18191b2e4afdb730f09ae",
+        "source_sha256": "1a264445d403401d82df4150787b1fec895ab82404156f6da99c4ae4292cd92b",
         "python": "3.12.10",
         "numpy": "2.2.6",
         "scipy": "1.17.1",
@@ -56,7 +56,7 @@
       "arms": {
         "gps": [
           {
-            "seconds": 31.483212400009506,
+            "seconds": 140.70928469998762,
             "evaluations": 255,
             "base_refused": [],
             "stops": [
@@ -77,7 +77,7 @@
         ],
         "local_poll": [
           {
-            "seconds": 23.370831400010502,
+            "seconds": 35.86739960001432,
             "evaluations": 254,
             "base_refused": [],
             "stops": [
@@ -98,7 +98,7 @@
         ],
         "cobyqa": [
           {
-            "seconds": 33.77358180000738,
+            "seconds": 80.87014459999045,
             "evaluations": 235,
             "base_refused": [],
             "stops": [

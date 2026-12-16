@@ -1,0 +1,223 @@
+{
+  "schema": "oreflow.cobyqa/v1",
+  "case_id": "copper_porphyry_soft",
+  "sample_id": null,
+  "contract_digest": "0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7",
+  "status": "feasible",
+  "base": {
+    "decisions": {
+      "target_p80_um": 150.0,
+      "collector_gpt": 25.0,
+      "jg_cm_s": 1.4
+    },
+    "recovered_tph": 4.913088355242623,
+    "recovery_pct": 92.21261928007924,
+    "values": {
+      "grade": 26.415673447496314,
+      "required_power_kw": 6456.494528849473,
+      "water_m3_t": 2.174073650284901,
+      "energy_kwh_t": 10.394628844259875
+    },
+    "slacks": {
+      "grade": 2.4156734474963137,
+      "power": 813.5054711505272,
+      "water": 0.10592634971509884
+    },
+    "active": [],
+    "feasible": true
+  },
+  "best": {
+    "decisions": {
+      "target_p80_um": 162.63365442620682,
+      "collector_gpt": 75.0,
+      "jg_cm_s": 2.5
+    },
+    "recovered_tph": 5.013335004241516,
+    "recovery_pct": 94.0941254549834,
+    "values": {
+      "grade": 24.630952325422392,
+      "required_power_kw": 6136.576661691922,
+      "water_m3_t": 2.1963093096561073,
+      "energy_kwh_t": 10.209401377359148
+    },
+    "slacks": {
+      "grade": 0.6309523254223919,
+      "power": 1133.4233383080782,
+      "water": 0.08369069034389254
+    },
+    "active": [],
+    "feasible": true
+  },
+  "starts": [
+    {
+      "end": {
+        "decisions": {
+          "target_p80_um": 162.63365442620682,
+          "collector_gpt": 75.0,
+          "jg_cm_s": 2.5
+        },
+        "recovered_tph": 5.013335004241516,
+        "recovery_pct": 94.0941254549834,
+        "values": {
+          "grade": 24.630952325422392,
+          "required_power_kw": 6136.576661691922,
+          "water_m3_t": 2.1963093096561073,
+          "energy_kwh_t": 10.209401377359148
+        },
+        "slacks": {
+          "grade": 0.6309523254223919,
+          "power": 1133.4233383080782,
+          "water": 0.08369069034389254
+        },
+        "active": [],
+        "feasible": true
+      },
+      "evaluations": 44,
+      "converged": true,
+      "message": "The lower bound for the trust-region radius has been reached"
+    },
+    {
+      "end": {
+        "decisions": {
+          "target_p80_um": 162.63365508518382,
+          "collector_gpt": 75.0,
+          "jg_cm_s": 2.5
+        },
+        "recovered_tph": 5.013335000564817,
+        "recovery_pct": 94.09412538597628,
+        "values": {
+          "grade": 24.63095231945219,
+          "required_power_kw": 6136.576645835617,
+          "water_m3_t": 2.196309309560223,
+          "energy_kwh_t": 10.209401354022775
+        },
+        "slacks": {
+          "grade": 0.6309523194521915,
+          "power": 1133.4233541643835,
+          "water": 0.08369069043977673
+        },
+        "active": [],
+        "feasible": true
+      },
+      "evaluations": 46,
+      "converged": true,
+      "message": "The lower bound for the trust-region radius has been reached"
+    },
+    {
+      "end": {
+        "decisions": {
+          "target_p80_um": 162.63365518699024,
+          "collector_gpt": 75.0,
+          "jg_cm_s": 2.5
+        },
+        "recovered_tph": 5.013334999996798,
+        "recovery_pct": 94.09412537531524,
+        "values": {
+          "grade": 24.630952318529847,
+          "required_power_kw": 6136.576643385942,
+          "water_m3_t": 2.19630930954541,
+          "energy_kwh_t": 10.20940135041749
+        },
+        "slacks": {
+          "grade": 0.6309523185298467,
+          "power": 1133.4233566140583,
+          "water": 0.08369069045458977
+        },
+        "active": [],
+        "feasible": true
+      },
+      "evaluations": 36,
+      "converged": true,
+      "message": "The lower bound for the trust-region radius has been reached"
+    },
+    {
+      "end": {
+        "decisions": {
+          "target_p80_um": 162.6338516300209,
+          "collector_gpt": 75.0,
+          "jg_cm_s": 2.5
+        },
+        "recovered_tph": 5.013333903961337,
+        "recovery_pct": 94.09410480407914,
+        "values": {
+          "grade": 24.63095053879529,
+          "required_power_kw": 6136.571916574952,
+          "water_m3_t": 2.1963092809620863,
+          "energy_kwh_t": 10.209394393776343
+        },
+        "slacks": {
+          "grade": 0.6309505387952896,
+          "power": 1133.4280834250476,
+          "water": 0.08369071903791347
+        },
+        "active": [],
+        "feasible": true
+      },
+      "evaluations": 37,
+      "converged": true,
+      "message": "The lower bound for the trust-region radius has been reached"
+    },
+    {
+      "end": {
+        "decisions": {
+          "target_p80_um": 162.63383298605822,
+          "collector_gpt": 75.0,
+          "jg_cm_s": 2.5
+        },
+        "recovered_tph": 5.01333400798364,
+        "recovery_pct": 94.09410675644968,
+        "values": {
+          "grade": 24.63095070770571,
+          "required_power_kw": 6136.57236518551,
+          "water_m3_t": 2.1963092836748674,
+          "energy_kwh_t": 10.209395054014873
+        },
+        "slacks": {
+          "grade": 0.6309507077057113,
+          "power": 1133.4276348144904,
+          "water": 0.08369071632513236
+        },
+        "active": [],
+        "feasible": true
+      },
+      "evaluations": 51,
+      "converged": true,
+      "message": "The lower bound for the trust-region radius has been reached"
+    },
+    {
+      "end": {
+        "decisions": {
+          "target_p80_um": 162.6336547177438,
+          "collector_gpt": 75.0,
+          "jg_cm_s": 2.5
+        },
+        "recovered_tph": 5.013335002614912,
+        "recovery_pct": 94.09412542445403,
+        "values": {
+          "grade": 24.630952322781123,
+          "required_power_kw": 6136.576654676956,
+          "water_m3_t": 2.1963093096136874,
+          "energy_kwh_t": 10.209401367034937
+        },
+        "slacks": {
+          "grade": 0.6309523227811233,
+          "power": 1133.4233453230436,
+          "water": 0.08369069038631238
+        },
+        "active": [],
+        "feasible": true
+      },
+      "evaluations": 37,
+      "converged": true,
+      "message": "The lower bound for the trust-region radius has been reached"
+    }
+  ],
+  "evaluations": 257,
+  "seconds": 116.38177269999869,
+  "weight": 0.75,
+  "constraints": {
+    "grade": 24.0,
+    "power_kw": 7270.0,
+    "water_m3_t": 2.28
+  }
+}

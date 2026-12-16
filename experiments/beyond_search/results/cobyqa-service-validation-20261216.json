@@ -10,6 +10,9 @@
       "sample": null,
       "result": {
         "schema": "oreflow.cobyqa/v1",
+        "case_id": "copper_porphyry_soft",
+        "sample_id": null,
+        "contract_digest": "0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7",
         "status": "feasible",
         "base": {
           "decisions": {
@@ -220,7 +223,7 @@
           }
         ],
         "evaluations": 257,
-        "seconds": 65.93904630000179,
+        "seconds": 116.38177269999869,
         "weight": 0.75,
         "constraints": {
           "grade": 24.0,
@@ -234,6 +237,9 @@
       "sample": "lct-2",
       "result": {
         "schema": "oreflow.cobyqa/v1",
+        "case_id": "copper_porphyry_soft",
+        "sample_id": "lct-2",
+        "contract_digest": "0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7",
         "status": "feasible",
         "base": {
           "decisions": {
@@ -458,7 +464,7 @@
           }
         ],
         "evaluations": 235,
-        "seconds": 43.338199900026666,
+        "seconds": 33.79903110000305,
         "weight": 1.0,
         "constraints": {
           "grade": 24.0,

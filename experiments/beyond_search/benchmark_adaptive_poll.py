@@ -66,6 +66,7 @@ def run_arm(arm, case, base, contract):
     p = Problem(case, base, contract)
     counts = {"ranked": 0, "fallback": 0}
     stops = []
+    endpoints = []
     if not p.base_refused:
         starts = _starts(p)
         budget = int(constant("optimization.max_evaluations"))
@@ -85,7 +86,9 @@ def run_arm(arm, case, base, contract):
                                   constraints=[NonlinearConstraint(constraints, -TOL, np.inf)],
                                   options={"maxfev": budget, "initial_tr_radius": 0.1,
                                            "final_tr_radius": 1e-5, "feasibility_tol": TOL})
-                p.evaluate(result.x)
+                end = p.evaluate(result.x)
+                if _feasible(end, TOL):
+                    endpoints.append(end["recovered_tph"])
                 stops.append(str(result.message))
             else:
                 result = pattern_search(p.scored(1.0, TOL), tuple(np.clip(start, 0, 1)),
@@ -95,10 +98,14 @@ def run_arm(arm, case, base, contract):
                                         decrease=float(constant("optimization.decrease_tolerance")),
                                         poll_order=local_poll_order(p, 1.0, counts) if arm == "local_poll" else None)
                 stops.append(result.stop)
+                if result.feasible is not None:
+                    end = p.evaluate(result.feasible)
+                    if _feasible(end, TOL):
+                        endpoints.append(end["recovered_tph"])
     feasible = [(i + 1, e["recovered_tph"]) for i, e in enumerate(p.cache.values()) if _feasible(e, TOL)]
     return {"seconds": time.perf_counter() - started, "evaluations": len(p.cache),
             "base_refused": p.base_refused, "stops": stops, "ordering": counts,
-            "best_recovered_tph": max((v for _, v in feasible), default=None), "feasible_trace": feasible}
+            "best_recovered_tph": max(endpoints, default=None), "feasible_trace": feasible}
 
 
 def identity():
