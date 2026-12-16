@@ -29,3 +29,13 @@ bound on savings in both populations. Retain refusals and all failures.
 GeoMet assays and assigned work indices do not establish plant calibration.
 Parallel timing is diagnostic. A failed threshold rejects the method. Any
 subsequent tuning requires fresh independent evidence for acceptance.
+
+## Completed result
+
+The complete cohort contains 12 authored cases and 52 measured samples from
+29 drillholes. Exact evaluations fell 22.64% for authored cases and 15.72%
+for measured samples. Four cases in each population failed the endpoint
+non-inferiority bound. The candidate is rejected despite the cost saving.
+The paired records and grouped intervals are preserved in
+`experiments/beyond_search/results/coarse-cobyqa-20261216.*`.
+These samples are now exposed development evidence for subsequent methods.

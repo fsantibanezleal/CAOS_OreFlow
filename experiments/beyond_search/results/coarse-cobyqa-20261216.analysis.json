@@ -1,0 +1,41 @@
+{
+  "schema": "oreflow.coarse-cobyqa-analysis/v1",
+  "populations": {
+    "authored": {
+      "groups": 12,
+      "adaptive_calls": 2539,
+      "full_calls": 3282,
+      "saving": 0.22638634978671546,
+      "ci95": [
+        0.17564316972335844,
+        0.28335973779199336
+      ],
+      "quality_failures": [
+        "authored/copper_porphyry_hard",
+        "authored/nickel_sulphide",
+        "authored/low_grade_copper",
+        "authored/mixed_ore_high_clay"
+      ],
+      "passes": false
+    },
+    "geomet": {
+      "groups": 29,
+      "adaptive_calls": 10589,
+      "full_calls": 12564,
+      "saving": 0.15719516077682272,
+      "ci95": [
+        0.13338734349826367,
+        0.17881005922700388
+      ],
+      "quality_failures": [
+        "geomet/lct-14",
+        "geomet/lct-16",
+        "geomet/lct-37",
+        "geomet/lct-40"
+      ],
+      "passes": false
+    }
+  },
+  "accepted": false,
+  "timing_claim": "none; parallel diagnostic timings only"
+}
