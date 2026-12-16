@@ -10,7 +10,7 @@
         "affiliation": "CAOS open-research programme, Santiago, Chile"
       }
     ],
-    "description": "<p>Learned surrogates of process simulators are often evaluated on random states from simulated plants they have already seen. We compare interpolation, leave-one-case-out and leave-one-ore-group-out evaluation for five models trained on a steady-state mineral-processing simulator. The simulator tracks mineral mass over 63 size classes, water and closed grinding circuits, with unit-level balance audits and explicit misses against published examples. On a 3,072-state design over twelve authored cases, the multilayer perceptron has an interpolation recovery RMSE of 3.38 percentage points. Its magnetite transfer forecast is wholly outside a declared gross-range diagnostic and remains a rejected fold with null error metrics. Over the eleven case folds admissible for all models, mean recovery RMSE is 6.86 points for the perceptron, 8.67 for gradient boosting and 9.40 for the Gaussian process. These conditional results do not describe performance on the excluded case. Four of five neural seeds reject magnetite; the remaining seed retains a 217.18-point error, exposing instability that an interpolation score conceals. The perceptron's recovery R² is 0.795 on five chalcopyrite cases held out together and -10.2 on two gold-in-pyrite cases. Group-held-out log-upgrade median R² is negative for every model. Results therefore depend on the target, held-out unit, admissibility diagnostic and cohort denominator. The cases are authored; these results do not establish performance on operating plants.</p><p>The report documents the mineral-processing simulator, its physical models, machine-learning evaluation methods, a process-specific optimization study, data and preprocessing, validation protocols, limitations, and reproducibility. Source code and computational records: https://github.com/fsantibanezleal/CAOS_OreFlow</p>",
+    "description": "<p>Learned surrogates of process simulators are often evaluated on random states from simulated plants they have already seen. We compare interpolation, leave-one-case-out and leave-one-ore-group-out evaluation for five models trained on a steady-state mineral-processing simulator. The simulator tracks mineral mass over 63 size classes, water and closed grinding circuits, with unit-level balance audits and explicit misses against published examples. On a 3,072-state design over twelve authored cases, the multilayer perceptron has an interpolation recovery RMSE of 3.38 percentage points. Its magnetite transfer forecast is wholly outside a declared gross-range diagnostic and remains a rejected fold with null error metrics. Over the eleven case folds admissible for all models, mean recovery RMSE is 6.86 points for the perceptron, 8.67 for gradient boosting and 9.40 for the Gaussian process. These conditional results do not describe performance on the excluded case. Four of five neural seeds reject magnetite; the remaining seed retains a 217.18-point error, exposing instability that an interpolation score conceals. The perceptron's recovery R² is 0.795 on five chalcopyrite cases held out together and -10.2 on two gold-in-pyrite cases. Group-held-out log-upgrade median R² is negative for every model. Results therefore depend on the target, held-out unit, admissibility diagnostic and cohort denominator. The cases are authored; these results do not establish performance on operating plants.</p><p>The report documents the mineral-processing simulator, its physical models, machine-learning evaluation methods, a process-specific optimization study, data and preprocessing, validation protocols, limitations, and reproducibility. Source code and computational records: https://github.com/fsantibanezleal/CAOS_OreFlow</p><p>A paired comparison of confidence ranked polling on 66 available variants across twelve authored cases found no robust reduction in exact evaluations against the evaluated comparators. Feasibility and recovery are reported separately; the measured-data cohort and controlled timing remain unestablished. The report includes field-level schema declarations, numerical settings and derivations.</p>",
     "keywords": [
       "mineral processing",
       "comminution",
@@ -25,7 +25,7 @@
     ],
     "license": "cc-by-4.0",
     "language": "eng",
-    "version": "0.11.002",
+    "version": "0.11.003",
     "related_identifiers": [
       {
         "relation": "isSupplementedBy",
@@ -168,8 +168,8 @@
         "resource_type": "software"
       }
     ],
-    "publication_date": "2026-12-12",
-    "version_notes": "Updated technical report for the 0.11.002 release. Documents exact-engine optimization for measured GeoMet samples, adds the lagged iron-plant forecast comparisons with their negative results, and refreshes artifact-derived evidence from the complete release bake.",
+    "publication_date": "2026-12-16",
+    "version_notes": "Updated computational evidence and source-derived contract appendix; reports the paired polling comparison and its negative efficiency result.",
     "references": [
       "Audet, C. and Dennis, J.E. (2006). Mesh adaptive direct search algorithms for constrained optimization. SIAM Journal on Optimization 17(1):188-217. doi:10.1137/040603371",
       "Audet, C. and Dennis, J.E. (2009). A progressive barrier for derivative-free nonlinear programming. SIAM Journal on Optimization 20(1):445-472. doi:10.1137/070692662",

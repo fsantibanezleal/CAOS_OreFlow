@@ -860,6 +860,8 @@ for (const { v: [w, h], theme, lang } of COMBOS) {
       record(`${tag} introduction illustrations use the selected language`, localized, sectionIllustrations.map(({ name: illustration, section, lang: figureLang, file }) => ({ illustration, section, lang: figureLang, file })));
     }
     const topTabs = page.locator('.page-body .tablist [role=tab]');
+    // The page container can mount before its asynchronously loaded record renders the tabs.
+    if (route in TAB_CENSUS) await topTabs.first().waitFor({ state: 'visible', timeout: 60000 });
     const groups = await topTabs.count();
     // PG-01, PG-02: the planned tab census of the pages that 0.07.000 extends
     if (route in TAB_CENSUS) record(`${tag} ${route} tabs`, groups === TAB_CENSUS[route], { groups, expected: TAB_CENSUS[route] });

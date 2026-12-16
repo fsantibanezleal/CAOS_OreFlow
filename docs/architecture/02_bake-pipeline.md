@@ -74,9 +74,9 @@ workload and machine contention. The current bake's stage times (cases, then lea
 - 517 s and 3180 s for the committed 0.06.000 bake of 2026-09-28, which shared the machine with another job;
 - 605 s and 4622 s for its predecessor that day, also loaded.
 
-The current validation record is for 0.11.002:
-- 1 s and 0 s for the committed 0.11.002 bake finalization (cases and learning respectively); verified case and learning outputs were reused, so these are not end-to-end generation or training durations. Studies took 5 s and the measured-data stage 163 s.
-- The prior full-generation record is 6506 s and 697 s for the committed 0.11.001 bake (cases and learning respectively), with studies in 568 s and real samples in 355 s on 12 workers.
+The current validation record is for 0.11.003:
+- 6432 s and 5613 s for the committed 0.11.003 bake; all 15 learning evaluation jobs and 65 seed jobs were executed fresh, with no resumed learning jobs. Studies took 588 s and the measured-data stage 341 s.
+- The previous full-generation record is 6506 s and 697 s for the committed 0.11.001 bake (cases and learning respectively), with studies in 568 s and real samples in 355 s on 12 workers.
 
 The previous validation record is for 0.11.000:
 - 6005 s and 4002 s for the committed 0.11.000 bake (cases, then learning), with studies in 550 s and real samples in 292 s on 12 workers.
