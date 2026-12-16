@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.11.004] - 2026-12-16
+
+- Add a bounded server-side COBYQA comparison for authored circuits and GeoMet samples, with bilingual results in the workbench.
+- Retain the measured local poll pilot and its failed target condition. The proposed method remains unaccepted.
+- Reissue artifact metadata from 0.11.003 with updated manifest hashes. The numerical engine and scientific results are unchanged.
+
 ## [0.11.003] - 2026-12-16
 
 ### Fixed
