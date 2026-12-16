@@ -45,7 +45,15 @@ def solve(case, base, contract):
     coarse = [run(start, 0.1, 0.01, "coarse") for start in _starts(p)]
     fine = [run(row[2], 0.02, 1e-5, "fine") for row in sorted(coarse)[:2]]
     # Retain every exact feasible incumbent, including intermediate probes.
-    values = [p.objective(e, 1.0) for e in p.cache.values() if _feasible(e, TOL)]
-    return {"evaluations": len(p.cache), "objective": max(values, default=None),
+    feasible = [(p.objective(e, 1.0), x, e) for x, e in p.cache.items() if _feasible(e, TOL)]
+    best = max(feasible, key=lambda row: row[0], default=None)
+    endpoint = None
+    if best is not None:
+        exact = p.evaluate_point(p.from_unit(best[1]))
+        if _feasible(exact, TOL):
+            endpoint = {"decisions": {n: getattr(exact["point"], n) for n in p.names},
+                        "relative_slacks": exact["relative"], "objective": p.objective(exact, 1.0)}
+    return {"evaluations": len(p.cache), "objective": endpoint["objective"] if endpoint else None, "endpoint": endpoint,
             "stages": stages, "refused": False}
+
 
