@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OreFlow COBYQA response v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "case_id",
+    "sample_id",
+    "contract_digest",
+    "status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oreflow.cobyqa/v1"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sample_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contract_digest": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "reasons"
+      ],
+      "properties": {
+        "status": {
+          "const": "base_refused"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "base",
+        "best",
+        "starts",
+        "evaluations",
+        "seconds",
+        "weight",
+        "constraints"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "feasible",
+            "infeasible"
+          ]
+        },
+        "base": {
+          "type": "object",
+          "required": [
+            "decisions",
+            "recovered_tph",
+            "recovery_pct",
+            "values",
+            "slacks",
+            "active",
+            "feasible"
+          ],
+          "properties": {
+            "decisions": {
+              "type": "object"
+            },
+            "recovered_tph": {
+              "type": "number"
+            },
+            "recovery_pct": {
+              "type": "number"
+            },
+            "values": {
+              "type": "object"
+            },
+            "slacks": {
+              "type": "object"
+            },
+            "active": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "feasible": {
+              "type": "boolean"
+            }
+          }
+        },
+        "best": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "decisions",
+                "recovered_tph",
+                "recovery_pct",
+                "values",
+                "slacks",
+                "active",
+                "feasible"
+              ],
+              "properties": {
+                "decisions": {
+                  "type": "object"
+                },
+                "recovered_tph": {
+                  "type": "number"
+                },
+                "recovery_pct": {
+                  "type": "number"
+                },
+                "values": {
+                  "type": "object"
+                },
+                "slacks": {
+                  "type": "object"
+                },
+                "active": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "feasible": {
+                  "type": "boolean"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "starts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "end",
+              "evaluations",
+              "converged",
+              "message"
+            ],
+            "properties": {
+              "end": {
+                "type": "object",
+                "required": [
+                  "decisions",
+                  "recovered_tph",
+                  "recovery_pct",
+                  "values",
+                  "slacks",
+                  "active",
+                  "feasible"
+                ],
+                "properties": {
+                  "decisions": {
+                    "type": "object"
+                  },
+                  "recovered_tph": {
+                    "type": "number"
+                  },
+                  "recovery_pct": {
+                    "type": "number"
+                  },
+                  "values": {
+                    "type": "object"
+                  },
+                  "slacks": {
+                    "type": "object"
+                  },
+                  "active": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "feasible": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "evaluations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "converged": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "evaluations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "constraints": {
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

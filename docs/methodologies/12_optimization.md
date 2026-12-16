@@ -190,3 +190,11 @@ concentrate payability terms, or the value of energy beyond the declared weight;
 spends every kilowatt the mill has. A pattern search converges to a local optimum on its mesh; the starts are
 the safeguard against a poor one. It does not replace a plant trial: it shows which constraints shape the best
 point and in which direction to move.
+
+## Quadratic trust-region comparison
+
+The workbench offers SciPy COBYQA as a separate server-side solver. It builds local quadratic models of the objective and constraints within a trust region. The same exact simulator checks the final decisions, grade, power and applicable water limits. The service uses normalized bounds, the configured starts and an evaluation cap per start. It returns per-start termination details and selects only feasible endpoints. A single concurrent service slot limits CPU contention. Stopping the browser wait leaves the server computation running.
+
+The GeoMet option fixes measured assay and work-index attributes while retaining an assumed plant. The [SciPy COBYQA documentation](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-cobyqa.html) describes the solver. The [service validation records](../../experiments/beyond_search/results/cobyqa-service-validation-20261216.json) contain two exact-engine workloads. The [local poll study](../design/research/2026-12-16-local-poll-study.md) records a failed endpoint target for the experimental ordering. Its single pilot cannot establish a timing benefit.
+
+The response follows `oreflow.cobyqa/v1`. It records the case, optional sample and source operating-contract digest. A base refusal carries reasons; a completed solve carries per-start results and the selected feasible endpoint when one exists. The schema is in `docs/contracts/schemas/oreflow-cobyqa-v1.schema.json`. The service independently recomputes each final endpoint before returning it.

@@ -9,7 +9,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 
-from ..models.schemas import SimulationRequest
+from ..models.schemas import CobyqaRequest, SimulationRequest
 from ..services import content
 
 PIPELINE_ROOT = Path(__file__).resolve().parents[2] / "data-pipeline"
@@ -18,6 +18,20 @@ if str(PIPELINE_ROOT) not in sys.path:
 
 router = APIRouter(prefix="/api")
 CONTRACT_FILE = "contract/operating_contract.json"
+
+
+@router.post("/optimize/cobyqa")
+def optimize_cobyqa(request: CobyqaRequest) -> dict:
+    from ..services.cobyqa import SLOTS, solve
+
+    if not SLOTS.acquire(blocking=False):
+        raise HTTPException(status_code=503, detail="The server optimizer is busy. Try again shortly.")
+    try:
+        return solve(request.case_id, request.sample_id, request.point, request.weight, operating_contract())
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    finally:
+        SLOTS.release()
 
 
 @lru_cache(maxsize=1)

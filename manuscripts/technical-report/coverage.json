@@ -31,6 +31,7 @@
     "oreflow-screen-v1": "contract-learning-artifacts",
     "oreflow-studies-v1": "contract-learning-artifacts",
     "oreflow-validation-v2": "contract-operating-validation",
-    "readiness": "contract-operating-validation"
+    "readiness": "contract-operating-validation",
+    "oreflow-cobyqa-v1": "sec:quadratic-solver"
   }
 }

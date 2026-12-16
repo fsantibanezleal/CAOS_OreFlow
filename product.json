@@ -14,8 +14,8 @@
     {
       "kind": "technical-report",
       "concept_doi": "10.5281/zenodo.23783845",
-      "title": "How far does a learned surrogate of a flowsheet simulator transfer across ores? A closed-circuit, size-by-mineral engine, with cases and ore groups held out",
-      "version": "0.11.003",
+      "title": "Learned flowsheets across ores: held-out transfer, rejected folds and constrained optimization in a closed-circuit mineral simulator",
+      "version": "0.11.004",
       "covers": []
     },
     {

@@ -14,3 +14,8 @@ from pydantic import BaseModel, Field
 class SimulationRequest(BaseModel):
     case_id: str = Field(min_length=1, max_length=80)
     point: dict[str, Any] = Field(default_factory=dict, max_length=64)
+
+
+class CobyqaRequest(SimulationRequest):
+    sample_id: str | None = Field(default=None, max_length=80)
+    weight: float = Field(default=1.0, ge=0, le=1, allow_inf_nan=False)
