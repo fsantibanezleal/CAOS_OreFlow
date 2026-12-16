@@ -20,7 +20,7 @@ def workloads():
     for case in CASES:
         for variant in case.variants:
             if variant["id"] != "nominal":
-                yield f"authored/{case.id}/{variant[""id""]}", case, variant_point(case, variant)
+                yield f"authored/{case.id}/{variant['id']}", case, variant_point(case, variant)
 from adaptive_cobyqa import solve as full
 from retained_cobyqa import solve as coarse
 from pipeline.io.contract import build_contract
@@ -92,4 +92,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
