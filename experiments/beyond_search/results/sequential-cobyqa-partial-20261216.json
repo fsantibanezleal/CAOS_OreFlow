@@ -1,0 +1,1020 @@
+{
+  "schema": "oreflow.sequential-cobyqa-partial/v1",
+  "complete": false,
+  "rejected": true,
+  "reason": "Complete authored population fails the preregistered 10% savings threshold; remaining measured jobs stopped.",
+  "completed_workloads": 21,
+  "authored": [
+    {
+      "id": "authored/gold_free_milling",
+      "arms": {
+        "full": {
+          "evaluations": 286,
+          "objective": 1.0184656165174064,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 41
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 45
+            },
+            {
+              "objective": 1.0184656165174064,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 42
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 53
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            }
+          ],
+          "refused": false,
+          "seconds": 12.17618560000119
+        },
+        "adaptive": {
+          "evaluations": 286,
+          "objective": 1.0184656165174064,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 41
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 45
+            },
+            {
+              "objective": 1.0184656165174064,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 42
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 53
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            }
+          ],
+          "refused": false,
+          "seconds": 11.696512799997436
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/iron_magnetite_fine",
+      "arms": {
+        "full": {
+          "evaluations": 51,
+          "objective": null,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 12
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 13
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 15
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 11
+            }
+          ],
+          "refused": false,
+          "seconds": 0.6849589000012202
+        },
+        "adaptive": {
+          "evaluations": 51,
+          "objective": null,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 12
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 13
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 15
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 11
+            }
+          ],
+          "refused": false,
+          "seconds": 0.8379193000000669
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/copper_porphyry_hard",
+      "arms": {
+        "full": {
+          "evaluations": 260,
+          "objective": 1.0304591740034625,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 42
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 45
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 45
+            },
+            {
+              "objective": 1.0304591740034625,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 48
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 39
+            }
+          ],
+          "refused": false,
+          "seconds": 22.119770499997685
+        },
+        "adaptive": {
+          "evaluations": 260,
+          "objective": 1.0304591740034625,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 42
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 45
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 45
+            },
+            {
+              "objective": 1.0304591740034625,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 48
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 39
+            }
+          ],
+          "refused": false,
+          "seconds": 23.81911240000045
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/copper_porphyry_soft",
+      "arms": {
+        "full": {
+          "evaluations": 319,
+          "objective": 1.057462616712266,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 40
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 47
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 64
+            },
+            {
+              "objective": 1.057462616712266,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 36
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 60
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 49
+            }
+          ],
+          "refused": false,
+          "seconds": 25.730694600002607
+        },
+        "adaptive": {
+          "evaluations": 319,
+          "objective": 1.057462616712266,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 40
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 47
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 64
+            },
+            {
+              "objective": 1.057462616712266,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 36
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 60
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 49
+            }
+          ],
+          "refused": false,
+          "seconds": 27.73542240000097
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/phosphate_clay",
+      "arms": {
+        "full": {
+          "evaluations": 263,
+          "objective": 1.031954962295994,
+          "starts": [
+            {
+              "objective": 1.031954962295994,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 43
+            },
+            {
+              "objective": 1.0319549622959936,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 53
+            },
+            {
+              "objective": 1.0319549622959938,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 36
+            },
+            {
+              "objective": 1.0319549622959603,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 33
+            },
+            {
+              "objective": 1.0319549622959936,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 55
+            },
+            {
+              "objective": 1.0319549622959936,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 37
+            }
+          ],
+          "refused": false,
+          "seconds": 45.76117470000099
+        },
+        "adaptive": {
+          "evaluations": 96,
+          "objective": 1.031954962295994,
+          "starts": [
+            {
+              "objective": 1.031954962295994,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 43
+            },
+            {
+              "objective": 1.0319549622959936,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 53
+            }
+          ],
+          "refused": false,
+          "seconds": 17.800187599998026
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/copper_molybdenum",
+      "arms": {
+        "full": {
+          "evaluations": 285,
+          "objective": 1.0488165662960316,
+          "starts": [
+            {
+              "objective": 1.0488165662960316,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 34
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 51
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 65
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 32
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 49
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 40
+            }
+          ],
+          "refused": false,
+          "seconds": 34.153317099997366
+        },
+        "adaptive": {
+          "evaluations": 285,
+          "objective": 1.0488165662960316,
+          "starts": [
+            {
+              "objective": 1.0488165662960316,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 34
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 51
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 65
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 32
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 49
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 40
+            }
+          ],
+          "refused": false,
+          "seconds": 34.47481829999742
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/copper_oxide",
+      "arms": {
+        "adaptive": {
+          "evaluations": 422,
+          "objective": null,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 48
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 71
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 56
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 62
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 60
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 107
+            }
+          ],
+          "refused": false,
+          "seconds": 31.453759299998637
+        },
+        "full": {
+          "evaluations": 422,
+          "objective": null,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 48
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 71
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 56
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 62
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 60
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 107
+            }
+          ],
+          "refused": false,
+          "seconds": 30.115159199998743
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/nickel_sulphide",
+      "arms": {
+        "adaptive": {
+          "evaluations": 254,
+          "objective": 1.0237377810380504,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 56
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 33
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            },
+            {
+              "objective": 1.0236160532465233,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": 1.0237377810380504,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            }
+          ],
+          "refused": false,
+          "seconds": 87.69808380000177
+        },
+        "full": {
+          "evaluations": 254,
+          "objective": 1.0237377810380504,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 56
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 33
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            },
+            {
+              "objective": 1.0236160532465233,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": 1.0237377810380504,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            }
+          ],
+          "refused": false,
+          "seconds": 80.03319489999922
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/low_grade_copper",
+      "arms": {
+        "full": {
+          "evaluations": 291,
+          "objective": 1.0605782432986206,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 47
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 35
+            },
+            {
+              "objective": 1.0605782432986206,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 54
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 47
+            }
+          ],
+          "refused": false,
+          "seconds": 25.808085500000743
+        },
+        "adaptive": {
+          "evaluations": 291,
+          "objective": 1.0605782432986206,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 47
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 44
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 35
+            },
+            {
+              "objective": 1.0605782432986206,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 54
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 47
+            }
+          ],
+          "refused": false,
+          "seconds": 23.896152400000574
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/zinc_sulfide",
+      "arms": {
+        "full": {
+          "evaluations": 333,
+          "objective": null,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 43
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 47
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 62
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 36
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 63
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 66
+            }
+          ],
+          "refused": false,
+          "seconds": 58.80589970000074
+        },
+        "adaptive": {
+          "evaluations": 333,
+          "objective": null,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 43
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 47
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 62
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 36
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 63
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 66
+            }
+          ],
+          "refused": false,
+          "seconds": 62.61380890000146
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/mixed_ore_high_clay",
+      "arms": {
+        "adaptive": {
+          "evaluations": 189,
+          "objective": 1.0131149841415985,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 34
+            },
+            {
+              "objective": 1.0131149841415985,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 40
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 34
+            },
+            {
+              "objective": 1.01311483824302,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 43
+            }
+          ],
+          "refused": false,
+          "seconds": 33.88568580000356
+        },
+        "full": {
+          "evaluations": 223,
+          "objective": 1.0131149841415985,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 34
+            },
+            {
+              "objective": 1.0131149841415985,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 40
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 34
+            },
+            {
+              "objective": 1.01311483824302,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 43
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 34
+            }
+          ],
+          "refused": false,
+          "seconds": 39.91788420000012
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    },
+    {
+      "id": "authored/refractory_gold",
+      "arms": {
+        "full": {
+          "evaluations": 295,
+          "objective": 1.0510565323443581,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 41
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 45
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 48
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 36
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 64
+            },
+            {
+              "objective": 1.0510565323443581,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            }
+          ],
+          "refused": false,
+          "seconds": 18.175562500000524
+        },
+        "adaptive": {
+          "evaluations": 295,
+          "objective": 1.0510565323443581,
+          "starts": [
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 41
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 45
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 48
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 36
+            },
+            {
+              "objective": null,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 64
+            },
+            {
+              "objective": 1.0510565323443581,
+              "stop": "The lower bound for the trust-region radius has been reached",
+              "nfev": 38
+            }
+          ],
+          "refused": false,
+          "seconds": 19.221905200000037
+        }
+      },
+      "identity": {
+        "sha256": "12e956bc4daca123bb3d356cb3fd41b7e43765a2659398ea339d1d40c8d19c83",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "python": "3.12.10",
+        "platform": "Windows-11-10.0.26300-SP0"
+      }
+    }
+  ]
+}\n
