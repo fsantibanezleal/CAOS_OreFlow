@@ -1,11 +1,11 @@
 {
-  "dpi": "scale-to 600",
-  "images": 52,
-  "pdf_sha256": "ffc18c640c8ff4df8c4549ab3aa01c04d43b347f10f2667ea3ed97c672713e90",
-  "rendered_at": "2026-12-16T06:13:59Z",
-  "review": "All 52 pages inspected as contact sheets; final pages 2-52 pixel-identical to the reviewed candidate. Final title page inspected separately.",
+  "dpi": "scale-to 1200",
+  "images": 54,
+  "pdf_sha256": "d156cb90c19998699f6daf3237bc969c730ef2351d195b73f38c7a7450f7c76b",
+  "rendered_at": "2026-12-16T12:28:38.711391+00:00",
+  "review": "All 54 pages inspected in contact sheets; title and new material pages 40-41 inspected at larger scale. All pages checked for text bounds.",
   "text_bounds": {
-    "pages": 52,
+    "pages": 54,
     "clipped": 0
   }
 }
