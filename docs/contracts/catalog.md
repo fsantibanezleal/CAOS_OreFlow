@@ -32,6 +32,7 @@ This catalog covers the committed scientific outputs and model records. Schema i
 | oreflow-learning-v1 | 2.0.0 | 2026-10-31 | Retire the v1 schema and catalog entry; replace them with oreflow-learning-v2. Consumers must migrate to explicit scored/rejected diagnostics and complete cohort counts | major |
 | oreflow-contract-v1 | 2.0.0 | 2026-10-31 | Require nested declarations, bilingual labels, rules, resolved case bounds and finite nominal values; generate and validate consumer types | major |
 | oreflow-learning-v2 | 2.0.0 | 2026-10-31 | Initial v2 contract, replacing retired v1: scored or rejected transfer evidence, mandatory evaluation diagnostics, conditional metrics with planned coverage, seed scores and matched common cohorts | initial |
+| oreflow-cobyqa-v1 | 1.0.0 | 2026-12-16 | Registered discriminated solver response and operating-contract identity | initial |
 | oreflow-benchmark-v2 | 1.0.1 | 2026-10-24 | Refine inferred payload field types and optional legacy schema identity | patch |
 | oreflow-case-v2 | 1.0.1 | 2026-10-24 | Refine inferred payload field types and optional legacy schema identity | patch |
 | oreflow-contract-probes-v1 | 1.0.1 | 2026-10-24 | Refine inferred payload field types and optional legacy schema identity | patch |
@@ -66,5 +67,3 @@ This catalog covers the committed scientific outputs and model records. Schema i
 | oreflow-screen-v1 | 1.0.0 | 2026-10-24 | Initial OreFlow contract registration with schema identity and required boundary fields | initial |
 | oreflow-studies-v1 | 1.0.0 | 2026-10-24 | Initial OreFlow contract registration with schema identity and required boundary fields | initial |
 | oreflow-validation-v2 | 1.0.0 | 2026-10-24 | Initial OreFlow contract registration with schema identity and required boundary fields | initial |
-
-| oreflow-cobyqa-v1 | 1.0.0 | 2026-12-16 | Registered discriminated solver response and operating-contract identity | initial |
