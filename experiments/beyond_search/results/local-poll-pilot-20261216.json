@@ -1,0 +1,123 @@
+{
+  "schema": "oreflow.local-poll-study/v1",
+  "complete": false,
+  "identity": {
+    "source_sha256": "897a274e60e872ac517074cd9f9f44684e8ef95a29c18191b2e4afdb730f09ae",
+    "python": "3.12.10",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "repeats": 1,
+  "populations": {
+    "authored": {
+      "workloads": 0,
+      "missed_targets": [],
+      "no_baseline_target": [],
+      "call_difference": null,
+      "call_fraction": null,
+      "wall_ratio": null,
+      "passes": false
+    },
+    "geomet": {
+      "workloads": 1,
+      "missed_targets": [
+        "geomet/lct-2"
+      ],
+      "no_baseline_target": [],
+      "call_difference": null,
+      "call_fraction": null,
+      "wall_ratio": null,
+      "passes": false
+    }
+  },
+  "rows": [
+    {
+      "id": "geomet/lct-2",
+      "identity": {
+        "source_sha256": "897a274e60e872ac517074cd9f9f44684e8ef95a29c18191b2e4afdb730f09ae",
+        "python": "3.12.10",
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "threads": {
+          "OPENBLAS_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1"
+        }
+      },
+      "repeats": 1,
+      "best_reference_tph": 2.932300824798264,
+      "arms": {
+        "gps": [
+          {
+            "seconds": 31.483212400009506,
+            "evaluations": 255,
+            "base_refused": [],
+            "stops": [
+              "mesh",
+              "mesh",
+              "mesh",
+              "mesh",
+              "mesh",
+              "mesh"
+            ],
+            "ordering": {
+              "ranked": 0,
+              "fallback": 0
+            },
+            "best_recovered_tph": 2.931972204665293,
+            "calls_to_target": null
+          }
+        ],
+        "local_poll": [
+          {
+            "seconds": 23.370831400010502,
+            "evaluations": 254,
+            "base_refused": [],
+            "stops": [
+              "mesh",
+              "mesh",
+              "mesh",
+              "mesh",
+              "mesh",
+              "mesh"
+            ],
+            "ordering": {
+              "ranked": 386,
+              "fallback": 48
+            },
+            "best_recovered_tph": 2.931972204665293,
+            "calls_to_target": null
+          }
+        ],
+        "cobyqa": [
+          {
+            "seconds": 33.77358180000738,
+            "evaluations": 235,
+            "base_refused": [],
+            "stops": [
+              "The lower bound for the trust-region radius has been reached",
+              "The lower bound for the trust-region radius has been reached",
+              "The lower bound for the trust-region radius has been reached",
+              "The lower bound for the trust-region radius has been reached",
+              "The lower bound for the trust-region radius has been reached",
+              "The lower bound for the trust-region radius has been reached"
+            ],
+            "ordering": {
+              "ranked": 0,
+              "fallback": 0
+            },
+            "best_recovered_tph": 2.932300824798264,
+            "calls_to_target": 29
+          }
+        ]
+      }
+    }
+  ]
+}
