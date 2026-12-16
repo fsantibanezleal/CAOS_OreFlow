@@ -1,66 +1,39 @@
-# Build the technical report
+# Technical report
 
-`main.tex` is the authored source. It is compiled directly with XeLaTeX; there
-is no Markdown-to-LaTeX conversion in the release path. The report's title,
-author/ORCID, version, publication date, version DOI and concept DOI in the TeX
-source must agree with `zenodo.json`, `product.json` and `VERSION`.
+The authored source is `main.tex`, compiled directly with XeLaTeX.
+`zenodo.json` records the report metadata. The version DOI, date, author,
+title and concept DOI must agree with the publication record and product
+identity.
 
-The result figures and tables are generated from committed release artifacts by
-`generate_evidence.py`. Run the generator before building. It updates
-`evidence.tex` and the vector PDFs in `figures/`; these are source inputs and
-must be reviewed and committed with the report.
+## Generated inputs
 
-## Candidate build
-
-Install XeLaTeX and Poppler (`pdfinfo`, `pdftotext`) on `PATH`, and use the
-project Python environment. Set `CAOS_TEMP_ROOT` to an external temporary
-directory or pass `--temp-root` explicitly. The builder refuses scratch space
-inside the product repository, including through a junction or symlink.
+From the repository root, use the project Python environment:
 
 ```powershell
-python manuscripts/technical-report/generate_evidence.py
-& .venv/Scripts/python.exe scripts/build_technical_report.py `
-  --doi 10.5281/zenodo.23994678 --date 2026-11-06 `
-  --expected-pages 38 --temp-root $env:CAOS_TEMP_ROOT
+& .venv-gpu/Scripts/python.exe scripts/generate_report_contracts.py --check
+& .venv-gpu/Scripts/python.exe manuscripts/technical-report/generate_evidence.py
 ```
 
-The DOI/date above identify the previously reserved report version. A later
-version requires its own reserved version DOI and matching date; the offline
-builder cannot verify Zenodo reservation or publication. It does not reserve,
-publish, or change release metadata.
+The contract generator writes `contracts.tex` when run without
+`--check`. The evidence generator writes `evidence.tex` and vector PDFs
+in `figures/`. Review changes to these generated inputs before building.
 
-The builder snapshots and hashes `main.tex`, generated evidence, figures,
-metadata and product identity; compiles the source twice; rejects compiler
-warnings, undefined references, underfull boxes, missing glyphs, malformed
-PDFs, identity mismatches, page-count changes and any text glyph outside the
-physical page; and checks that no input changed during the build. An overfull
-box is recorded and reviewed against the rendered page bounds: it fails when it
-cuts text at a physical edge. The current report build has one measured overfull horizontal box in the
-results table; its rendered table remains within the page and all text
-glyphs remain inside page bounds. A candidate and receipt remain in
-external scratch for review. The build does not
-establish scientific review or publication readiness.
+## Build and review
 
-To install the validated `main.tex` and PDF into this directory, add `--write`.
-The write mode reruns every check and installs only those two files. It never
-changes metadata or publishes a record.
-
-## Verification
+Install XeLaTeX and Poppler on PATH. Set `CAOS_TEMP_ROOT` to an external
+scratch directory. Supply the actual reserved version DOI, publication
+date and reviewed page count:
 
 ```powershell
-python manuscripts/technical-report/generate_evidence.py
-& .venv/Scripts/python.exe scripts/build_technical_report.py `
-  --doi 10.5281/zenodo.23994678 --date 2026-11-06 `
-  --expected-pages 38 --temp-root $env:CAOS_TEMP_ROOT
-& .venv/Scripts/python.exe -m pytest tests/test_build_technical_report.py -q
+& .venv-gpu/Scripts/python.exe scripts/build_technical_report.py --help
 ```
 
-The external publication-depth gate is also required. Run it from the publication-tooling checkout, passing this repository path:
+The builder snapshots and hashes its inputs, compiles three passes, checks
+the log, verifies the PDF identity and checks text bounds on every page.
+Its receipt and candidate remain in external scratch. `--write` installs
+only the verified TeX and PDF. A build does not reserve or publish a DOI.
 
-```powershell
-python tools/zenodo/check_manuscript_depth.py <path-to-OreFlow-checkout> --only technical-report --report
-```
-
-A successful mechanical build is not a substitute for reading every rendered
-page, checking the result tables against release artifacts, independent
-scientific review, or the remaining product release gates.
+Run the local content gate with
+`scripts/check_manuscript_depth.py --report`. Independent scientific
+review, rendered-page inspection and publication checksum verification
+remain separate acceptance steps.

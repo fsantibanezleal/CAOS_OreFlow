@@ -1364,9 +1364,9 @@ matrices \(A\) and \(B\) and one hybrid matrix per input. For response
 
 The design costs \(N(D+2)\) evaluations for \(D\) inputs. OreFlow uses a
 scrambled Sobol sequence and bootstrap estimates from SALib. These
-resampled-row half-widths are conservative diagnostics for this
-low-discrepancy design, not calibrated confidence intervals; a separate
-validation on analytic test functions found substantial overcoverage.
+resampled-row half-widths are diagnostics for this low-discrepancy
+design, not calibrated confidence intervals. Validation on the
+analytic test functions found substantial overcoverage.
 Small negative estimates and total effects slightly below first-order
 estimates are sampling artifacts, not negative physical contributions.
 When response variance is below the declared constant-output tolerance,
@@ -2220,7 +2220,7 @@ it was 15.05\% (3.03\% to 35.65\%); against orthogonal mesh adaptive
 search it was 0.703\% (0.0145\% to 1.192\%). The median loss against
 the best feasible recovery was 0.00189\% (0.000339\% to 0.00595\%).
 These results do not establish a robust reduction in exact evaluations
-against the strongest comparator. In particular, recovery agreement
+against the evaluated comparators. In particular, recovery agreement
 cannot compensate for additional calls. The authored comparison is negative
 or inconclusive on efficiency; the missing measured cohort separately
 limits external validity.
@@ -2453,8 +2453,8 @@ COBYQA and the poll-only OMADS comparator. It therefore did not
 establish a robust efficiency gain. Similar feasible endpoints do not
 negate these cost results. The
 uncertainty analysis describes output variation inside authored
-independent-factor boxes; its Sobol bootstrap widths are conservative
-diagnostics rather than calibrated confidence intervals.
+independent-factor boxes; its Sobol bootstrap widths overcovered in
+the analytic checks and are not calibrated confidence intervals.
 
 Taken together, the product is a research workbench for inspecting
 mechanistic assumptions and evaluation design. It is not a plant digital
