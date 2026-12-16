@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.003] - 2026-12-16
+
+### Fixed
+- Keep frontend builds on the committed derived-data selector when external raw-data roots are configured.
+- Make optimizer acceptance target the localized objective-weight control after adding sample-specific method selection.
+- Carry the selected GeoMet sample optimization from Story into Focus so the exact result is reachable and replayable.
+- Preserve the optimizer's method choice across the worker boundary and keep solver input types at the UI boundary.
+
 ## [0.11.002] - 2026-12-05
 
 - Add lag-aware forward models to the pinned iron-flotation data lane, preserving all candidates and their negative scores under the chronological embargo protocol.

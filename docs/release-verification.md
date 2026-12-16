@@ -3,6 +3,21 @@
 This file is the release gate for OreFlow. It separates reproducibility evidence from serving evidence so a green local build is not mistaken for a live deployment. The newest release is first; each section records what was checked, where and when.
 
 
+## 0.11.003, release candidate, 2026-12-16
+
+### Scientific and local verification
+
+- The source-derived bake completed for 12 cases and 96 variants. All 15 evaluation jobs and 65 neural seed jobs ran fresh on the recorded CUDA configuration. The artifact guard verified the committed records and balances.
+- The technical report is published at [10.5281/zenodo.25272282](https://doi.org/10.5281/zenodo.25272282). Its 52-page PDF was downloaded from the public record and matched SHA-256 ffc18c640c8ff4df8c4549ab3aa01c04d43b347f10f2667ea3ed97c672713e90. The source was independently reviewed; the final PDF has no clipped text boxes. Pages 2 through 52 match the reviewed rendering and the final title page was inspected separately.
+- The report distinguishes the 66-pair confidence-ranked polling comparison from the earlier 72-variant screening experiment. Neither establishes a robust efficiency advantage. The measured-data cohort and controlled timing remain open in [issue 156](https://github.com/fsantibanezleal/CAOS_OreFlow/issues/156).
+- CI runs static guards and the web build on the integration branches. Full training, simulation bakes and Python suites run locally. Recent develop CI runs took 27 to 38 seconds; the source-derived bake took hours on the workstation.
+- The full Python suite and framework examples passed locally before the final report assertions were updated; the affected report tests then passed (73 tests). The frontend suite passed all 653 tests and the production build passed.
+- The browser matrix covered 16 desktop combinations and four phone/tablet combinations in four disjoint groups. Three groups passed outright. The fourth found a tab-loading race in the benchmark census; the gate now waits for the rendered tabs and the affected combination was rechecked successfully, including the full benchmark page. The remaining checks in that group passed.
+
+### Serving verification
+
+Promotion and VPS verification are pending. The previous release's serving evidence is recorded below.
+
 ## 0.11.002, released and deployed, 2026-12-12
 
 ### Scientific and reproducibility record

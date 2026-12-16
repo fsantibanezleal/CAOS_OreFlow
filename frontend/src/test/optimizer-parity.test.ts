@@ -54,7 +54,10 @@ describe('the browser reproduces the baked optimization records', () => {
       it(`${artifact.case_id}/${variant.id}`, () => {
         const baked = variant.methods.optimization;
         const { ore, plant } = artifact.definition;
-        const mine = optimize(artifact.case_id, ore, plant, variant.point, contract, { screen: baked.screened ? screen.forCase(ore, plant) : null });
+        const mine = optimize(artifact.case_id, ore, plant, variant.point, contract, {
+          screen: baked.screened ? screen.forCase(ore, plant) : null,
+          candidateMethod: baked.screened ? 'bs1-screened' : 'gps',
+        });
         expect(mine.method).toBe(baked.method);
         expect(mine.weights).toEqual(baked.weights);
         expect(mine.status).toBe(baked.status);

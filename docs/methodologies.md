@@ -31,7 +31,7 @@ measures its own error against the engine it approximates.
 | Page | Method | Module |
 |---|---|---|
 | [11 Kinetic fits and bank projection](methodologies/11_kinetic-fits.md) | five lumped batch models, Levenberg-Marquardt, tanks-in-series projection, lumping error | `kinetics.py` |
-| [12 Constrained optimization](methodologies/12_optimization.md) | recovered metal against energy under grade, power and water constraints: a pattern search with a progressive barrier from six starts, screened by the learned lane, the same in the browser | `methods/optimization.py`, `methods/pattern_search.py`, `methods/screen.py` |
+| [12 Constrained optimization](methodologies/12_optimization.md) | recovered metal against energy under grade, power and water constraints: default six-start pattern search with a progressive barrier; the learned screen is an explicitly selected research method | `methods/optimization.py`, `methods/pattern_search.py`, `methods/screen.py` |
 | [13 Uncertainty and sensitivity](methodologies/13_uncertainty-sensitivity.md) | seeded Latin-hypercube Monte Carlo, constraint probabilities, Saltelli-Sobol first and total indices | `methods/uncertainty.py` |
 | [14 Learned lane](methodologies/14_learned-lane.md) | five surrogates scored by interpolation (pooled, within case, against a case-mean predictor), one case out and one ore group out, GP coverage, autoencoder guard, ONNX export | `methods/learning.py` |
 

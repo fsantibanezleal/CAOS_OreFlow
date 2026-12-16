@@ -67,23 +67,28 @@ describe('the optimizer worker', () => {
     const scalers = JSON.parse(readFileSync(join(models, 'process_surrogate.json'), 'utf-8')) as Scalers;
     const bin = readFileSync(join(models, doc.gp.cholesky.file));
     const screen = new Screen(doc, scalers, choleskyFrom(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)));
-    const expected = optimize('iron_magnetite_fine', ore, plant, point, contract, { weight: 0.5, screen: screen.forCase(ore, plant) });
+    const expected = optimize('iron_magnetite_fine', ore, plant, point, contract, {
+      weight: 0.5, screen: screen.forCase(ore, plant), candidateMethod: 'bs1-screened',
+    });
     expect(reply!.record).toEqual(expected);
     expect(reply!.record.weights).toEqual({ recovered_metal: 0.5, energy: 0.5 });
   }, 300_000);
 
   it('adversarial: optimizes a measured GeoMet ore with the exact engine and no surrogate screen', async () => {
     const sample = samples.samples[0];
+    const fixedContractInputs = ['head_grade', 'work_index_kwh_t'] as const;
     const before = posted.length;
     send({ type: 'optimize', id: 72, caseId: samples.case_id, ore: sample.ore, plant: samples.plant,
-      point: sample.point, contract, weight: 0.5, useScreen: false });
+      point: sample.point, contract, weight: 0.5, useScreen: false, fixedContractInputs });
     await settle(() => posted.slice(before).some(m => m.id === 72 && m.type !== 'progress'));
     const reply = posted.slice(before).find(m => m.id === 72 && m.type === 'record') as { record: OptimizationRecord } | undefined;
     expect(reply, JSON.stringify(posted.slice(before).find(m => m.type === 'error'))).toBeDefined();
     const expected = optimize(samples.case_id, sample.ore, samples.plant, sample.point, contract,
-      { weight: 0.5, screen: null });
+      { weight: 0.5, screen: null, fixedContractInputs });
     expect(reply!.record).toEqual(expected);
     expect(reply!.record.screened).toBe(false);
+    expect(reply!.record.status).not.toBe('base_refused');
+    expect(reply!.record.starts).toHaveLength(6);
   }, 300_000);
 });
 

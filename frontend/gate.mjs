@@ -593,6 +593,7 @@ for (const { v: [w, h], theme, lang } of COMBOS) {
         // the gate a live run at 50% completes, replaces the baked record and offers the four charts
         if (/^(Optimizer|Optimizador)$/.test(name)) {
           const rerun = page.locator('.of-view-methods .of-rerun');
+          const weightSelect = rerun.getByLabel(lang === 'es' ? 'peso del metal recuperado' : 'weight on recovered metal');
           const chartPicker = page.locator('.of-view-methods .of-optimizer-chart-select');
           const inspector = page.locator('.of-view-methods .of-optimizer-details');
           await inspector.locator('summary').click();
@@ -606,7 +607,7 @@ for (const { v: [w, h], theme, lang } of COMBOS) {
               inspectorOpen: el.querySelector('.of-optimizer-details').open,
               chartArea: el.querySelector('.of-plot-area').getBoundingClientRect().height };
           });
-          const controls = { box: await rerun.count(), weight: await rerun.locator('select').count(), run: await rerun.locator('.of-run').count(),
+          const controls = { box: await rerun.count(), weight: await weightSelect.count(), run: await rerun.locator('.of-run').count(),
             charts: await chartPicker.locator('select option').count(), chartPickerVisible: await chartPicker.isVisible(),
             chartPickerLabelled: (await chartPicker.locator('span').innerText()).trim().length > 0,
             defaultChart: await chartPicker.locator('select').inputValue() };
@@ -614,7 +615,7 @@ for (const { v: [w, h], theme, lang } of COMBOS) {
           let tone = null;
           if (!optimizerRunChecked && controls.box === 1) {
             optimizerRunChecked = true;
-            await rerun.locator('select').selectOption('50');
+            await weightSelect.selectOption('50');
             await rerun.locator('.of-run').click();
             live = await page.waitForSelector('.of-view-methods .of-rerun .of-status-line', { timeout: 600000 }).then(() => true, () => false);
             if (live) {
@@ -632,7 +633,7 @@ for (const { v: [w, h], theme, lang } of COMBOS) {
               });
               await rerun.locator('.of-revert').click();
               // back on the baked record, the selector names the weight the shown result answers to
-              const weightNow = await rerun.locator('select').inputValue();
+              const weightNow = await weightSelect.inputValue();
               const statement = await page.locator('.of-view-methods .of-aside > .of-status-line').last().textContent();
               tone.selector = { weightNow, agrees: (statement ?? '').includes(`${weightNow}%`) };
             }
@@ -859,6 +860,8 @@ for (const { v: [w, h], theme, lang } of COMBOS) {
       record(`${tag} introduction illustrations use the selected language`, localized, sectionIllustrations.map(({ name: illustration, section, lang: figureLang, file }) => ({ illustration, section, lang: figureLang, file })));
     }
     const topTabs = page.locator('.page-body .tablist [role=tab]');
+    // The page container can mount before its asynchronously loaded record renders the tabs.
+    if (route in TAB_CENSUS) await topTabs.first().waitFor({ state: 'visible', timeout: 60000 });
     const groups = await topTabs.count();
     // PG-01, PG-02: the planned tab census of the pages that 0.07.000 extends
     if (route in TAB_CENSUS) record(`${tag} ${route} tabs`, groups === TAB_CENSUS[route], { groups, expected: TAB_CENSUS[route] });

@@ -34,8 +34,8 @@ export const SOURCE_TEXT = {
     es: 'Esta hora viene de una planta de mineral de hierro cuya flotación catiónica inversa no es una familia del motor, así que nada de ella se simula y las vistas del motor quedan cerradas para ella.',
   },
   sampleNoMethods: {
-    en: 'The method records (the optimizer, the uncertainty and sensitivity records, the learned lane) belong to the synthetic variants. A sample fixes the ore\'s head grade and work index outside the synthetic envelope they were computed over, so they are not shown for it.',
-    es: 'Los registros de métodos (el optimizador, los registros de incertidumbre y sensibilidad, la vía aprendida) pertenecen a las variantes sintéticas. Una muestra fija la ley de cabeza y el índice de trabajo del mineral fuera de la envolvente sintética sobre la que se calcularon, así que no se muestran para ella.',
+    en: 'Precomputed method records (uncertainty, sensitivity and the learned lane) belong to the synthetic variants and are not transferred to a sample outside their envelope. Focus can run a sample-specific exact-engine optimization without the learned screen.',
+    es: 'Los registros precalculados (incertidumbre, sensibilidad y la vía aprendida) pertenecen a las variantes sintéticas y no se transfieren a una muestra fuera de su envolvente. Focus puede ejecutar una optimización exacta específica de la muestra, sin el filtro aprendido.',
   },
   sampleNoResponse: {
     en: 'The response sweeps run over the synthetic case\'s envelope, and a sample\'s head grade and work index lie outside it; move the operating controls in the rail to see the sample respond.',

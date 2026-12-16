@@ -18,7 +18,8 @@ Fails when a workflow:
     backslash continuations, and a block is every line deeper than the `run:` key, however deep. Any pytest
     environment variable (`PYTEST_ADDOPTS`, `PYTEST_PLUGINS`, `PYTEST_CONFIG` ...) in a product's workflow, in `env:` at
     any level or in a command, is a finding: it changes what the allowed command collects (measured: `tests` in
-    `PYTEST_ADDOPTS` makes `python -m pytest tests/adversarial` collect all 493 tests instead of 111).
+    `PYTEST_ADDOPTS` makes `python -m pytest tests/adversarial` collect all 493 tests instead of 111). JavaScript
+    test runners and package-manager test scripts are also test suites and are not admitted in product CI.
 Stdlib only, so it runs before any install.
 Usage: python scripts/check_ci_budget.py [repo_dir]
 """
@@ -44,6 +45,10 @@ PYTEST_ENV = re.compile(r"(?<![A-Za-z0-9_])PYTEST_[A-Z0-9_]+")
 RUN_KEY = re.compile(r"^(?P<indent>\s*)(?P<dash>-\s+)?run\s*:(?:\s+(?P<value>.*?))?\s*$")
 BLOCK_HEADER = re.compile(r"^[|>][+-]?\d*$")
 PYTEST = re.compile(r"(^|[\s;&|(])(python3?\s+-m\s+)?pytest\b")
+JS_TEST = re.compile(
+    r"(^|[\s;&|(])(?:npm\s+(?:run\s+)?test\b|pnpm\s+(?:run\s+)?test\b|"
+    r"yarn\s+(?:run\s+)?test\b|bun\s+test\b|npx\s+(?:vitest|jest)\b|npx\s+playwright\s+test\b)"
+)
 PIP_INSTALL = re.compile(r"\bpip3?\s+install\b[^;&|\n]*")
 # the one suite CI may run: the adversarial plants of the guards (copies of the guards' inputs, standard library and
 # pytest only); the product's own tests stay local. The whole command must be this, nothing before, after or between.
@@ -54,8 +59,9 @@ ADVERSARIAL = re.compile(r"(?:pip install pytest==\d+\.\d+\.\d+ && )?python -m p
 
 
 def runs_a_suite(cmd: str) -> bool:
-    """True when the command starts pytest (a ``pip install pytest==X`` only installs it)."""
-    return PYTEST.search(PIP_INSTALL.sub(" ", cmd)) is not None
+    """True for product suites; the caller admits only the exact guard-plant pytest command."""
+    command = PIP_INSTALL.sub(" ", cmd)
+    return PYTEST.search(command) is not None or JS_TEST.search(command) is not None
 
 
 def logical_lines(text: str) -> list[tuple[int, str]]:

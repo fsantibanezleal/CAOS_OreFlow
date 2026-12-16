@@ -56,6 +56,16 @@ def test_a_version_stated_twice_and_disagreeing_fails_the_coherence_guard(repo: 
     assert r.returncode == 1 and "9.9.9" in r.stdout and r.stdout != before, r.stdout
 
 
+def test_a_stale_frontend_lockfile_version_fails_the_coherence_guard(repo: Path) -> None:
+    lock_path = repo / "frontend" / "package-lock.json"
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    lock["version"] = "0.0.0"
+    lock["packages"][""]["version"] = "0.0.0"
+    lock_path.write_text(json.dumps(lock), encoding="utf-8")
+    r = guard(repo, "check_version_coherence.py")
+    assert r.returncode == 1 and "package-lock.json" in r.stdout and "0.0.0" in r.stdout, r.stdout
+
+
 @needs_web
 def test_a_build_without_the_routes_or_the_theme_script_fails(repo: Path) -> None:
     link_node_modules(repo / "frontend")

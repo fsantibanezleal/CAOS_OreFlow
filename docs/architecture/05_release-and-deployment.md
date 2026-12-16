@@ -31,13 +31,14 @@ the code that produced them.
 ## CI
 
 `.github/workflows/ci.yml` runs on a push to `develop` or `main` and on a manual dispatch. One run per
-branch is kept (a newer push cancels the older run), and every job stops after 30 minutes.
+branch is kept (a newer push cancels the older run). Jobs have individual timeouts.
 
 | Job | What it runs |
 |---|---|
-| `scientific` | Python 3.12 with `requirements-dev.txt` (pytest, ruff, httpx and the API lane); ruff over `data-pipeline` and `tests`; `check_ci_budget.py` |
-| `contracts` | Python 3.12 with nothing installed: the standard-library guards (template residue, content standards, units, interface formulas, diagram languages and colours, the design document, the artifacts) |
-| `frontend` | Node 22: `npm ci`, the typecheck, the Vitest suites (the parity of the 96 variants, the contract probes, the trace curves, the worker, the flowsheet, the locale, the surrogate and the claims tests) and the production build |
+| `checks` | Static contract, artifact, documentation and version guards, Ruff and generated consumer types; installs the schema validator and web dependencies |
+| `guards` | Base integrity, content, deployment and CI budget guards |
+| `web` | Node 22 production build and static web baseline |
+| `product-plants` | On develop, tests of the guards only when guard files change; manual dispatch also runs them |
 
 What CI never does is enforced by `scripts/check_ci_budget.py`: it rejects a workflow that triggers on
 pull requests, on a schedule or off the trunks, lacks a concurrency group or a job timeout, installs the

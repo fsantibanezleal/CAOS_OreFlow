@@ -128,6 +128,18 @@ def main() -> int:
     if pkg.get("version") != semver(version):
         stated = pkg.get("version")
         errs.append(f"frontend/package.json version {stated} is not {semver(version)} (VERSION {version})")
+    lock = json.loads((root / "frontend" / "package-lock.json").read_text(encoding="utf-8"))
+    expected = semver(version)
+    if lock.get("version") != expected:
+        errs.append(f"frontend/package-lock.json version {lock.get('version')} is not {expected} (VERSION {version})")
+    root_package = lock.get("packages", {}).get("")
+    if not isinstance(root_package, dict):
+        errs.append("frontend/package-lock.json has no root package record")
+    else:
+        if root_package.get("version") != expected:
+            errs.append(f"frontend/package-lock.json root package version {root_package.get('version')} is not {expected} (VERSION {version})")
+        if root_package.get("name") != pkg.get("name"):
+            errs.append(f"frontend/package-lock.json root package name {root_package.get('name')} differs from package.json {pkg.get('name')}")
     top = re.search(r"^## \[([^\]]+)\]", (root / "CHANGELOG.md").read_text(encoding="utf-8"), re.MULTILINE)
     if not top or top.group(1) != version:
         errs.append(f"the top CHANGELOG entry is {top.group(1) if top else 'missing'}, not {version}")

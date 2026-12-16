@@ -10,9 +10,11 @@ import { loadScreen } from '../learning/screen';
 import type { OperatingContract } from './contract';
 import type { OperatingPoint, Ore, Plant } from './model';
 import { optimize, type OptimizationRecord } from './optimize';
+import type { FixedContractInput } from './optimization-record';
 
 export type OptimizerInbound = {
-  type: 'optimize'; id: number; caseId: string; ore: Ore; plant: Plant; point: OperatingPoint; contract: OperatingContract; weight: number; useScreen?: boolean;
+  type: 'optimize'; id: number; caseId: string; ore: Ore; plant: Plant; point: OperatingPoint; contract: OperatingContract; weight: number;
+  useScreen?: boolean; fixedContractInputs?: readonly FixedContractInput[];
 };
 export type OptimizerOutbound =
   | { type: 'progress'; id: number; done: number; total: number }
@@ -22,11 +24,12 @@ export type OptimizerOutbound =
 const scope = self as unknown as { onmessage: ((event: MessageEvent<OptimizerInbound>) => void) | null; postMessage: (message: OptimizerOutbound) => void };
 
 scope.onmessage = event => {
-  const { id, caseId, ore, plant, point, contract, weight, useScreen = true } = event.data;
+  const { id, caseId, ore, plant, point, contract, weight, useScreen = true, fixedContractInputs = [] } = event.data;
   const started = performance.now();
   (useScreen ? loadScreen().then(screen => screen.forCase(ore, plant)) : Promise.resolve(null)).then(screen => {
     const record = optimize(caseId, ore, plant, point, contract, {
-      weight, screen,
+      weight, screen, candidateMethod: useScreen ? 'bs1-screened' : 'gps',
+      fixedContractInputs,
       progress: (done, total) => { scope.postMessage({ type: 'progress', id, done, total }); return true; },
     });
     scope.postMessage({ type: 'record', id, record, ms: performance.now() - started });

@@ -234,7 +234,7 @@ def main() -> None:
     ax.grid(alpha=.2)
     pdf("particle-reference-calibration")
     tables.append(table("tab:particle-reference",
-        "Calibration bins from the archived particle benchmark reference model; marker area is proportional to test rows and the benchmark protocol remains in the source record.",
+        "Per-case error metrics for the archived particle benchmark reference model; the calibration figure shows the first case only.",
         ["Case", "RMSE", "MAE", "Bias"],
         [[x["case"], f'{x["models"]["published_reference"]["rmse"]:.5f}',
           f'{x["models"]["published_reference"]["mae"]:.5f}', f'{x["models"]["published_reference"]["bias"]:.5f}']
@@ -256,7 +256,7 @@ def main() -> None:
         "measured-recovery": ("fig:measured-recovery", "Mechanistic engine recovery against 52 external measured samples, with the identity line showing the direction and magnitude of the domain mismatch."),
         "interval-coverage": ("fig:interval-coverage", "Empirical recovery-interval coverage on the interpolation test partition compared with the nominal ninety-five-percent reference level."),
         "uncertainty-ranges": ("fig:uncertainty-ranges", "Median and fifth-to-ninety-fifth recovery quantiles over each authored case's declared input ranges, not a population-frequency distribution."),
-        "particle-reference-calibration": ("fig:particle-reference-calibration", "Archived particle-reference calibration bins against constructed oracle liberation shares, with marker area proportional to the number of test rows."),
+        "particle-reference-calibration": ("fig:particle-reference-calibration", "Calibration bins for the first archived particle-reference case against constructed oracle liberation shares. Marker area is the square root of bin support, with a minimum area of 16."),
     }
     figure_blocks = []
     for name in sorted(names_expected):

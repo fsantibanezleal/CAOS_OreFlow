@@ -1,0 +1,381 @@
+\begin{longtable}{>{\raggedright\arraybackslash}p{.47\linewidth}>{\raggedright\arraybackslash}p{.45\linewidth}}
+\caption{Canonical OreFlow schema fields and declared constraints by record type. R denotes a required field; O denotes an optional field.}\label{tab:schema-fields}\\
+\toprule Field & Schema type and constraints\\\midrule\endfirsthead
+\toprule Field & Schema type and constraints\\\midrule\endhead
+\midrule\multicolumn{2}{l}{\textbf{oreflow-benchmark-v2}}\\
+schema (R) & string; constant oreflow.benchmark/v2\\
+engine\_version (R) & string\\
+contract\_digest (R) & string\\
+protocol (R) & string\\
+case\_count (R) & integer\\
+variant\_count (R) & integer\\
+cases (R) & array\\
+oracles (R) & object\\
+kinetics (R) & object\\
+optimization (R) & object\\
+uncertainty (R) & object\\
+learning (R) & object\\
+lanes (R) & object\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-case-v2}}\\
+schema (R) & string; constant oreflow.case/v2\\
+engine\_version (R) & string\\
+contract\_digest (R) & string\\
+case\_id (R) & string\\
+category (R) & string\\
+family (R) & string\\
+title (R) & object\\
+description (R) & object\\
+question (R) & object\\
+provenance (R) & string\\
+notes (R) & array\\
+sources (R) & object\\
+kpi\_ranges (R) & object\\
+kpi\_sources (R) & object\\
+definition (R) & object\\
+nominal (R) & object\\
+variants (R) & array\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-contract-probes-v1}}\\
+schema (R) & string; constant oreflow.contract-probes/v1\\
+digest (R) & string\\
+probes (R) & array\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-contract-v1}}\\
+schema (R) & string; constant oreflow.contract/v1\\
+fields (R) & array; minItems 1; items: reference FieldName\\
+families (R) & array; minItems 1; items: reference Family\\
+inputs (R) & array; minItems 1; items: reference ContractInput\\
+rules (R) & array; minItems 1; items: reference ContractRule\\
+messages (R) & object; minProperties 1\\
+cases (R) & object; minProperties 1\\
+controls (R) & object\\
+grid (R) & object\\
+laguerre (R) & object\\
+digest (R) & string\\
+Bilingual.en (R) & string\\
+Bilingual.es (R) & string\\
+FieldName & string; 13 permitted values\\
+Family & string; 4 permitted values\\
+ContractInput.name (R) & reference FieldName\\
+ContractInput.unit (R) & string\\
+ContractInput.bounds (R) & string; 3 permitted values\\
+ContractInput.low (R) & number\\
+ContractInput.high (R) & number\\
+ContractInput.step (R) & number; exclusiveMinimum 0\\
+ContractInput.integer (R) & boolean\\
+ContractInput.families (R) & array; minItems 1; items: reference Family\\
+ContractInput.label (R) & reference Bilingual\\
+ContractInput.help (R) & reference Bilingual\\
+ContractInput.display\_scale (R) & number; exclusiveMinimum 0\\
+ContractInput.display\_unit (R) & string\\
+CaseBounds.min (R) & number\\
+CaseBounds.max (R) & number\\
+CaseBounds.step (R) & number; exclusiveMinimum 0\\
+CaseBounds.unit (R) & string\\
+CaseBounds.off (O) & number\\
+CaseBounds.reference (O) & number; exclusiveMinimum 0\\
+NominalPoint.throughput\_tph (R) & number; minimum 0\\
+NominalPoint.target\_p80\_um (R) & number; minimum 0\\
+NominalPoint.circulating\_load (R) & number; minimum 0\\
+NominalPoint.water\_m3\_t (R) & number; minimum 0\\
+NominalPoint.crusher\_css\_mm (R) & number; minimum 0\\
+NominalPoint.work\_index\_kwh\_t (R) & number; minimum 0\\
+NominalPoint.head\_grade (R) & number; minimum 0\\
+NominalPoint.collector\_gpt (R) & number; minimum 0\\
+NominalPoint.jg\_cm\_s (R) & number; minimum 0\\
+NominalPoint.rougher\_cells (R) & number; minimum 0\\
+NominalPoint.gravity\_bleed (R) & number; minimum 0\\
+NominalPoint.deslime\_cut\_um (R) & number; minimum 0\\
+NominalPoint.d50c\_um (R) & number; minimum 0\\
+ContractRule.id (R) & string\\
+ContractRule.families (R) & array; minItems 1; items: reference Family\\
+ContractRule.left (R) & reference FieldName\\
+ContractRule.relation (R) & string; constant <=\\
+ContractRule.factor (R) & number; exclusiveMinimum 0\\
+ContractRule.right (R) & reference FieldName\\
+ContractRule.message (R) & reference Bilingual\\
+ContractControl.min (R) & number\\
+ContractControl.max (R) & number\\
+ContractControl.step (R) & number; exclusiveMinimum 0\\
+ContractControl.integer (R) & boolean\\
+ContractControl.unit (R) & string\\
+ContractControl.default (R) & number\\
+ContractControl.label (R) & reference Bilingual\\
+ContractControl.help (R) & reference Bilingual\\
+ContractCase.family (R) & reference Family\\
+ContractCase.primary (R) & object\\
+ContractCase.nominal (R) & reference NominalPoint\\
+ContractCase.inputs (R) & object; minProperties 1\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-geomet-lct-v1}}\\
+schema (R) & string; constant oreflow.geomet-lct/v1\\
+source (R) & object\\
+protocol (R) & object\\
+protocols (R) & object\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-hzdr-summary-v1}}\\
+dataset (R) & string\\
+doi (R) & string\\
+features (R) & object\\
+license (R) & string\\
+main\_mineral\_counts (R) & object\\
+note (R) & string\\
+raw\_available (R) & boolean\\
+raw\_file (R) & string\\
+rows (R) & object\\
+status (R) & string\\
+url (R) & string\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-index-v2}}\\
+schema (R) & string; constant oreflow.index/v2\\
+engine\_version (R) & string\\
+contract\_digest (R) & string\\
+n\_cases (R) & integer\\
+n\_variants (R) & integer\\
+cases (R) & array\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-iron-plant-soft-sensor-v1}}\\
+schema (R) & string; constant oreflow.iron-plant-soft-sensor/v1\\
+source (R) & object\\
+quality (R) & object\\
+protocol (R) & object\\
+pooled\_scores (R) & object\\
+comparisons (R) & array\\
+repeated\_assay\_share (R) & number\\
+held\_labels (R) & object\\
+folds (R) & array\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-learning-v2}}\\
+schema (R) & string; constant oreflow.learning/v2\\
+features (R) & array; minItems 1; items: string\\
+targets (R) & array; minItems 1; items: string\\
+models (R) & array; minItems 1; items: string\\
+design (R) & object\\
+settings (R) & object\\
+identity (R) & object\\
+interpolation (R) & object\\
+guard (R) & object\\
+leave\_one\_case\_out (R) & array; minItems 1; items: reference CaseFold\\
+transfer\_groups (R) & object; minProperties 1\\
+leave\_one\_group\_out (R) & array; minItems 0; items: reference GroupFold\\
+equal\_rows (R) & reference MatchedRowScores\\
+mlp\_seeds (R) & object\\
+summary (R) & reference LearningSummary\\
+final (R) & object\\
+seconds (R) & number; minimum 0\\
+engine\_version (R) & string\\
+contract\_digest (R) & string\\
+common\_cohorts (R) & object\\
+execution (O) & object\\
+TargetScores & unspecified\\
+PerTargetScores.recovery\_pct (R) & reference TargetScores\\
+PerTargetScores.log\_upgrade (R) & reference TargetScores\\
+PerTargetScores.specific\_energy\_total\_kwh\_t (R) & reference TargetScores\\
+MethodScores.ridge (R) & reference PerTargetScores\\
+MethodScores.random\_forest (R) & reference PerTargetScores\\
+MethodScores.hist\_gradient\_boosting (R) & reference PerTargetScores\\
+MethodScores.gaussian\_process (R) & object\\
+MethodScores.mlp (R) & reference PerTargetScores\\
+MatchedRowScores.ridge (O) & reference PerTargetScores\\
+MatchedRowScores.random\_forest (O) & reference PerTargetScores\\
+MatchedRowScores.hist\_gradient\_boosting (O) & reference PerTargetScores\\
+MatchedRowScores.gaussian\_process (O) & reference PerTargetScores\\
+MatchedRowScores.mlp (O) & reference PerTargetScores\\
+Training.device (R) & string\\
+Training.epochs\_run (R) & integer; minimum 1; maximum 9007199254740991\\
+Training.best\_epoch (R) & integer; minimum 0; maximum 9007199254740991\\
+Training.best\_validation\_mse (R) & number; minimum 0\\
+Training.stopped\_early (R) & boolean\\
+Training.validation\_rows (R) & integer; minimum 1; maximum 9007199254740991\\
+Training.fit\_rows (R) & integer; minimum 1; maximum 9007199254740991\\
+Training.validation\_history (O) & array; minItems 1; items: number; minimum 0\\
+Training.parameters (R) & integer; minimum 1; maximum 9007199254740991\\
+SeedSummary.interpolation\_rmse (R) & array; minItems 1; items: number or null; minimum 0\\
+SeedSummary.loco\_rmse\_mean (R) & array; minItems 1; items: number or null; minimum 0\\
+SeedSummary.loco\_r2\_median (R) & array; minItems 1; items: number or null\\
+SeedSummary.loco\_rmse\_by\_case (R) & object; minProperties 1\\
+SeedSummary.loco\_folds (R) & array; minItems 1; items: reference FoldCounts\\
+SummaryScores.interpolation\_rmse (R) & number; minimum 0\\
+SummaryScores.interpolation\_r2 (R) & number\\
+SummaryScores.interpolation\_r2\_within\_case (R) & number\\
+SummaryScores.case\_mean\_r2 (R) & number\\
+SummaryScores.loco\_rmse\_mean (R) & number or null; minimum 0\\
+SummaryScores.loco\_rmse\_max (R) & number or null; minimum 0\\
+SummaryScores.loco\_r2\_median (R) & number or null\\
+SummaryScores.transfer\_rmse\_mean (R) & number or null; minimum 0\\
+SummaryScores.transfer\_rmse\_max (R) & number or null; minimum 0\\
+SummaryScores.transfer\_r2\_median (R) & number or null\\
+SummaryScores.interpolation\_coverage (O) & number; minimum 0; maximum 1\\
+SummaryScores.loco\_coverage\_pooled (O) & number or null; minimum 0; maximum 1\\
+SummaryScores.loco\_coverage\_worst (O) & number or null; minimum 0; maximum 1\\
+SummaryScores.loco\_folds\_below\_80 (O) & integer; minimum 0; maximum 9007199254740991\\
+SummaryScores.seeds (O) & reference SeedSummary\\
+SummaryScores.loco\_folds (R) & reference FoldCounts\\
+SummaryScores.transfer\_folds (R) & reference FoldCounts\\
+LearningSummary.ridge (R) & object\\
+LearningSummary.random\_forest (R) & object\\
+LearningSummary.hist\_gradient\_boosting (R) & object\\
+LearningSummary.gaussian\_process (R) & object\\
+LearningSummary.mlp (R) & object\\
+Export.path (R) & string\\
+Export.bytes (R) & integer; minimum 1; maximum 9007199254740991\\
+Export.max\_abs\_difference (R) & number; minimum 0\\
+Export.opset (O) & integer; minimum 1; maximum 9007199254740991\\
+Export.gp\_rows (O) & integer; minimum 1; maximum 9007199254740991\\
+Export.gp\_max\_abs\_difference (O) & number; minimum 0\\
+Export.gp\_kernel (O) & string\\
+Export.surrogate\_max\_abs\_difference (O) & number; minimum 0\\
+Export.guard\_max\_abs\_difference (O) & number; minimum 0\\
+Export.check\_rows (O) & integer; minimum 1; maximum 9007199254740991\\
+Export.cholesky (O) & object\\
+OnnxExport & unspecified\\
+ScreenExport & unspecified\\
+CaseFold.held\_out (R) & string\\
+CaseFold.train\_rows (R) & integer; minimum 1; maximum 9007199254740991\\
+CaseFold.test\_rows (R) & integer; minimum 1; maximum 9007199254740991\\
+CaseFold.models (R) & reference MethodScores\\
+CaseFold.spread (R) & object\\
+CaseFold.held\_out\_flag\_rate (R) & number; minimum 0; maximum 1\\
+CaseFold.equal\_rows (R) & reference MatchedRowScores\\
+CaseFold.mlp\_training (R) & reference Training\\
+GroupFold.held\_out\_group (R) & string\\
+GroupFold.cases (R) & array; minItems 1; items: string\\
+GroupFold.train\_rows (R) & integer; minimum 1; maximum 9007199254740991\\
+GroupFold.test\_rows (R) & integer; minimum 1; maximum 9007199254740991\\
+GroupFold.models (R) & reference MethodScores\\
+GroupFold.spread (R) & object\\
+GroupFold.held\_out\_flag\_rate (R) & number; minimum 0; maximum 1\\
+ObservableSummary.schema (R) & string; constant oreflow.observable/v1\\
+ObservableSummary.rows (R) & integer; minimum 1; maximum 9007199254740991\\
+ObservableSummary.observed\_range (R) & array; minItems 2; maxItems 2; items: number\\
+ObservableSummary.prediction\_range (R) & array; minItems 2; maxItems 2; items: number\\
+ObservableSummary.reference\_range (R) & array; minItems 2; maxItems 2; items: number\\
+ObservableSummary.allowed\_range (R) & array; minItems 2; maxItems 2; items: number\\
+ObservableSummary.constant\_baseline (R) & boolean\\
+ObservableSummary.status (R) & string; 4 permitted values\\
+GaussianProcessScores & unspecified\\
+Evaluation.method (R) & string\\
+Evaluation.target (R) & string\\
+Evaluation.protocol (R) & string\\
+Evaluation.fold (R) & string\\
+Evaluation.seed (R) & integer; minimum -9007199254740991; maximum 9007199254740991\\
+Rejection.code (R) & unspecified; constant observable-range\\
+Rejection.reason (R) & string\\
+Rejection.affected\_rows (R) & integer; minimum 1; maximum 9007199254740991\\
+FoldCounts.attempted (R) & integer; minimum 0; maximum 9007199254740991\\
+FoldCounts.scored (R) & integer; minimum 0; maximum 9007199254740991\\
+FoldCounts.rejected (R) & integer; minimum 0; maximum 9007199254740991\\
+ScoredScore.rmse (R) & number; minimum 0\\
+ScoredScore.mae (R) & number; minimum 0\\
+ScoredScore.r2 (R) & number\\
+ScoredScore.rows (R) & integer; minimum 1; maximum 9007199254740991\\
+ScoredScore.r2\_within\_case (O) & number or null\\
+ScoredScore.coverage\_95 (O) & number; minimum 0; maximum 1\\
+ScoredScore.mean\_half\_width (O) & number; minimum 0\\
+ScoredScore.training\_rows (O) & integer; minimum 1; maximum 9007199254740991\\
+ScoredScore.kernel (O) & string\\
+ScoredScore.length\_scales (O) & object; minProperties 1\\
+ScoredScore.switched\_off (O) & array; minItems 0; items: string\\
+ScoredScore.noise\_level (O) & number; minimum 0\\
+ScoredScore.optimizer\_notes (O) & integer; minimum 0; maximum 9007199254740991\\
+ScoredScore.observable (R) & unspecified\\
+ScoredScore.observable\_by\_case (O) & object; minProperties 1\\
+ScoredScore.evaluation (R) & reference Evaluation\\
+ScoredScore.status (R) & unspecified; constant scored\\
+ScoredScore.valid\_for\_scoring (R) & unspecified; constant True\\
+ScoredScore.rejection (O) & no value permitted\\
+RejectedScore.rmse (R) & null\\
+RejectedScore.mae (R) & null\\
+RejectedScore.r2 (R) & null\\
+RejectedScore.rows (R) & integer; minimum 1; maximum 9007199254740991\\
+RejectedScore.r2\_within\_case (O) & null\\
+RejectedScore.coverage\_95 (O) & null\\
+RejectedScore.mean\_half\_width (O) & number; minimum 0\\
+RejectedScore.training\_rows (O) & integer; minimum 1; maximum 9007199254740991\\
+RejectedScore.kernel (O) & string\\
+RejectedScore.length\_scales (O) & object; minProperties 1\\
+RejectedScore.switched\_off (O) & array; minItems 0; items: string\\
+RejectedScore.noise\_level (O) & number; minimum 0\\
+RejectedScore.optimizer\_notes (O) & integer; minimum 0; maximum 9007199254740991\\
+RejectedScore.observable (R) & reference ObservableSummary\\
+RejectedScore.observable\_by\_case (O) & object; minProperties 1\\
+RejectedScore.evaluation (R) & reference Evaluation\\
+RejectedScore.status (R) & unspecified; constant rejected-transfer\\
+RejectedScore.valid\_for\_scoring (R) & unspecified; constant False\\
+RejectedScore.rejection (R) & reference Rejection\\
+InterpolationScores.ridge (R) & object\\
+InterpolationScores.random\_forest (R) & object\\
+InterpolationScores.hist\_gradient\_boosting (R) & object\\
+InterpolationScores.gaussian\_process (R) & object\\
+InterpolationScores.mlp (R) & object\\
+CommonCohort.attempted (R) & integer; minimum 0; maximum 9007199254740991\\
+CommonCohort.folds (R) & array; items: string\\
+CommonCohort.excluded (R) & array; items: string\\
+CommonCohort.models (R) & object\\
+JobExecution.workers (R) & integer; minimum 1; maximum 9007199254740991\\
+JobExecution.attempted (R) & integer; minimum 0; maximum 9007199254740991\\
+JobExecution.resumed (R) & integer; minimum 0; maximum 9007199254740991\\
+JobExecution.executed (R) & integer; minimum 0; maximum 9007199254740991\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-manifest-v2}}\\
+schema (R) & string; constant oreflow.manifest/v2\\
+case\_id (R) & string\\
+category (R) & string\\
+family (R) & string\\
+title (R) & object\\
+engine\_version (R) & string\\
+contract\_digest (R) & string\\
+artifact (R) & object\\
+variants (R) & array\\
+nominal (R) & object\\
+kpis (R) & object\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-particle-benchmark-v1}}\\
+schema (R) & string; constant oreflow.particle-benchmark/v1\\
+source (R) & object\\
+protocol (R) & object\\
+standardization (R) & object\\
+logistic\_coefficients (R) & object\\
+cases (R) & array\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-process-surrogate-v1}}\\
+features (R) & array\\
+targets (R) & array\\
+feature\_mean (R) & array\\
+feature\_scale (R) & array\\
+target\_mean (R) & array\\
+target\_scale (R) & array\\
+guard\_feature\_mean (R) & array\\
+guard\_feature\_scale (R) & array\\
+guard\_threshold (R) & number\\
+reference (R) & array\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-readiness-v1}}\\
+schema (R) & string; constant oreflow.readiness/v1\\
+product\_version (R) & string\\
+catalog\_sha256 (R) & string\\
+contracts (R) & array\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-real-samples-v1}}\\
+schema (R) & string; constant oreflow.real\_samples/v1\\
+engine\_version (R) & string\\
+contract\_digest (R) & string\\
+case\_id (R) & string\\
+source (R) & object\\
+labels (R) & object\\
+floatability\_ratios (R) & object\\
+plant (R) & object\\
+comminution (R) & array\\
+excluded (R) & array\\
+samples (R) & array\\
+sensitivity (R) & object\\
+summary (R) & object\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-screen-v1}}\\
+schema (R) & string; constant oreflow.screen/v1\\
+networks (R) & object\\
+gp (R) & object\\
+reference (R) & array\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-studies-v1}}\\
+schema (R) & string; constant oreflow.studies/v1\\
+engine\_version (R) & string\\
+contract\_digest (R) & string\\
+switches (R) & object\\
+cases (R) & object\\
+\midrule\multicolumn{2}{l}{\textbf{oreflow-validation-v2}}\\
+schema (R) & string; constant oreflow.validation/v2\\
+engine\_version (R) & string\\
+contract\_digest (R) & string\\
+passed (R) & boolean\\
+errors (R) & array\\
+stages (R) & array\\
+workers (R) & integer\\
+seconds (R) & object\\
+\bottomrule\end{longtable}

@@ -556,6 +556,22 @@ def test_ci_budget_a_pytest_install_on_its_own_line_is_not_a_test_run(budget_rep
     assert r.returncode == 0, r.stdout
 
 
+@pytest.mark.parametrize("runner", [
+    "npm test",
+    "npm run test:unit",
+    "pnpm test",
+    "yarn run test",
+    "bun test",
+    "npx vitest run",
+    "npx jest",
+    "npx playwright test",
+])
+def test_ci_budget_rejects_javascript_test_suites(budget_repo: Path, runner: str) -> None:
+    _step(budget_repo, f"run: cd frontend && {runner}")
+    r = guard(budget_repo, "check_ci_budget.py")
+    assert r.returncode == 1 and "tests run locally" in r.stdout, r.stdout
+
+
 # ---------------------------------------------------------------- the CRLF test must prove the copy was hashed (F-A1)
 
 def test_versions_crlf_copy_is_hashed_and_a_real_byte_still_fails(tmp_path: Path) -> None:

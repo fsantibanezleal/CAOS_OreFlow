@@ -117,7 +117,8 @@ the record says why.
 
 ## The record
 
-`status` (`optimal` or `infeasible`), `method` (`gps-progressive-barrier`), `weights`, `decisions`, `bounds`,
+`status` (`optimal` or `infeasible`), `method` (`gps-progressive-barrier` for the default GPS path or
+`bs1-surrogate-screened-gps` when the research screen is explicitly selected), `weights`, `decisions`, `bounds`,
 `constraints` (limits), `screened`, `base` (the variant's own point with its values, slacks and feasibility),
 `optimum` (decisions, recovered t/h, recovery, grade, required power, water, energy, slacks, active constraints),
 `gain_tph` and `gain_pct` against the base, and `starts`, each with its end point, feasibility, evaluations,
