@@ -3,7 +3,7 @@
 This file is the release gate for OreFlow. It separates reproducibility evidence from serving evidence so a green local build is not mistaken for a live deployment. The newest release is first; each section records what was checked, where and when.
 
 
-## 0.11.003, release candidate, 2026-12-16
+## 0.11.003, released and deployed, 2026-12-16
 
 ### Scientific and local verification
 
@@ -16,7 +16,10 @@ This file is the release gate for OreFlow. It separates reproducibility evidence
 
 ### Serving verification
 
-Promotion and VPS verification are pending. The previous release's serving evidence is recorded below.
+- Task PR [#210](https://github.com/fsantibanezleal/CAOS_OreFlow/pull/210) and promotion PR [#211](https://github.com/fsantibanezleal/CAOS_OreFlow/pull/211) merged. Develop [CI](https://github.com/fsantibanezleal/CAOS_OreFlow/actions/runs/49736288306) and exact main [CI](https://github.com/fsantibanezleal/CAOS_OreFlow/actions/runs/49737046255) passed. Tag [v0.11.003](https://github.com/fsantibanezleal/CAOS_OreFlow/releases/tag/v0.11.003) points to `1e61f7d9b34c5b9fce05af4d96ffb6ab8d03bffc`.
+- The ML VPS checkout at `/opt/fasl-apps/CAOS_OreFlow` is clean at the tagged commit. The frontend was rebuilt, `oreflow.service` is active and `nginx -t` passed. The public [HTTPS site](https://oreflow.ml.fasl-work.com/) reports 0.11.003 at `/healthz`; `/api/cases` returns 12 cases and `/api/benchmark` returns `oreflow.benchmark/v2`. The contract digest is `0d2b65d272f3abcc6adffbf0f734c985cb002ab5cb665c109b8e8e9e31cecbd7`.
+- Direct application and documentation routes returned HTTP 200. A nominal simulation returned HTTP 200 with `oreflow.live/v2` on `live-api`; the known infeasible classifier state returned HTTP 422 with `power_unreachable_at_cut`.
+- The software archive is published as [Zenodo 25273879](https://doi.org/10.5281/zenodo.25273879). A fresh download of the 12,822,902-byte ZIP matched Zenodo's MD5 `7a4e9e7e74a97d1365f0c446a5eddabb`; SHA-256 is `98c5999f1226631813deee284a6e864be4babffae153465ba61097e5db0c983a`. The archive root identifies commit `1e61f7d` and its VERSION is 0.11.003.
 
 ## 0.11.002, released and deployed, 2026-12-12
 
