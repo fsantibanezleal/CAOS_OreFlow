@@ -3,6 +3,20 @@
 This file is the release gate for OreFlow. It separates reproducibility evidence from serving evidence so a green local build is not mistaken for a live deployment. The newest release is first; each section records what was checked, where and when.
 
 
+## 0.11.004, released and deployed, 2026-12-16
+
+### Research and local checks
+
+- The exact-engine COBYQA service passed eight focused solver and study tests. The service response schema, independent endpoint recomputation, SDD, artifact checks, notebook parity and depth, and frontend typecheck/build passed. The English and Spanish optimization lessons were executed in fresh kernels.
+- The endpoint-defined local poll pilot on GeoMet lct-2 missed the target for GPS and local polling at 255 and 254 evaluations. COBYQA reached the target at call 29 of 235. This single pilot does not establish a timing advantage. Issue #156 remains open.
+- The [technical report](https://doi.org/10.5281/zenodo.25290459) and [software record](https://doi.org/10.5281/zenodo.25292593) are published on Zenodo. The report PDF checksum matched the public record.
+
+### Promotion and serving
+
+- [PR #215](https://github.com/fsantibanezleal/CAOS_OreFlow/pull/215), [#216](https://github.com/fsantibanezleal/CAOS_OreFlow/pull/216) and [#217](https://github.com/fsantibanezleal/CAOS_OreFlow/pull/217) promoted the validated changes to develop. [Develop CI](https://github.com/fsantibanezleal/CAOS_OreFlow/actions/runs/49802680006) and [main CI](https://github.com/fsantibanezleal/CAOS_OreFlow/actions/runs/49802881631) passed after [release PR #218](https://github.com/fsantibanezleal/CAOS_OreFlow/pull/218).
+- Tag [v0.11.004](https://github.com/fsantibanezleal/CAOS_OreFlow/releases/tag/v0.11.004) points to `111ac98541cf6073983af524713d7b42eb6daf4d`. The VPS checkout reports that SHA and `oreflow.service` is active. Public HTTPS returned version 0.11.004 from both health and build endpoints and HTTP 200 for the root.
+- The first public COBYQA request encountered nginx's default read timeout. The live configuration now permits 600 seconds for the solver endpoint alone. `nginx -t` passed and nginx was reloaded. The repeat HTTPS solve on fixed GeoMet lct-2 returned a feasible endpoint, 237 evaluations and 62.66 seconds. [PR #219](https://github.com/fsantibanezleal/CAOS_OreFlow/pull/219) records the matching deployment templates.
+
 ## 0.11.003, released and deployed, 2026-12-16
 
 ### Scientific and local verification
