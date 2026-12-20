@@ -1,0 +1,16 @@
+{
+  "schema": "oreflow.retained-variants-analysis/v1",
+  "workloads": 84,
+  "groups": 12,
+  "adaptive_calls": 16379,
+  "full_calls": 20599,
+  "saving": 0.20486431380164083,
+  "ci95": [
+    0.1701562618814879,
+    0.24545847960810985
+  ],
+  "quality_failures": [],
+  "invalid_endpoints": [],
+  "passes_exploratory_gate": true,
+  "independence": "same authored ore families; variant transfer only"
+}

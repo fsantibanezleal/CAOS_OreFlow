@@ -1,0 +1,12 @@
+{
+  "schema": "oreflow.sqp-polish-pilot/v1",
+  "scope": "Exploratory paired exact evaluations on four exposed workloads",
+  "accepted": false,
+  "reason": "Three of four workloads require more exact evaluations than full COBYQA",
+  "rows": [
+    {"id":"authored/copper_porphyry_soft","sqp_calls":245,"sqp_objective":1.057462616712267,"full_calls":319,"full_objective":1.057462616712266},
+    {"id":"authored/copper_porphyry_hard","sqp_calls":313,"sqp_objective":1.030459178268912,"full_calls":260,"full_objective":1.0304591740034625},
+    {"id":"authored/phosphate_clay","sqp_calls":299,"sqp_objective":1.0319549622781357,"full_calls":263,"full_objective":1.031954962295994},
+    {"id":"geomet/lct-2","sqp_calls":271,"sqp_objective":1.077256264417238,"full_calls":235,"full_objective":1.0772562644172374}
+  ]
+}
