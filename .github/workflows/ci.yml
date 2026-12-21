@@ -148,19 +148,39 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Determine whether web inputs changed
+        id: web-inputs
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff --name-only "$BEFORE" HEAD | grep -qE "^(frontend/|app/|data/derived/|scripts/|VERSION$|product.json$|.github/workflows/)"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.web-inputs.outputs.run == 'true'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - uses: actions/setup-python@v5
+        if: steps.web-inputs.outputs.run == 'true'
         with:
           python-version: "3.12"
       - name: Install
+        if: steps.web-inputs.outputs.run == 'true'
         run: cd frontend && npm ci
       - name: Build (copy the declared artifacts, type-check, bundle, materialise the routes)
+        if: steps.web-inputs.outputs.run == 'true'
         run: cd frontend && npm run build
       - name: Web baseline (tokens, classes, numbers, images, animation loops)
+        if: steps.web-inputs.outputs.run == 'true'
         run: python scripts/check_web_baseline.py
 
   guards:
