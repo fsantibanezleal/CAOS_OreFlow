@@ -2,6 +2,9 @@
   "readiness_excludes": [],
   "stage_root_environment": "CAOS_TRAINING_ROOT",
   "stage_inputs": [
+      "docs/methodologies/12_optimization.md",
+      "docs/contracts/schemas/oreflow-cobyqa-v1.schema.json",
+      "docs/contracts/examples/oreflow-cobyqa-v1.json",
     "data/derived/README.md"
   ],
   "primary_environment": ".venv",
