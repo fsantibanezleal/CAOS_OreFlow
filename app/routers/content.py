@@ -27,7 +27,7 @@ def optimize_cobyqa(request: CobyqaRequest) -> dict:
     if not SLOTS.acquire(blocking=False):
         raise HTTPException(status_code=503, detail="The server optimizer is busy. Try again shortly.")
     try:
-        return solve(request.case_id, request.sample_id, request.point, request.weight, operating_contract())
+        return solve(request.case_id, request.sample_id, request.point, request.weight, operating_contract(), strategy=request.strategy)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     finally:

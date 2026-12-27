@@ -27,6 +27,7 @@ def test_sample_attributes_are_fixed_and_real_ore_is_used():
 
 def test_endpoint_reports_exact_engine_results_and_rejects_bad_requests(monkeypatch):
     def fixed_minimize(_objective, start, **_kwargs):
+        _objective(start)
         return SimpleNamespace(x=np.asarray(start), nfev=1, success=True, message="test start")
 
     monkeypatch.setattr(cobyqa, "minimize", fixed_minimize)
@@ -75,3 +76,20 @@ def test_refusal_matches_response_contract(monkeypatch):
     schema = json.loads(Path("docs/contracts/schemas/oreflow-cobyqa-v1.schema.json").read_text(encoding="utf-8"))
     Draft202012Validator(schema).validate(result)
     assert result["status"] == "base_refused"
+
+def test_retained_strategy_rechecks_feasible_incumbent(monkeypatch):
+    def fixed_minimize(_objective, start, **_kwargs):
+        _objective(start)
+        return SimpleNamespace(x=np.asarray(start), nfev=1, success=True, message="test start")
+
+    monkeypatch.setattr(cobyqa, "minimize", fixed_minimize)
+    response = client.post("/api/optimize/cobyqa", json={
+        "case_id": "copper_porphyry_soft", "point": {}, "strategy": "retained"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["strategy"] == "retained"
+    assert data["best"]["feasible"]
+    assert len(data["starts"]) == 8
+    assert all(s["message"].startswith(("coarse:", "fine:")) for s in data["starts"])
+    assert client.post("/api/optimize/cobyqa", json={
+        "case_id": "copper_porphyry_soft", "strategy": "invalid"}).status_code == 422
