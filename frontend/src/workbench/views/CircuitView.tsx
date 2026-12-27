@@ -10,6 +10,7 @@ import type { Trace } from '../../engine/trace';
 import { formatSignificant, formatWithUnit, type Lang } from '../../lib/format';
 import { formulaText, metricLabel, streamName } from '../../lib/i18n';
 import { FlowsheetDiagram, unitName } from '../FlowsheetDiagram';
+import { EquipmentSchematic } from '../EquipmentSchematic';
 
 type StreamRecord = { solids_tph: number; water_tph: number; solids_pct: number; grades: Record<string, number> };
 
@@ -31,6 +32,7 @@ const TEXT = {
 export function CircuitView({ trace, primary, lang, selected, onSelect, linkedSelection = false, linkedCursorPosition }: {
   trace: Trace; primary: { species: string; unit: string }; lang: Lang; selected: string | null; onSelect: (unit: string | null) => void; linkedSelection?: boolean; linkedCursorPosition?: number;
 }) {
+  const [schematic, setSchematic] = useState(true);
   const topology = trace.topology as unknown as TopologyUnit[];
   const streams = trace.streams as unknown as Record<string, StreamRecord>;
   const balance = trace.balance as unknown as { units: Record<string, number> };
@@ -65,11 +67,16 @@ export function CircuitView({ trace, primary, lang, selected, onSelect, linkedSe
       <div className="of-stage">
         {/* U-26, D-22: the hint's strip is reserved at its measured height (two lines on a phone), so the drawing
             never runs under it */}
+        <div className="of-circuit-mode" role="group" aria-label={lang === 'es' ? 'Vista del circuito' : 'Circuit view'}>
+          <button type="button" aria-pressed={!schematic} onClick={() => setSchematic(false)}>{lang === 'es' ? 'Diagrama' : 'Flowsheet'}</button>
+          <button type="button" aria-pressed={schematic} onClick={() => setSchematic(true)}>{lang === 'es' ? 'Equipos 3D' : '3D equipment'}</button>
+        </div>
+        {schematic ? <EquipmentSchematic trace={trace} lang={lang} selected={selected} onSelect={onSelect} /> :
         <OverlayInset.Provider value={unit || linkedSelection ? inset : [inset[0], inset[1], inset[2] + hintStrip, inset[3]]}>
           <FlowsheetDiagram trace={trace} primary={primary} lang={lang} selected={selected} onSelect={onSelect} summary={TEXT.summary[lang]} linkedSelection={linkedSelection} linkedCursorPosition={linkedCursorPosition} />
-        </OverlayInset.Provider>
-        {!unit && !linkedSelection && <p className="of-stage-hint" ref={hintRef}>{TEXT.hint[lang]}</p>}
-        {unit && !linkedSelection && (
+        </OverlayInset.Provider>}
+        {!schematic && !unit && !linkedSelection && <p className="of-stage-hint" ref={hintRef}>{TEXT.hint[lang]}</p>}
+        {unit && !linkedSelection && !schematic && (
           <aside className="of-unit-card" aria-label={unitName(unit.unit, lang)}>
             <div className="of-unit-card-head">
               <h3>{unitName(unit.unit, lang)}</h3>
