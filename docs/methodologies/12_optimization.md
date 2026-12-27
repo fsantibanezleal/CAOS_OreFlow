@@ -198,3 +198,21 @@ The workbench offers SciPy COBYQA as a separate server-side solver. It builds lo
 The GeoMet option fixes measured assay and work-index attributes while retaining an assumed plant. The [SciPy COBYQA documentation](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-cobyqa.html) describes the solver. The [service validation records](../../experiments/beyond_search/results/cobyqa-service-validation-20261216.json) contain two exact-engine workloads. The [local poll study](../design/research/2026-12-16-local-poll-study.md) records a failed endpoint target for the experimental ordering. Its single pilot cannot establish a timing benefit.
 
 The response follows `oreflow.cobyqa/v1`. It records the case, optional sample and source operating-contract digest. A base refusal carries reasons; a completed solve carries per-start results and the selected feasible endpoint when one exists. The schema is in `docs/contracts/schemas/oreflow-cobyqa-v1.schema.json`. The service independently recomputes each final endpoint before returning it.
+
+## Experimental retained-incumbent strategy
+
+The workbench can request `strategy: retained` from the COBYQA endpoint.
+The default `full` strategy remains available. The experimental strategy
+runs coarse solves from every declared start, refines the two highest-ranked
+endpoints and retains the best exact feasible probe. It supports the same
+objective weight and operating contract. Each returned endpoint is evaluated
+again by the circuit engine.
+
+The 84 nonnominal authored variants used weight 1 and recorded 20.49% fewer
+unique evaluations with no endpoint failures against full multistart. The
+12 case families overlap the development cases. This does not establish
+independent plant validation, global optimality or a general speed advantage.
+The earlier coarse-only strategy lost feasible endpoints on eight workloads.
+
+Verification uses `tests/test_cobyqa_service.py` and the paired records in
+`experiments/beyond_search/results/retained-variants-20261216.jsonl`.
