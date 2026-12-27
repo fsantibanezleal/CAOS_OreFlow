@@ -16,6 +16,7 @@ import { flagShort, metricLabel, t, UI } from '../lib/i18n';
 import { OverlayInset, type Inset } from '../components/charts/inset';
 import { ControlList } from './Controls';
 import { FlowsheetDiagram } from './FlowsheetDiagram';
+import { EquipmentSchematic } from './EquipmentSchematic';
 import { SAMPLE_FIXED } from './Rail';
 import { changedInputs, sourceQuery, stateQuery, useWorkbench } from './state';
 import { SourceStatement } from './views/SourceViews';
@@ -27,7 +28,7 @@ import { SEPARATION_CHARTS, separationCharts, type SeparationChart } from './vie
 import { FocusWalkthrough } from './FocusWalkthrough';
 import { GravityResponseEditor } from './GravityResponseEditor';
 
-type Stage = 'flowsheet' | GrindingChart | SeparationChart | 'response' | 'sample-optimizer';
+type Stage = 'equipment' | 'flowsheet' | GrindingChart | SeparationChart | 'response' | 'sample-optimizer';
 
 /** The inputs a first look needs; the advanced set is every input the case's contract declares. */
 const BASIC: Array<keyof OperatingPoint> = ['throughput_tph', 'target_p80_um', 'collector_gpt', 'gravity_bleed', 'deslime_cut_um'];
@@ -98,6 +99,8 @@ export default function FocusWorkbench({ focusMode, loaded, failure, state }: {
   if (trace && accepted) {
     choices.push({ id: 'flowsheet', label: TEXT.flowsheet[lang],
       node: <FlowsheetDiagram trace={trace} primary={primary} lang={lang} selected={selectedUnit} onSelect={selectUnit} summary={TEXT.flowsheetSummary[lang]} /> });
+    choices.push({ id: 'equipment', label: lang === 'es' ? 'Equipos 3D' : '3D equipment',
+      node: <EquipmentSchematic trace={trace} lang={lang} selected={selectedUnit} onSelect={selectUnit} /> });
     const grinding = grindingCharts(trace, sample ? sample.ore : artifact.definition.ore, lang, setCursor);
     for (const [id, node] of Object.entries(grinding)) choices.push({ id: id as Stage, label: GRINDING_CHARTS[id as GrindingChart][lang], node });
     const separation = separationCharts(trace, primary, lang, setCursor);
