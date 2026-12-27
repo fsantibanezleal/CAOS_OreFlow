@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PlantOrbit } from './PlantOrbit';
 import type { Trace } from '../engine/trace';
 import type { TopologyUnit } from '../engine/circuit';
 import { formatWithUnit, type Lang } from '../lib/format';
@@ -73,7 +74,7 @@ function Equipment({ unit, angle }: { unit: string; angle: number }) {
   return <g>{box(-23,-7,43,27)}<path d="M -17 3 H 12" stroke="#b8c7d1" strokeWidth="3" /></g>;
 }
 
-export function EquipmentSchematic({ trace, lang, selected, onSelect }: {
+export function SvgEquipmentSchematic({ trace, lang, selected, onSelect }: {
   trace: Trace; lang: Lang; selected: string | null; onSelect: (unit: string | null) => void;
 }) {
   const [angle, setAngle] = useState(45);
@@ -133,4 +134,10 @@ export function EquipmentSchematic({ trace, lang, selected, onSelect }: {
     </div>}
     <small>{es ? 'Geometría ilustrativa. Seleccione un equipo para inspeccionar sus corrientes.' : 'Illustrative geometry. Select equipment to inspect its streams.'}</small>
   </div>;
+}
+
+export function EquipmentSchematic(props: {
+  trace: Trace; lang: Lang; selected: string | null; onSelect: (unit: string | null) => void;
+}) {
+  return <PlantOrbit {...props} fallback={<SvgEquipmentSchematic {...props} />} />;
 }

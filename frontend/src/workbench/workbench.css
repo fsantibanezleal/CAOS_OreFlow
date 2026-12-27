@@ -866,3 +866,11 @@ input, select, textarea { font: inherit; }
 .of-equipment-controls button { font-size: .75rem; padding: 3px 7px; border: 1px solid #718796; border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
 .of-equipment-controls button:disabled { opacity: .45; cursor: default; }
 .of-equipment-inspector { font-size: .74rem; color: var(--color-fg); border-left: 2px solid #699ca9; padding: 4px 8px; overflow-wrap: anywhere; }
+
+.of-plant-orbit { display: flex; flex-direction: column; min-width: 0; min-height: 0; width: 100%; height: 100%; padding: 38px 10px 8px; gap: 5px; box-sizing: border-box; }
+.of-plant-canvas { position: relative; flex: 1 1 0; min-height: 180px; overflow: hidden; border-radius: 7px; background: radial-gradient(ellipse at 50% 40%, #627d8b33, transparent 70%); }
+.of-plant-canvas canvas { width: 100%; height: 100%; display: block; position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.of-plant-canvas canvas:active { cursor: grabbing; }
+.of-plant-label { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: .65rem; padding: 2px 4px; border: 1px solid transparent; border-radius: 4px; color: var(--color-fg); background: var(--color-surface); cursor: pointer; }
+.of-plant-label[aria-pressed="true"], .of-plant-label:focus-visible { border-color: #699ca9; z-index: 1; }
+.of-plant-orbit small { color: var(--color-fg-subtle); font-size: .7rem; }
