@@ -12,6 +12,7 @@ type Result = { schema: string; status: 'feasible' | 'infeasible' | 'base_refuse
 export function CobyqaPanel({ caseId, sampleId, point, weight, lang, contract }: {
   caseId: string; sampleId?: string; point: OperatingPoint; weight: number; lang: Lang; contract: OperatingContract;
 }) {
+  const [strategy, setStrategy] = useState<'full' | 'retained'>('full');
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -22,7 +23,7 @@ export function CobyqaPanel({ caseId, sampleId, point, weight, lang, contract }:
     request.current?.abort();
     setResult(null); setError(''); setBusy(false);
     return () => request.current?.abort();
-  }, [caseId, sampleId, pointKey, weight]);
+  }, [caseId, sampleId, pointKey, weight, strategy]);
   const run = async () => {
     request.current?.abort();
     const controller = new AbortController();
@@ -30,7 +31,7 @@ export function CobyqaPanel({ caseId, sampleId, point, weight, lang, contract }:
     setBusy(true); setError(''); setResult(null);
     try {
       const response = await fetch('/api/optimize/cobyqa', { method: 'POST', signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ case_id: caseId, sample_id: sampleId, point, weight }) });
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ case_id: caseId, sample_id: sampleId, point, weight, strategy }) });
       if (!response.ok) throw new Error(response.status === 503
         ? (es ? 'El servidor está ocupado. Intente de nuevo.' : 'The server is busy. Try again shortly.')
         : (es ? `Error del servidor (${response.status}).` : `Server request failed (${response.status}).`));
@@ -54,6 +55,11 @@ export function CobyqaPanel({ caseId, sampleId, point, weight, lang, contract }:
     <p className="of-note">{es ? 'Optimización cuadrática con restricciones en el servidor. Cada resultado se evalúa con el motor exacto.'
       : 'Constrained quadratic optimization on the server. Each endpoint is evaluated with the exact engine.'}</p>
     <p className="of-note">{es ? 'Dejar de esperar no interrumpe el cálculo del servidor.' : 'Stopping the wait does not interrupt the server calculation.'}</p>
+    <label className="of-note">{es ? 'Estrategia' : 'Strategy'} <select value={strategy} disabled={busy} onChange={e => setStrategy(e.target.value as 'full' | 'retained')}>
+      <option value="full">{es ? 'Multinicio completo' : 'Full multistart'}</option>
+      <option value="retained">{es ? 'Incumbentes retenidos (experimental)' : 'Retained incumbents (experimental)'}</option>
+    </select></label>
+    {strategy === 'retained' && <p className="of-note">{es ? 'Busca reducir evaluaciones. La comparación publicada cubre variantes de autor y peso 1. No garantiza optimalidad global.' : 'Designed to reduce evaluations. The recorded comparison covers authored variants at weight 1. Global optimality is not guaranteed.'}</p>}
     {busy ? <div className="of-actions"><span role="status">{es ? 'Calculando en el servidor' : 'Computing on the server'}</span>
       <button className="of-revert" type="button" onClick={cancel}>{es ? 'Dejar de esperar' : 'Stop waiting'}</button></div>
       : <button className="of-run" type="button" onClick={run}>{es ? 'Ejecutar COBYQA' : 'Run COBYQA'}</button>}
