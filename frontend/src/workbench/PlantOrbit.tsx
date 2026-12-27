@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { usePausedViz } from '@fasl-work/caos-app-shell';
 import type { Trace } from '../engine/trace';
 import type { TopologyUnit } from '../engine/circuit';
 import { type Lang, formatWithUnit } from '../lib/format';
@@ -50,16 +51,18 @@ function program(gl: WebGLRenderingContext) {
 export function PlantOrbit({ trace, lang, selected, onSelect, fallback }: Props & { fallback: React.ReactNode }) {
   const canvas=useRef<HTMLCanvasElement>(null), host=useRef<HTMLDivElement>(null);
   const camera=useRef<Camera>({...INITIAL_CAMERA}), pan=useRef<V3>([0,0,0]);
-  const moving=useRef(true), drag=useRef<{x:number;y:number;pan:boolean;moved:boolean}|null>(null);
+  const moving=useRef(false), drag=useRef<{x:number;y:number;pan:boolean;moved:boolean}|null>(null);
   const projected=useRef<Array<{id:string;x:number;y:number}>>([]);
-  const [motion,setMotion]=useState(()=>typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches), [failed,setFailed]=useState(false);
+  const [motion,setMotion]=useState(false), [failed,setFailed]=useState(false);
+  const drawRef=useRef<((dt:number)=>void)|null>(null);
+  const viz=usePausedViz(dt=>{drawRef.current?.(dt);return moving.current;},{loop:true});
   const [angle,setAngle]=useState(0);
   const topology=trace.topology as TopologyUnit[];
   const streams=trace.streams as Record<string,{solids_tph:number}>;
   const mesh=useMemo(()=>plantMesh(topology,trace.concentrates as string[],trace.tails as string[],
     Object.fromEntries(Object.entries(streams).map(([k,v])=>[k,v.solids_tph]))),[topology,trace,streams]);
   const es=lang==='es';
-  useEffect(()=>{ moving.current=motion; },[motion]);
+  useEffect(()=>{ moving.current=motion;viz.play(); },[motion,viz.play]);
   useEffect(()=>{
     const c=canvas.current, container=host.current;
     if(!c || !container) return;
@@ -77,11 +80,10 @@ export function PlantOrbit({ trace, lang, selected, onSelect, fallback }: Props 
       gl.bindBuffer(gl.ARRAY_BUFFER,b);
       attrs.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12);});
     };
-    let frame=0, elapsed=0, last=0, stopped=false;
-    const draw=(now:number)=>{
+    let elapsed=0, stopped=false;
+    const draw=(dt:number)=>{
       if(stopped) return;
-      if(last && moving.current) elapsed+=Math.min(.05,(now-last)/1000);
-      last=now;
+      if(moving.current) elapsed+=Math.min(.05,dt/1000);
       const rect=c.getBoundingClientRect(), ratio=Math.min(2,window.devicePixelRatio||1);
       const w=Math.max(1,Math.round(rect.width*ratio)), h=Math.max(1,Math.round(rect.height*ratio));
       if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
@@ -113,24 +115,25 @@ export function PlantOrbit({ trace, lang, selected, onSelect, fallback }: Props 
         const pos=projected.current.find(n=>n.id===el.dataset.plantLabel);
         if(pos){el.style.left=pos.x+'px';el.style.top=(pos.y+12)+'px';}
       });
-      frame=requestAnimationFrame(draw);
     };
-    frame=requestAnimationFrame(draw);
-    const wheel=(e:WheelEvent)=>{e.preventDefault();camera.current.zoom=clamp(camera.current.zoom*Math.exp(-e.deltaY*.001),.45,5);};
-    const lost=(e:Event)=>{e.preventDefault();stopped=true;cancelAnimationFrame(frame);setFailed(true);};
+    drawRef.current=draw;
+    draw(0);
+    const resize=new ResizeObserver(()=>draw(0));resize.observe(container);
+    const wheel=(e:WheelEvent)=>{e.preventDefault();camera.current.zoom=clamp(camera.current.zoom*Math.exp(-e.deltaY*.001),.45,5);viz.play();}; // not-engine: camera zoom scaling
+    const lost=(e:Event)=>{e.preventDefault();stopped=true;setFailed(true);};
     c.addEventListener('wheel',wheel,{passive:false});c.addEventListener('webglcontextlost',lost);
-    return ()=>{stopped=true;cancelAnimationFrame(frame);c.removeEventListener('wheel',wheel);
+    return ()=>{stopped=true;drawRef.current=null;resize.disconnect();c.removeEventListener('wheel',wheel);
       c.removeEventListener('webglcontextlost',lost);gl.deleteBuffer(buffer);gl.deleteBuffer(particles);gl.deleteProgram(p);};
-  },[mesh,failed]);
-  const reset=()=>{camera.current={...INITIAL_CAMERA};pan.current=[0,0,0];setAngle(0);};
+  },[mesh,failed,viz.play]);
+  const reset=()=>{camera.current={...INITIAL_CAMERA};pan.current=[0,0,0];setAngle(0);viz.play();};
   if(failed) return <>{fallback}</>;
   return <div className="of-plant-orbit">
     <div className="of-equipment-controls">
       <button type="button" onClick={reset}>{es?'Restablecer cámara':'Reset camera'}</button>
-      <button type="button" onClick={()=>{camera.current.zoom=clamp(camera.current.zoom*1.3,.45,5);}}>+</button>
-      <button type="button" onClick={()=>{camera.current.zoom=clamp(camera.current.zoom/1.3,.45,5);}}>−</button>
+      <button type="button" onClick={()=>{camera.current.zoom=clamp(camera.current.zoom*1.3,.45,5);viz.play();}}>+</button>
+      <button type="button" onClick={()=>{camera.current.zoom=clamp(camera.current.zoom/1.3,.45,5);viz.play();}}>−</button>
       <label>{es?'Giro':'Orbit'} <input type="range" min="-180" max="180" value={angle}
-        onChange={e=>{const a=Number(e.target.value);setAngle(a);camera.current.yaw=INITIAL_CAMERA.yaw+a*Math.PI/180;}} /></label>
+        onChange={e=>{const a=Number(e.target.value);setAngle(a);camera.current.yaw=INITIAL_CAMERA.yaw+a*Math.PI/180;viz.play();}} /></label>
       <label><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)} /> {es?'Flujo':'Flow'}</label>
     </div>
     <div className="of-plant-canvas" ref={host}>
@@ -149,6 +152,7 @@ export function PlantOrbit({ trace, lang, selected, onSelect, fallback }: Props 
             setAngle(Math.round((((camera.current.yaw-INITIAL_CAMERA.yaw)*180/Math.PI+540)%360)-180));
           }
           drag.current={...d,x:e.clientX,y:e.clientY};
+          viz.play();
         }}
         onPointerUp={e=>{
           const d=drag.current;drag.current=null;if(!d||d.moved)return;
@@ -162,6 +166,7 @@ export function PlantOrbit({ trace, lang, selected, onSelect, fallback }: Props 
           e.preventDefault();
           if(e.key==='ArrowLeft'||e.key==='ArrowRight')camera.current.yaw+=e.key==='ArrowLeft'?-.1:.1;
           else camera.current.pitch=clamp(camera.current.pitch+(e.key==='ArrowUp'?.1:-.1),.08,1.48);
+          viz.play();
         }} />
       {mesh.units.map(n=><button key={n.id} data-plant-label={n.id} className="of-plant-label"
         type="button" aria-pressed={selected===n.id} onClick={()=>onSelect(selected===n.id?null:n.id)}>{unitName(n.id,lang)}</button>)}
