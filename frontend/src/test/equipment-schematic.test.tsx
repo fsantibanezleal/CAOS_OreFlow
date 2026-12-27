@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { EquipmentSchematic } from '../workbench/EquipmentSchematic';
+import { SvgEquipmentSchematic } from '../workbench/EquipmentSchematic';
 import type { Trace } from '../engine/trace';
 
 describe('equipment schematic', () => {
@@ -16,7 +16,7 @@ describe('equipment schematic', () => {
         ground: { solids_tph: 640 }, overflow: { solids_tph: 640 } },
       metrics: {}, metric_units: {}, flags: [],
     } as unknown as Trace;
-    const html = renderToStaticMarkup(<EquipmentSchematic trace={trace} lang="en" selected={null} onSelect={() => {}} />);
+    const html = renderToStaticMarkup(<SvgEquipmentSchematic trace={trace} lang="en" selected={null} onSelect={() => {}} />);
     expect(html).toContain('Equipment schematic');
     expect(html).toContain('aria-label="Crusher"');
     expect(html).toContain('aria-label="Ball mill"');

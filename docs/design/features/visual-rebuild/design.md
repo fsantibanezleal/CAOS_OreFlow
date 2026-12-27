@@ -13,7 +13,11 @@ Risks: the shared shell's mobile header can occupy two rows; hardcoded colors re
 The circuit view and Focus instrument selector offer a dimensional equipment
 schematic based on the current trace topology. Select a unit to inspect its
 inlet and outlet solids flows, then use Inspect equipment for a closer view.
-The angle control changes the illustrative projection. Flow animation follows
+The WebGL view renders depth-tested equipment meshes and connected pipes from
+the active case topology. Drag to orbit, scroll to zoom, and shift-drag or
+right-drag to pan. Arrow keys rotate the view. Camera reset and angle controls
+provide repeatable views. The flowsheet is available as a non-WebGL fallback.
+Flow animation follows
 the trace direction and scales its visual speed with solids throughput.
 The equipment shapes are illustrative and do not represent plant dimensions.
 The flowsheet remains available for stream labels and balance diagnostics.
