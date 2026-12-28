@@ -36,6 +36,12 @@ Neither establishes superiority over every available solver, independent plant
 performance, or transfer to a different circuit. Earlier rejected methods and
 their results remain in `experiments/beyond_search/results`.
 
+The totals above include workloads without a feasible endpoint. In the
+[adversarial comparison](adversarial-solver-study.md), only 17 of the 52 GeoMet
+inputs had a feasible baseline. Across those 17, retained search used 48.0% more
+cached states than the cheapest quality-qualified baseline. The earlier
+full-COBYQA comparison does not establish a general cost advantage.
+
 ## Reproduce
 
 Run `benchmark_retained_geomet.py --out <external-checkpoint> --workers 4`
