@@ -59,7 +59,7 @@ export function CobyqaPanel({ caseId, sampleId, point, weight, lang, contract }:
       <option value="full">{es ? 'Multinicio completo' : 'Full multistart'}</option>
       <option value="retained">{es ? 'Incumbentes retenidos (experimental)' : 'Retained incumbents (experimental)'}</option>
     </select></label>
-    {strategy === 'retained' && <p className="of-note">{es ? 'Busca reducir evaluaciones. La comparación publicada cubre variantes de autor y peso 1. No garantiza optimalidad global.' : 'Designed to reduce evaluations. The recorded comparison covers authored variants at weight 1. Global optimality is not guaranteed.'}</p>}
+    {strategy === 'retained' && <p className="of-note">{es ? 'En pruebas exploratorias con peso 1, usó 20,5 % menos evaluaciones en variantes de autor y 15,7 % menos en 52 muestras GeoMet. Las muestras usan una planta supuesta. No garantiza optimalidad global.' : 'Exploratory tests at weight 1 used 20.5% fewer evaluations on authored variants and 15.7% fewer on 52 GeoMet samples. The samples use an assumed plant. Global optimality is not guaranteed.'}</p>}
     {busy ? <div className="of-actions"><span role="status">{es ? 'Calculando en el servidor' : 'Computing on the server'}</span>
       <button className="of-revert" type="button" onClick={cancel}>{es ? 'Dejar de esperar' : 'Stop waiting'}</button></div>
       : <button className="of-run" type="button" onClick={run}>{es ? 'Ejecutar COBYQA' : 'Run COBYQA'}</button>}

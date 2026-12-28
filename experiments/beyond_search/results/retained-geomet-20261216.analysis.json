@@ -1,0 +1,21 @@
+{
+  "schema": "oreflow.retained-geomet-analysis/v1",
+  "samples": 52,
+  "calls": {
+    "full": 12564,
+    "retained": 10589
+  },
+  "summed_worker_seconds": {
+    "full": 827.1705089999887,
+    "retained": 707.9892065000895
+  },
+  "call_saving": 0.15719516077682272,
+  "quality_failures": [],
+  "invalid_endpoints": [],
+  "passes_exploratory_gate": true,
+  "independence": "exposed GeoMet inputs in one assumed plant; no measured recovery objective",
+  "source_identities": [
+    "8a35d2ed979cec1c4ec7d399a19902945d1500409270286bd7e1d7af467eb4a9",
+    "f3928912374dd129b537b74635c3072f5fcef1bc34e790b12371b555942495f4"
+  ]
+}
