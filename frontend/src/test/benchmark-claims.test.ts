@@ -383,15 +383,15 @@ describe('the Benchmark page says what the records hold', () => {
     expect(worst).toBeLessThan(1e-4);
     const text = ENGINE_BENCHMARK.OPTIMIZATION.paragraphs.map(p => p.en).join(' ');
     expect(text).toMatch(/26,367 cached trials versus 22,487 without screening, 17\.3% more/);
-    expect(text).toMatch(/Of 79,034 candidates, 19 were rejected by the guard and 48,268 by the uncertainty interval; 5,811 were proposed to the engine and 901 improved/);
+    expect(text).toMatch(/Of 79,035 candidates, 19 were rejected by the guard and 48,266 by the uncertainty interval; 5,811 were proposed to the engine and 901 improved/);
     expect(text).toMatch(/0\.66 points across the 68 of 72 variants with evaluated proposals/);
     expect(text).toMatch(/exclude the later weight path, uncached audits, model fitting\/loading and inference/);
     expect(text).toMatch(/same terminal outcome in 65 variants: 63 identical feasible decisions and two matching infeasible outcomes\. Seven of the 70 feasible pairs selected different decisions; recovered metal differed by at most 0\.017%, and the decisions were one to five mesh steps apart\. Five favoured the unscreened result and two the screened result/);
     expect(text).toMatch(/spends 0 to 42% less energy per tonne and 0 to 29% less metal/);
     expect(text).toMatch(/beyond 0\.01%, the mesh's resolution/);
     const spanish = ENGINE_BENCHMARK.OPTIMIZATION.paragraphs.map(p => p.es).join(' ');
-    expect(spanish).toContain('79.034 candidatos');
-    expect(spanish).toContain('incertidumbre 48.268');
+    expect(spanish).toContain('79.035 candidatos');
+    expect(spanish).toContain('incertidumbre 48.266');
     expect(spanish).toContain('68 de 72 variantes');
     expect(spanish).toContain('de 0 a 42% menos energía');
     expect(spanish).toContain('de 0 a 29% menos metal');
