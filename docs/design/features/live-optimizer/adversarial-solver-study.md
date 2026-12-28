@@ -37,6 +37,30 @@ contention and OMADS file I/O affect it. These timings cannot establish isolated
 latency or production end-to-end speed. The saved state count is not a count of
 every simulator entry. The comparison is not a sealed independent plant test.
 
+## Results
+
+The comparison completed 76 workloads. Forty had a feasible baseline and a
+quality-qualified retained endpoint. On those workloads, retained search used
+8,072 cached states versus 6,130 for the cheapest quality-qualified baseline,
+31.68% more. The authored subset had 23 comparable workloads and used 4,651
+versus 3,818 states. The GeoMet subset had 17 and used 3,421 versus 2,312.
+The authored case-cluster 95% interval for the proportional saving was
+[-42.60%, -4.38%]. The proposed cost reduction did not pass the criterion.
+
+No arm found a feasible endpoint on the other 36 workloads. A subsequent
+diagnostic used scrambled Sobol points and two seeded differential-evolution
+searches to minimize constraint violation, with a 600-state cap per workload.
+It found no feasible point in 21,413 distinct cached states. This search cannot
+prove infeasibility. Those workloads remain unresolved and are excluded from
+the cost comparison. The diagnostic was designed after observing the original
+results and does not alter the matched comparison.
+
+The earlier comparison with full COBYQA alone included workloads without
+feasible endpoints. Its lower call count cannot establish superiority over
+quality-qualified competing solvers. The retained strategy remains an
+experimental option. Its result is recorded in
+`experiments/beyond_search/results/adversarial-20261228.analysis.json`.
+
 ## Reproduction
 
 Use the pinned notebook environment and an isolated OMADS 2612.1 installation.

@@ -1,0 +1,722 @@
+{
+  "schema": "oreflow.adversarial-comparison/v1",
+  "authored": {
+    "workloads": 23,
+    "candidate_calls": 4651,
+    "oracle_calls": 3818,
+    "saving": -0.21817705605028803,
+    "quality_failures": []
+  },
+  "geomet": {
+    "workloads": 17,
+    "candidate_calls": 3421,
+    "oracle_calls": 2312,
+    "saving": -0.4796712802768166,
+    "quality_failures": []
+  },
+  "authored_case_cluster_ci95": [
+    -0.4260095909114103,
+    -0.043814883208076784
+  ],
+  "all": {
+    "workloads": 40,
+    "candidate_calls": 8072,
+    "oracle_calls": 6130,
+    "saving": -0.31680261011419253,
+    "quality_failures": []
+  },
+  "exploratory_gate_passed": false,
+  "arm_statistics": {
+    "cobyla": {
+      "calls": 11041,
+      "summed_worker_seconds": 3582.7437910001026,
+      "median_seconds": 26.111186900001485,
+      "p95_seconds": 137.70495459999802,
+      "no_feasible_endpoint": 36,
+      "capped": 0
+    },
+    "cobyqa": {
+      "calls": 18577,
+      "summed_worker_seconds": 4946.21048639997,
+      "median_seconds": 51.06184715000563,
+      "p95_seconds": 147.53258639998967,
+      "no_feasible_endpoint": 36,
+      "capped": 0
+    },
+    "gps": {
+      "calls": 16708,
+      "summed_worker_seconds": 4928.247936400003,
+      "median_seconds": 39.117629949978436,
+      "p95_seconds": 238.4470319250031,
+      "no_feasible_endpoint": 36,
+      "capped": 0
+    },
+    "omads/20261212": {
+      "calls": 28114,
+      "summed_worker_seconds": 7766.154511599976,
+      "median_seconds": 75.52833469999314,
+      "p95_seconds": 232.2767336499819,
+      "no_feasible_endpoint": 36,
+      "capped": 0
+    },
+    "omads/20261213": {
+      "calls": 25276,
+      "summed_worker_seconds": 6753.210618099867,
+      "median_seconds": 67.40637830001651,
+      "p95_seconds": 224.32744820001244,
+      "no_feasible_endpoint": 36,
+      "capped": 0
+    },
+    "omads/20261214": {
+      "calls": 33824,
+      "summed_worker_seconds": 8992.8524624001,
+      "median_seconds": 102.28135609999299,
+      "p95_seconds": 253.16750985001272,
+      "no_feasible_endpoint": 36,
+      "capped": 0
+    },
+    "omads/20261215": {
+      "calls": 24325,
+      "summed_worker_seconds": 6756.267793199833,
+      "median_seconds": 64.25796789999004,
+      "p95_seconds": 220.86860557499313,
+      "no_feasible_endpoint": 36,
+      "capped": 0
+    },
+    "omads/20261216": {
+      "calls": 30580,
+      "summed_worker_seconds": 8323.105003499979,
+      "median_seconds": 89.22266769999987,
+      "p95_seconds": 255.35199787499732,
+      "no_feasible_endpoint": 36,
+      "capped": 0
+    },
+    "retained": {
+      "calls": 15298,
+      "summed_worker_seconds": 3988.689469400182,
+      "median_seconds": 42.09949875000166,
+      "p95_seconds": 115.29388590000599,
+      "no_feasible_endpoint": 36,
+      "capped": 0
+    }
+  },
+  "inventory": 76,
+  "no_feasible_baseline": [
+    "authored/iron_magnetite_fine/harder_ore",
+    "geomet/lct-11",
+    "geomet/lct-12",
+    "geomet/lct-17",
+    "geomet/lct-18",
+    "geomet/lct-19",
+    "geomet/lct-20",
+    "geomet/lct-21",
+    "geomet/lct-22",
+    "geomet/lct-23",
+    "geomet/lct-24",
+    "geomet/lct-25",
+    "geomet/lct-26",
+    "geomet/lct-27",
+    "geomet/lct-30",
+    "geomet/lct-31",
+    "geomet/lct-32",
+    "geomet/lct-33",
+    "geomet/lct-38",
+    "geomet/lct-4",
+    "geomet/lct-41",
+    "geomet/lct-42",
+    "geomet/lct-43",
+    "geomet/lct-44",
+    "geomet/lct-45",
+    "geomet/lct-46",
+    "geomet/lct-47",
+    "geomet/lct-48",
+    "geomet/lct-49",
+    "geomet/lct-5",
+    "geomet/lct-51",
+    "geomet/lct-52",
+    "geomet/lct-53",
+    "geomet/lct-6",
+    "geomet/lct-8",
+    "geomet/lct-9"
+  ],
+  "all_quality_failures": [],
+  "baseline_policy": "cheapest quality-qualified arm or OMADS seed per workload, against best feasible baseline objective",
+  "details": [
+    {
+      "id": "authored/copper_molybdenum/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 211,
+      "baseline_calls": 178,
+      "baseline": "cobyla",
+      "best_objective": 1.0395473404942905,
+      "candidate_objective": 1.039547114969901
+    },
+    {
+      "id": "authored/copper_molybdenum/nominal",
+      "quality_failure": false,
+      "candidate_calls": 220,
+      "baseline_calls": 153,
+      "baseline": "cobyla",
+      "best_objective": 1.0488168016654613,
+      "candidate_objective": 1.0488168016654618
+    },
+    {
+      "id": "authored/copper_oxide/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 168,
+      "baseline_calls": 166,
+      "baseline": "cobyla",
+      "best_objective": 1.0145791232454233,
+      "candidate_objective": 1.0145788933324913
+    },
+    {
+      "id": "authored/copper_oxide/nominal",
+      "quality_failure": false,
+      "candidate_calls": 250,
+      "baseline_calls": 272,
+      "baseline": "cobyla",
+      "best_objective": 1.080658799767569,
+      "candidate_objective": 1.0806585313038346
+    },
+    {
+      "id": "authored/copper_porphyry_hard/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 183,
+      "baseline_calls": 142,
+      "baseline": "cobyla",
+      "best_objective": 1.041198067825959,
+      "candidate_objective": 1.0411977606381073
+    },
+    {
+      "id": "authored/copper_porphyry_hard/nominal",
+      "quality_failure": false,
+      "candidate_calls": 202,
+      "baseline_calls": 157,
+      "baseline": "cobyla",
+      "best_objective": 1.0304591782613206,
+      "candidate_objective": 1.0304590285527728
+    },
+    {
+      "id": "authored/copper_porphyry_soft/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 207,
+      "baseline_calls": 140,
+      "baseline": "cobyla",
+      "best_objective": 1.0445404282648516,
+      "candidate_objective": 1.0445404282648518
+    },
+    {
+      "id": "authored/copper_porphyry_soft/nominal",
+      "quality_failure": false,
+      "candidate_calls": 263,
+      "baseline_calls": 130,
+      "baseline": "cobyla",
+      "best_objective": 1.057462616712266,
+      "candidate_objective": 1.0574626167122663
+    },
+    {
+      "id": "authored/gold_free_milling/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 204,
+      "baseline_calls": 149,
+      "baseline": "cobyla",
+      "best_objective": 1.0159642414900356,
+      "candidate_objective": 1.0159642414900354
+    },
+    {
+      "id": "authored/gold_free_milling/nominal",
+      "quality_failure": false,
+      "candidate_calls": 243,
+      "baseline_calls": 146,
+      "baseline": "cobyla",
+      "best_objective": 1.0184656165174064,
+      "candidate_objective": 1.0184656165174064
+    },
+    {
+      "id": "authored/iron_magnetite_fine/harder_ore",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "authored/iron_magnetite_fine/nominal",
+      "quality_failure": false,
+      "candidate_calls": 41,
+      "baseline_calls": 27,
+      "baseline": "cobyla",
+      "best_objective": 1.0033384139105943,
+      "candidate_objective": 1.0033380242013992
+    },
+    {
+      "id": "authored/low_grade_copper/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 186,
+      "baseline_calls": 131,
+      "baseline": "cobyla",
+      "best_objective": 1.0369914971778402,
+      "candidate_objective": 1.0369914529759097
+    },
+    {
+      "id": "authored/low_grade_copper/nominal",
+      "quality_failure": false,
+      "candidate_calls": 223,
+      "baseline_calls": 146,
+      "baseline": "cobyla",
+      "best_objective": 1.060578300185008,
+      "candidate_objective": 1.0605782432986206
+    },
+    {
+      "id": "authored/mixed_ore_high_clay/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 156,
+      "baseline_calls": 137,
+      "baseline": "cobyla",
+      "best_objective": 1.0120234450887406,
+      "candidate_objective": 1.012023442911666
+    },
+    {
+      "id": "authored/mixed_ore_high_clay/nominal",
+      "quality_failure": false,
+      "candidate_calls": 179,
+      "baseline_calls": 223,
+      "baseline": "cobyqa",
+      "best_objective": 1.013114984172309,
+      "candidate_objective": 1.0131149839041884
+    },
+    {
+      "id": "authored/nickel_sulphide/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 215,
+      "baseline_calls": 266,
+      "baseline": "cobyqa",
+      "best_objective": 1.0193840660739493,
+      "candidate_objective": 1.0193840658347437
+    },
+    {
+      "id": "authored/nickel_sulphide/nominal",
+      "quality_failure": false,
+      "candidate_calls": 192,
+      "baseline_calls": 254,
+      "baseline": "cobyqa",
+      "best_objective": 1.0237377810385992,
+      "candidate_objective": 1.0237377810385806
+    },
+    {
+      "id": "authored/phosphate_clay/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 188,
+      "baseline_calls": 148,
+      "baseline": "cobyla",
+      "best_objective": 1.0421285564864256,
+      "candidate_objective": 1.0421285564864256
+    },
+    {
+      "id": "authored/phosphate_clay/nominal",
+      "quality_failure": false,
+      "candidate_calls": 227,
+      "baseline_calls": 263,
+      "baseline": "cobyqa",
+      "best_objective": 1.031954962295994,
+      "candidate_objective": 1.0319549622959936
+    },
+    {
+      "id": "authored/refractory_gold/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 190,
+      "baseline_calls": 125,
+      "baseline": "cobyla",
+      "best_objective": 1.038899367117594,
+      "candidate_objective": 1.038898934596263
+    },
+    {
+      "id": "authored/refractory_gold/nominal",
+      "quality_failure": false,
+      "candidate_calls": 262,
+      "baseline_calls": 133,
+      "baseline": "cobyla",
+      "best_objective": 1.0510565323443584,
+      "candidate_objective": 1.051056532344358
+    },
+    {
+      "id": "authored/zinc_sulfide/harder_ore",
+      "quality_failure": false,
+      "candidate_calls": 204,
+      "baseline_calls": 154,
+      "baseline": "cobyla",
+      "best_objective": 1.0364765074527362,
+      "candidate_objective": 1.036476201814782
+    },
+    {
+      "id": "authored/zinc_sulfide/nominal",
+      "quality_failure": false,
+      "candidate_calls": 237,
+      "baseline_calls": 178,
+      "baseline": "cobyla",
+      "best_objective": 1.0760585833453618,
+      "candidate_objective": 1.0760566887368286
+    },
+    {
+      "id": "geomet/lct-10",
+      "quality_failure": false,
+      "candidate_calls": 188,
+      "baseline_calls": 132,
+      "baseline": "cobyla",
+      "best_objective": 1.066919000983404,
+      "candidate_objective": 1.0669190009834035
+    },
+    {
+      "id": "geomet/lct-11",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-12",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-13",
+      "quality_failure": false,
+      "candidate_calls": 193,
+      "baseline_calls": 135,
+      "baseline": "cobyla",
+      "best_objective": 1.0900449116599695,
+      "candidate_objective": 1.090044911659968
+    },
+    {
+      "id": "geomet/lct-14",
+      "quality_failure": false,
+      "candidate_calls": 235,
+      "baseline_calls": 165,
+      "baseline": "cobyla",
+      "best_objective": 0.9532379286849975,
+      "candidate_objective": 0.9532376429359265
+    },
+    {
+      "id": "geomet/lct-15",
+      "quality_failure": false,
+      "candidate_calls": 206,
+      "baseline_calls": 133,
+      "baseline": "cobyla",
+      "best_objective": 1.0775557057016927,
+      "candidate_objective": 1.077555705701692
+    },
+    {
+      "id": "geomet/lct-16",
+      "quality_failure": false,
+      "candidate_calls": 188,
+      "baseline_calls": 123,
+      "baseline": "cobyla",
+      "best_objective": 1.070372429564758,
+      "candidate_objective": 1.0703723367396147
+    },
+    {
+      "id": "geomet/lct-17",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-18",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-19",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-2",
+      "quality_failure": false,
+      "candidate_calls": 190,
+      "baseline_calls": 130,
+      "baseline": "cobyla",
+      "best_objective": 1.0772562644172374,
+      "candidate_objective": 1.0772562644172374
+    },
+    {
+      "id": "geomet/lct-20",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-21",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-22",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-23",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-24",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-25",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-26",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-27",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-28",
+      "quality_failure": false,
+      "candidate_calls": 209,
+      "baseline_calls": 132,
+      "baseline": "cobyla",
+      "best_objective": 1.0796538788175625,
+      "candidate_objective": 1.079653878817562
+    },
+    {
+      "id": "geomet/lct-3",
+      "quality_failure": false,
+      "candidate_calls": 192,
+      "baseline_calls": 136,
+      "baseline": "cobyla",
+      "best_objective": 1.0786593354277092,
+      "candidate_objective": 1.0786593354277092
+    },
+    {
+      "id": "geomet/lct-30",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-31",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-32",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-33",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-34",
+      "quality_failure": false,
+      "candidate_calls": 189,
+      "baseline_calls": 131,
+      "baseline": "cobyla",
+      "best_objective": 1.0638691188317622,
+      "candidate_objective": 1.063869118831762
+    },
+    {
+      "id": "geomet/lct-35",
+      "quality_failure": false,
+      "candidate_calls": 200,
+      "baseline_calls": 132,
+      "baseline": "cobyla",
+      "best_objective": 1.0672202999263576,
+      "candidate_objective": 1.0672202999263576
+    },
+    {
+      "id": "geomet/lct-36",
+      "quality_failure": false,
+      "candidate_calls": 220,
+      "baseline_calls": 130,
+      "baseline": "cobyla",
+      "best_objective": 1.075897418289041,
+      "candidate_objective": 1.0758972175284056
+    },
+    {
+      "id": "geomet/lct-37",
+      "quality_failure": false,
+      "candidate_calls": 216,
+      "baseline_calls": 139,
+      "baseline": "cobyla",
+      "best_objective": 1.0758570251566664,
+      "candidate_objective": 1.0758568107773332
+    },
+    {
+      "id": "geomet/lct-38",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-39",
+      "quality_failure": false,
+      "candidate_calls": 200,
+      "baseline_calls": 128,
+      "baseline": "cobyla",
+      "best_objective": 1.0774407179836538,
+      "candidate_objective": 1.0774407179836538
+    },
+    {
+      "id": "geomet/lct-4",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-40",
+      "quality_failure": false,
+      "candidate_calls": 206,
+      "baseline_calls": 130,
+      "baseline": "cobyla",
+      "best_objective": 1.078494141110921,
+      "candidate_objective": 1.078494032379475
+    },
+    {
+      "id": "geomet/lct-41",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-42",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-43",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-44",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-45",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-46",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-47",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-48",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-49",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-5",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-50",
+      "quality_failure": false,
+      "candidate_calls": 209,
+      "baseline_calls": 134,
+      "baseline": "cobyla",
+      "best_objective": 1.0714102421634613,
+      "candidate_objective": 1.071410242163461
+    },
+    {
+      "id": "geomet/lct-51",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-52",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-53",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-54",
+      "quality_failure": false,
+      "candidate_calls": 191,
+      "baseline_calls": 143,
+      "baseline": "cobyla",
+      "best_objective": 1.0809667511532597,
+      "candidate_objective": 1.0809667511532597
+    },
+    {
+      "id": "geomet/lct-6",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-7",
+      "quality_failure": false,
+      "candidate_calls": 189,
+      "baseline_calls": 159,
+      "baseline": "cobyla",
+      "best_objective": 1.0737633249397205,
+      "candidate_objective": 1.0737633249397205
+    },
+    {
+      "id": "geomet/lct-8",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    },
+    {
+      "id": "geomet/lct-9",
+      "quality_failure": false,
+      "reason": "no feasible baseline",
+      "candidate_status": "no_feasible_endpoint"
+    }
+  ]
+}

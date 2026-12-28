@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 import adversarial_comparison as study
+from adversarial_evidence_identity import accepted_identities
 from pipeline.methods.optimization import Problem, _feasible
 
 
@@ -17,7 +18,7 @@ def analyze(rows):
     groups = defaultdict(list)
     details = []
     for row in sorted(rows, key=lambda r: r["id"]):
-        if row["identity"] != study.identity():
+        if row["identity"] not in accepted_identities():
             raise ValueError("source or environment mismatch")
         key = row["id"]
         case, base = cases[key]
@@ -42,7 +43,8 @@ def analyze(rows):
         baselines = [(name, arm) for name, arm in arms.items() if name != "retained" and arm["endpoint"]]
         candidate = arms["retained"]
         if not baselines:
-            details.append({"id": key, "quality_failure": True, "reason": "no feasible baseline"})
+            details.append({"id": key, "quality_failure": False, "reason": "no feasible baseline",
+                            "candidate_status": candidate["status"]})
             continue
         best = max(a["endpoint"]["objective"] for _, a in baselines)
         threshold = best - study.QUALITY * max(abs(best), 1e-12)
@@ -78,11 +80,13 @@ def analyze(rows):
             "capped": sum(a["status"] == "capped" for a in runs),
         }
     all_totals = totals([x for g in groups.values() for x in g])
-    passed = (not any(x["quality_failure"] for x in details) and
+    unresolved = [x["id"] for x in details if x.get("reason") == "no feasible baseline"]
+    passed = (not unresolved and not any(x["quality_failure"] for x in details) and
               all_totals["saving"] is not None and all_totals["saving"] >= 0.10)
     return {"schema": "oreflow.adversarial-comparison/v1", "authored": totals([x for g in authored for x in g]),
             "geomet": totals(groups["geomet"]), "authored_case_cluster_ci95": ci,
             "all": all_totals, "exploratory_gate_passed": passed, "arm_statistics": arm_stats,
+            "inventory": len(rows), "no_feasible_baseline": unresolved,
             "all_quality_failures": [x["id"] for x in details if x["quality_failure"]],
             "baseline_policy": "cheapest quality-qualified arm or OMADS seed per workload, against best feasible baseline objective",
             "details": details}

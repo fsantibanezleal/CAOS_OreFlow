@@ -29,7 +29,7 @@ def historical_identities():
                 continue
             data = path.read_bytes()
             if path.is_relative_to(root / "data/derived"):
-                data = data.replace(b'"0.11.005"', b'"0.11.004"')
+                data = data.replace(b'"0.11.006"', b'"0.11.004"').replace(b'"0.11.005"', b'"0.11.004"')
             digest.update(path.relative_to(root).as_posix().encode())
             digest.update(data)
         identity = study.identity()
