@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.11.005] - 2026-12-28
+
+- Correct bilingual notebook figures, workbench layout and screening evidence.
+- Evaluate retained COBYQA on 52 GeoMet inputs and expose its exploratory scope.
+- Reissue artifact metadata without changing the numerical process engine.
+
 ## [0.11.004] - 2026-12-16
 
 - Add a bounded server-side COBYQA comparison for authored circuits and GeoMet samples, with bilingual results in the workbench.
