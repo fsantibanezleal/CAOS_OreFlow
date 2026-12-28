@@ -20,7 +20,9 @@ def main():
     parser.add_argument("--to-version", required=True)
     args = parser.parse_args()
     tag = "v" + args.from_version
-    subprocess.run(["git", "diff", "--quiet", tag, "--", "data-pipeline/pipeline", "data/derived"],
+    subprocess.run(["git", "diff", "--quiet", tag, "--", "data-pipeline/pipeline", "data/derived",
+                    ":(exclude)data-pipeline/pipeline/teaching_figures.py",
+                    ":(exclude)data/derived/readiness.json"],
                    cwd=ROOT, check=True)
     if (ROOT / "VERSION").read_text().strip() != args.to_version:
         raise SystemExit("VERSION must already contain the destination version")

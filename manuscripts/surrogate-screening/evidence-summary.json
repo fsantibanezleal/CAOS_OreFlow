@@ -15,13 +15,13 @@
     ],
     "proposals": 5811,
     "guard_rejected": 19,
-    "interval_rejected": 48268,
+    "interval_rejected": 48266,
     "proposed": 5811,
     "improved": 901,
-    "mean_absolute_error_pp": 0.7115223305643207,
+    "mean_absolute_error_pp": 0.7115267304972057,
     "mean_absolute_error_case_cluster_ci95_pp": [
-      0.48729736774682,
-      0.9754571791761669
+      0.48730289362426626,
+      0.9754611517821937
     ]
   },
   "ablation": {
@@ -39,26 +39,26 @@
       ],
       [
         "full",
-        1171,
-        "+16.29%",
+        1007,
+        "+0.00%",
         "4/4"
       ],
       [
         "without reconstruction guard",
-        1171,
-        "+16.29%",
+        1007,
+        "+0.00%",
         "4/4"
       ],
       [
         "without interval filter",
-        1332,
-        "+32.27%",
+        1007,
+        "+0.00%",
         "4/4"
       ],
       [
         "without both filters",
-        1332,
-        "+32.27%",
+        1007,
+        "+0.00%",
         "4/4"
       ]
     ],
@@ -73,28 +73,28 @@
       [
         "copper porphyry soft",
         "full",
-        309,
+        266,
         "5.195311",
         "same"
       ],
       [
         "copper porphyry soft",
         "without reconstruction guard",
-        309,
+        266,
         "5.195311",
         "same"
       ],
       [
         "copper porphyry soft",
         "without interval filter",
-        377,
+        266,
         "5.195311",
         "same"
       ],
       [
         "copper porphyry soft",
         "without both filters",
-        377,
+        266,
         "5.195311",
         "same"
       ],
@@ -108,28 +108,28 @@
       [
         "copper porphyry hard",
         "full",
-        526,
+        418,
         "2.548871",
         "same"
       ],
       [
         "copper porphyry hard",
         "without reconstruction guard",
-        526,
+        418,
         "2.548871",
         "same"
       ],
       [
         "copper porphyry hard",
         "without interval filter",
-        528,
+        418,
         "2.548871",
         "same"
       ],
       [
         "copper porphyry hard",
         "without both filters",
-        528,
+        418,
         "2.548871",
         "same"
       ],
@@ -143,28 +143,28 @@
       [
         "iron magnetite fine",
         "full",
-        68,
+        57,
         "232.893406",
         "same"
       ],
       [
         "iron magnetite fine",
         "without reconstruction guard",
-        68,
+        57,
         "232.893406",
         "same"
       ],
       [
         "iron magnetite fine",
         "without interval filter",
-        68,
+        57,
         "232.893406",
         "same"
       ],
       [
         "iron magnetite fine",
         "without both filters",
-        68,
+        57,
         "232.893406",
         "same"
       ],
@@ -178,32 +178,32 @@
       [
         "gold free milling",
         "full",
-        268,
+        266,
         "0.000878",
         "same"
       ],
       [
         "gold free milling",
         "without reconstruction guard",
-        268,
+        266,
         "0.000878",
         "same"
       ],
       [
         "gold free milling",
         "without interval filter",
-        359,
+        266,
         "0.000878",
         "same"
       ],
       [
         "gold free milling",
         "without both filters",
-        359,
+        266,
         "0.000878",
         "same"
       ]
     ],
-    "screen_sha256": "7d67fe0c4a5fd28a554522cbc48112cc8b830ec1edeaf01caded73f156674a7f"
+    "screen_sha256": "cd0eaf5da602bafa80ad1f98f16f95b504a66d0af85fce3087285abdc2e9733f"
   }
 }
