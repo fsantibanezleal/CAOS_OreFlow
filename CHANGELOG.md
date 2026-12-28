@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.11.006] - 2026-12-28
+
+- Report the failed adversarial retained-search comparison and unresolved feasibility cases.
+- Reissue unchanged numerical artifacts with updated release metadata.
+
 ## [0.11.005] - 2026-12-28
 
 - Correct bilingual notebook figures, workbench layout and screening evidence.

@@ -59,7 +59,8 @@ export function CobyqaPanel({ caseId, sampleId, point, weight, lang, contract }:
       <option value="full">{es ? 'Multinicio completo' : 'Full multistart'}</option>
       <option value="retained">{es ? 'Incumbentes retenidos (experimental)' : 'Retained incumbents (experimental)'}</option>
     </select></label>
-    {strategy === 'retained' && <p className="of-note">{es ? 'En pruebas exploratorias con peso 1, usó 20,5 % menos evaluaciones en variantes de autor y 15,7 % menos en 52 muestras GeoMet. Las muestras usan una planta supuesta. No garantiza optimalidad global.' : 'Exploratory tests at weight 1 used 20.5% fewer evaluations on authored variants and 15.7% fewer on 52 GeoMet samples. The samples use an assumed plant. Global optimality is not guaranteed.'}</p>}
+    {strategy === 'retained' && <p className="of-note">{es ? 'En la comparación adversarial, usó 31,7 % más evaluaciones que el mejor costo de referencia entre soluciones de calidad equivalente en 40 casos factibles. Otros 36 quedaron sin solución factible. No garantiza optimalidad global.' : 'In the adversarial comparison, this strategy used 31.7% more evaluations than the cheapest quality-qualified baseline on 40 feasible workloads. Another 36 had no feasible endpoint. Global optimality is not guaranteed.'}{' '}
+      <a href="https://github.com/fsantibanezleal/CAOS_OreFlow/blob/main/docs/design/features/live-optimizer/adversarial-solver-study.md" target="_blank" rel="noreferrer">{es ? 'Ver el estudio' : 'Read the study'}</a></p>}
     {busy ? <div className="of-actions"><span role="status">{es ? 'Calculando en el servidor' : 'Computing on the server'}</span>
       <button className="of-revert" type="button" onClick={cancel}>{es ? 'Dejar de esperar' : 'Stop waiting'}</button></div>
       : <button className="of-run" type="button" onClick={run}>{es ? 'Ejecutar COBYQA' : 'Run COBYQA'}</button>}
