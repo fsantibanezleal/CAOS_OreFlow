@@ -66,8 +66,23 @@ def analyze(rows):
     pairs = np.asarray([[sum(x["candidate_calls"] for x in g), sum(x["baseline_calls"] for x in g)] for g in authored])
     draws = pairs[rng.integers(0, len(pairs), (10000, len(pairs)))].sum(axis=1)
     ci = np.quantile(1-draws[:, 0]/draws[:, 1], [0.025, 0.975]).tolist()
+    arm_stats = {}
+    for name in sorted(rows[0]["arms"]):
+        runs = [r["arms"][name] for r in rows]
+        arm_stats[name] = {
+            "calls": sum(a["calls"] for a in runs),
+            "summed_worker_seconds": sum(a["seconds"] for a in runs),
+            "median_seconds": float(np.median([a["seconds"] for a in runs])),
+            "p95_seconds": float(np.quantile([a["seconds"] for a in runs], 0.95)),
+            "no_feasible_endpoint": sum(a["endpoint"] is None for a in runs),
+            "capped": sum(a["status"] == "capped" for a in runs),
+        }
+    all_totals = totals([x for g in groups.values() for x in g])
+    passed = (not any(x["quality_failure"] for x in details) and
+              all_totals["saving"] is not None and all_totals["saving"] >= 0.10)
     return {"schema": "oreflow.adversarial-comparison/v1", "authored": totals([x for g in authored for x in g]),
             "geomet": totals(groups["geomet"]), "authored_case_cluster_ci95": ci,
+            "all": all_totals, "exploratory_gate_passed": passed, "arm_statistics": arm_stats,
             "all_quality_failures": [x["id"] for x in details if x["quality_failure"]],
             "baseline_policy": "cheapest quality-qualified arm or OMADS seed per workload, against best feasible baseline objective",
             "details": details}
