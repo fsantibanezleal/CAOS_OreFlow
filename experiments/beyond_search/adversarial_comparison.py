@@ -13,6 +13,7 @@ import hashlib
 import importlib.metadata
 import io
 import json
+import logging
 from pathlib import Path
 import random
 import tempfile
@@ -141,10 +142,17 @@ def run(key, temp_root):
     order = ["retained", "gps", "cobyqa", "cobyla", *[f"omads/{s}" for s in SEEDS]]
     random.Random(key).shuffle(order)
     arms = {}
-    with tempfile.TemporaryDirectory(prefix="oreflow-omads-", dir=temp_root) as folder:
-        for label in order:
-            arm, _, seed = label.partition("/")
-            arms[label] = solve(arm, case, base, contract, Path(folder), int(seed) if seed else None)
+    # OMADS 2612.1 leaves logging handlers open on Windows. Close them before
+    # removing its private files, and retain any locked temporary files safely.
+    with tempfile.TemporaryDirectory(prefix="oreflow-omads-", dir=temp_root, ignore_cleanup_errors=True) as folder:
+        try:
+            for label in order:
+                arm, _, seed = label.partition("/")
+                arms[label] = solve(arm, case, base, contract, Path(folder), int(seed) if seed else None)
+        finally:
+            logging.shutdown()
+            for handler in logging.getLogger().handlers[:]:
+                logging.getLogger().removeHandler(handler)
     return {"id": key, "arms": arms, "identity": identity()}
 
 
